@@ -171,7 +171,7 @@ export function ChatInterface() {
   }
 
   return (
-    <div className="flex h-[calc(100vh-16rem)] min-h-[400px] max-h-[700px] bg-card rounded-xl border border-border overflow-hidden">
+    <div className="flex h-[calc(100vh-10rem)] min-h-[400px] bg-card rounded-xl border border-border overflow-hidden">
       {/* Conversations List */}
       <div className={cn(
         "w-80 border-r border-border flex flex-col",

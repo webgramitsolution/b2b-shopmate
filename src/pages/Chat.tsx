@@ -9,7 +9,7 @@ export default function Chat() {
       <SEOHead title="Chat Support" description="Get instant support from VendorHub team. Ask about products, pricing, and orders." />
       <Header />
       
-      <main className="pt-4 pb-8">
+      <main className="pt-0 pb-0">
         <div className="container mx-auto px-4">
           <ChatInterface />
         </div>
