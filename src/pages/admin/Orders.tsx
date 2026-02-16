@@ -1,0 +1,468 @@
+import { useState, useEffect } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  ShoppingCart,
+  Search,
+  MoreHorizontal,
+  Eye,
+  Clock,
+  CheckCircle,
+  Package,
+  Truck,
+  XCircle,
+  Loader2,
+  Building2,
+  Store,
+  ArrowLeft,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
+import { Tables } from "@/integrations/supabase/types";
+
+type Order = Tables<"orders">;
+type OrderItem = Tables<"order_items">;
+
+interface OrderWithProfile extends Order {
+  profile?: {
+    full_name: string | null;
+    email: string;
+    company_name: string | null;
+  };
+}
+
+const statusConfig: Record<string, { icon: React.ElementType; color: string; label: string }> = {
+  pending: { icon: Clock, color: "bg-warning/10 text-warning", label: "Pending" },
+  confirmed: { icon: CheckCircle, color: "bg-primary/10 text-primary", label: "Confirmed" },
+  processing: { icon: Package, color: "bg-accent/10 text-accent", label: "Processing" },
+  shipped: { icon: Truck, color: "bg-info/10 text-info", label: "Shipped" },
+  delivered: { icon: CheckCircle, color: "bg-success/10 text-success", label: "Delivered" },
+  cancelled: { icon: XCircle, color: "bg-destructive/10 text-destructive", label: "Cancelled" },
+};
+
+const orderStatuses = ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"];
+
+export default function AdminOrders() {
+  const [orders, setOrders] = useState<OrderWithProfile[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [selectedOrder, setSelectedOrder] = useState<OrderWithProfile | null>(null);
+  const [orderItems, setOrderItems] = useState<OrderItem[]>([]);
+  const [isUpdating, setIsUpdating] = useState(false);
+  const { toast } = useToast();
+
+  const fetchOrders = async () => {
+    setIsLoading(true);
+    try {
+      const { data: ordersData, error } = await supabase
+        .from("orders")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+
+      const userIds = [...new Set(ordersData?.map(o => o.user_id).filter(Boolean))];
+      let profiles: any[] = [];
+
+      if (userIds.length > 0) {
+        const { data: profilesData } = await supabase
+          .from("profiles")
+          .select("user_id, full_name, email, company_name")
+          .in("user_id", userIds);
+        profiles = profilesData || [];
+      }
+
+      const ordersWithProfiles: OrderWithProfile[] = (ordersData || []).map(order => ({
+        ...order,
+        profile: profiles.find(p => p.user_id === order.user_id),
+      }));
+
+      setOrders(ordersWithProfiles);
+    } catch (error) {
+      console.error("Error fetching orders:", error);
+      toast({ title: "Error", description: "Failed to load orders", variant: "destructive" });
+    }
+    setIsLoading(false);
+  };
+
+  useEffect(() => {
+    fetchOrders();
+  }, []);
+
+  const handleViewOrder = async (order: OrderWithProfile) => {
+    setSelectedOrder(order);
+    try {
+      const { data } = await supabase
+        .from("order_items")
+        .select("*")
+        .eq("order_id", order.id);
+      setOrderItems(data || []);
+    } catch (error) {
+      console.error("Error fetching order items:", error);
+    }
+  };
+
+  const handleUpdateStatus = async (orderId: string, newStatus: string) => {
+    setIsUpdating(true);
+    try {
+      const { error } = await supabase
+        .from("orders")
+        .update({ status: newStatus as any })
+        .eq("id", orderId);
+
+      if (error) throw error;
+
+      toast({ title: "Order Updated", description: `Order status changed to ${newStatus}` });
+      fetchOrders();
+      if (selectedOrder?.id === orderId) {
+        setSelectedOrder(prev => prev ? { ...prev, status: newStatus as any } : null);
+      }
+    } catch (error) {
+      console.error("Error updating order:", error);
+      toast({ title: "Error", description: "Failed to update order", variant: "destructive" });
+    }
+    setIsUpdating(false);
+  };
+
+  const filteredOrders = orders.filter(order => {
+    const matchesSearch = order.order_number.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      order.profile?.full_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      order.profile?.email?.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesStatus = statusFilter === "all" || order.status === statusFilter;
+    return matchesSearch && matchesStatus;
+  });
+
+  const stats = {
+    total: orders.length,
+    pending: orders.filter(o => o.status === "pending").length,
+    processing: orders.filter(o => ["confirmed", "processing", "shipped"].includes(o.status || "")).length,
+    completed: orders.filter(o => o.status === "delivered").length,
+  };
+
+  // If an order is selected, show inline detail view
+  if (selectedOrder) {
+    const status = statusConfig[selectedOrder.status || "pending"];
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center gap-3">
+          <Button variant="ghost" size="icon" onClick={() => setSelectedOrder(null)}>
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
+          <div>
+            <h1 className="text-2xl font-display font-bold">Order {selectedOrder.order_number}</h1>
+            <p className="text-sm text-muted-foreground">
+              Placed on {new Date(selectedOrder.created_at).toLocaleString()}
+            </p>
+          </div>
+        </div>
+
+        <div className="grid lg:grid-cols-3 gap-6">
+          {/* Left column */}
+          <div className="lg:col-span-2 space-y-6">
+            {/* Status Update */}
+            <Card className="shadow-card">
+              <CardContent className="pt-6">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <Badge className={cn("gap-1", status?.color)}>
+                      {status?.label}
+                    </Badge>
+                    <span className="text-sm text-muted-foreground">Current Status</span>
+                  </div>
+                  <Select
+                    value={selectedOrder.status || "pending"}
+                    onValueChange={(v) => handleUpdateStatus(selectedOrder.id, v)}
+                    disabled={isUpdating}
+                  >
+                    <SelectTrigger className="w-40">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {orderStatuses.map(s => (
+                        <SelectItem key={s} value={s}>{statusConfig[s]?.label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Order Items */}
+            <Card className="shadow-card">
+              <CardContent className="pt-6">
+                <h4 className="font-semibold mb-4">Items</h4>
+                <div className="space-y-3">
+                  {orderItems.map(item => (
+                    <div key={item.id} className="flex items-center justify-between py-3 border-b last:border-0">
+                      <div>
+                        <p className="font-medium">{item.product_name}</p>
+                        {item.variation_details && (
+                          <p className="text-sm text-muted-foreground">{item.variation_details}</p>
+                        )}
+                      </div>
+                      <div className="text-right">
+                        <p className="font-bold">${Number(item.total_price).toLocaleString()}</p>
+                        <p className="text-sm text-muted-foreground">
+                          {item.quantity} × ${Number(item.unit_price).toLocaleString()}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Order Summary */}
+            <Card className="shadow-card">
+              <CardContent className="pt-6">
+                <h4 className="font-semibold mb-4">Order Summary</h4>
+                <div className="space-y-2 text-sm">
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Subtotal</span>
+                    <span>${Number(selectedOrder.subtotal).toLocaleString()}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Tax</span>
+                    <span>${Number(selectedOrder.tax || 0).toLocaleString()}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Shipping</span>
+                    <span>${Number(selectedOrder.shipping || 0).toLocaleString()}</span>
+                  </div>
+                  <div className="flex justify-between pt-2 border-t font-bold text-base">
+                    <span>Total</span>
+                    <span>${Number(selectedOrder.total).toLocaleString()}</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Right column - Customer Info */}
+          <div className="space-y-6">
+            <Card className="shadow-card">
+              <CardContent className="pt-6">
+                <h4 className="font-semibold mb-4">Customer</h4>
+                <div className="space-y-4 text-sm">
+                  <div>
+                    <p className="text-muted-foreground">Name</p>
+                    <p className="font-medium">{selectedOrder.profile?.full_name || "Guest"}</p>
+                  </div>
+                  <div>
+                    <p className="text-muted-foreground">Email</p>
+                    <p className="font-medium">{selectedOrder.profile?.email || "N/A"}</p>
+                  </div>
+                  <div>
+                    <p className="text-muted-foreground">Company</p>
+                    <p className="font-medium">{selectedOrder.profile?.company_name || "N/A"}</p>
+                  </div>
+                  <div>
+                    <p className="text-muted-foreground">Buyer Type</p>
+                    <Badge className={selectedOrder.buyer_type === "shop" ? "bg-shop/10 text-shop" : "bg-retail/10 text-retail"}>
+                      {selectedOrder.buyer_type}
+                    </Badge>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {selectedOrder.shipping_address && (
+              <Card className="shadow-card">
+                <CardContent className="pt-6">
+                  <h4 className="font-semibold mb-4">Shipping Address</h4>
+                  <p className="text-sm text-muted-foreground whitespace-pre-line">
+                    {typeof selectedOrder.shipping_address === 'object'
+                      ? Object.values(selectedOrder.shipping_address as Record<string, string>).filter(Boolean).join(', ')
+                      : String(selectedOrder.shipping_address)}
+                  </p>
+                </CardContent>
+              </Card>
+            )}
+
+            {selectedOrder.notes && (
+              <Card className="shadow-card">
+                <CardContent className="pt-6">
+                  <h4 className="font-semibold mb-4">Notes</h4>
+                  <p className="text-sm text-muted-foreground">{selectedOrder.notes}</p>
+                </CardContent>
+              </Card>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl md:text-3xl font-display font-bold text-foreground">Orders</h1>
+        <p className="text-muted-foreground">Manage and track all customer orders</p>
+      </div>
+
+      {/* Stats */}
+      <div className="grid sm:grid-cols-4 gap-4">
+        {[
+          { label: "Total Orders", value: stats.total, icon: ShoppingCart, color: "bg-primary/10 text-primary" },
+          { label: "Pending", value: stats.pending, icon: Clock, color: "bg-warning/10 text-warning" },
+          { label: "In Progress", value: stats.processing, icon: Truck, color: "bg-accent/10 text-accent" },
+          { label: "Delivered", value: stats.completed, icon: CheckCircle, color: "bg-success/10 text-success" },
+        ].map(s => (
+          <Card key={s.label} className="shadow-card">
+            <CardContent className="pt-6">
+              <div className="flex items-center gap-3">
+                <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center", s.color.split(" ")[0])}>
+                  <s.icon className={cn("h-6 w-6", s.color.split(" ")[1])} />
+                </div>
+                <div>
+                  <p className="text-2xl font-bold">{s.value}</p>
+                  <p className="text-sm text-muted-foreground">{s.label}</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {/* Filters */}
+      <Card className="shadow-card">
+        <CardContent className="pt-6">
+          <div className="flex flex-col sm:flex-row gap-4">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Search by order number or customer..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="w-48">
+                <SelectValue placeholder="All Statuses" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Statuses</SelectItem>
+                {orderStatuses.map(status => (
+                  <SelectItem key={status} value={status}>
+                    {statusConfig[status]?.label || status}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Orders Table */}
+      <Card className="shadow-card">
+        <CardContent className="p-0">
+          {isLoading ? (
+            <div className="flex items-center justify-center py-12">
+              <Loader2 className="h-8 w-8 animate-spin" />
+            </div>
+          ) : filteredOrders.length === 0 ? (
+            <div className="text-center py-12">
+              <ShoppingCart className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+              <p className="text-muted-foreground">No orders found</p>
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Order</TableHead>
+                  <TableHead>Customer</TableHead>
+                  <TableHead>Type</TableHead>
+                  <TableHead>Total</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Date</TableHead>
+                  <TableHead className="w-[50px]"></TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredOrders.map(order => {
+                  const st = statusConfig[order.status || "pending"];
+                  const StatusIcon = st.icon;
+                  return (
+                    <TableRow key={order.id} className="cursor-pointer" onClick={() => handleViewOrder(order)}>
+                      <TableCell className="font-medium">{order.order_number}</TableCell>
+                      <TableCell>
+                        <div>
+                          <p className="font-medium">{order.profile?.full_name || "Guest"}</p>
+                          <p className="text-sm text-muted-foreground">{order.profile?.email}</p>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <Badge className={order.buyer_type === "shop" ? "bg-shop/10 text-shop" : "bg-retail/10 text-retail"}>
+                          {order.buyer_type === "shop" ? <Building2 className="h-3 w-3 mr-1" /> : <Store className="h-3 w-3 mr-1" />}
+                          {order.buyer_type}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="font-bold">${Number(order.total).toLocaleString()}</TableCell>
+                      <TableCell>
+                        <Badge className={cn("gap-1", st.color)}>
+                          <StatusIcon className="h-3 w-3" />
+                          {st.label}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-muted-foreground">
+                        {new Date(order.created_at).toLocaleDateString()}
+                      </TableCell>
+                      <TableCell>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
+                            <Button variant="ghost" size="icon">
+                              <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem onClick={(e) => { e.stopPropagation(); handleViewOrder(order); }}>
+                              <Eye className="h-4 w-4 mr-2" />
+                              View Details
+                            </DropdownMenuItem>
+                            {orderStatuses
+                              .filter(s => s !== order.status)
+                              .map(s => (
+                                <DropdownMenuItem key={s} onClick={(e) => { e.stopPropagation(); handleUpdateStatus(order.id, s); }}>
+                                  Mark as {statusConfig[s]?.label}
+                                </DropdownMenuItem>
+                              ))}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
