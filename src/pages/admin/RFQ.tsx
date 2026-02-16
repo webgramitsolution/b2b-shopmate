@@ -347,7 +347,7 @@ interface RFQItem {
                        </TableCell>
                        <TableCell>{rfq.quantity.toLocaleString()} units</TableCell>
                        <TableCell>
-                         {rfq.target_price ? `$${Number(rfq.target_price).toLocaleString()}` : "-"}
+                         {rfq.target_price ? `₹${Number(rfq.target_price).toLocaleString("en-IN")}` : "-"}
                        </TableCell>
                        <TableCell>
                          <Badge className={cn("gap-1", status.color)}>
@@ -468,7 +468,7 @@ interface RFQItem {
                               <span className="text-sm font-medium">Qty: {item.quantity}</span>
                               {item.target_price && (
                                 <span className="text-sm text-muted-foreground">
-                                  Target: ${Number(item.target_price).toFixed(2)}
+                                  Target: ₹{Number(item.target_price).toLocaleString("en-IN")}
                                 </span>
                               )}
                             </div>
@@ -485,7 +485,7 @@ interface RFQItem {
                     </p>
                     {selectedRfq.target_price && (
                       <p className="text-sm text-muted-foreground">
-                        Target Price: ${Number(selectedRfq.target_price).toLocaleString()}
+                        Target Price: ₹{Number(selectedRfq.target_price).toLocaleString("en-IN")}
                       </p>
                     )}
                   </div>

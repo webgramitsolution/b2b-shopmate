@@ -1,28 +1,25 @@
 import { motion } from "framer-motion";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { 
-  DollarSign, 
+  IndianRupee, 
   ShoppingCart, 
   Users, 
   Package, 
-  TrendingUp, 
-  TrendingDown,
   ArrowUpRight,
   ArrowDownRight,
   Building2,
   Store,
   FileText,
-  Bell
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const stats = [
   {
     title: "Total Revenue",
-    value: "$124,592",
+    value: "₹12,45,920",
     change: "+12.5%",
     trend: "up",
-    icon: DollarSign,
+    icon: IndianRupee,
     color: "text-success",
     bgColor: "bg-success/10",
   },
@@ -56,11 +53,11 @@ const stats = [
 ];
 
 const recentOrders = [
-  { id: "#1234", buyer: "ABC Store", type: "shop", amount: "$1,299", status: "completed" },
-  { id: "#1233", buyer: "Retail Plus", type: "retail", amount: "$249", status: "processing" },
-  { id: "#1232", buyer: "Metro Mart", type: "shop", amount: "$3,450", status: "completed" },
-  { id: "#1231", buyer: "Quick Shop", type: "retail", amount: "$189", status: "pending" },
-  { id: "#1230", buyer: "Mega Store", type: "shop", amount: "$5,200", status: "completed" },
+  { id: "#1234", buyer: "ABC Store", type: "shop", amount: "₹1,29,900", status: "completed" },
+  { id: "#1233", buyer: "Retail Plus", type: "retail", amount: "₹24,900", status: "processing" },
+  { id: "#1232", buyer: "Metro Mart", type: "shop", amount: "₹3,45,000", status: "completed" },
+  { id: "#1231", buyer: "Quick Shop", type: "retail", amount: "₹18,900", status: "pending" },
+  { id: "#1230", buyer: "Mega Store", type: "shop", amount: "₹5,20,000", status: "completed" },
 ];
 
 const pendingRFQs = [
@@ -72,13 +69,11 @@ const pendingRFQs = [
 export default function AdminDashboard() {
   return (
     <div className="space-y-6">
-      {/* Page Header */}
       <div>
         <h1 className="text-2xl md:text-3xl font-display font-bold text-foreground">Dashboard</h1>
         <p className="text-muted-foreground">Welcome back! Here's what's happening with your store.</p>
       </div>
 
-      {/* Stats Grid */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {stats.map((stat, index) => (
           <motion.div
@@ -116,7 +111,6 @@ export default function AdminDashboard() {
         ))}
       </div>
 
-      {/* Buyer Type Breakdown */}
       <div className="grid md:grid-cols-2 gap-4">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -132,7 +126,7 @@ export default function AdminDashboard() {
                 <div>
                   <p className="text-sm text-muted-foreground">Shop (Wholesale) Orders</p>
                   <p className="text-2xl font-bold text-foreground">847</p>
-                  <p className="text-sm text-shop">$98,420 revenue</p>
+                  <p className="text-sm text-shop">₹98,42,000 revenue</p>
                 </div>
               </div>
             </CardContent>
@@ -152,7 +146,7 @@ export default function AdminDashboard() {
                 <div>
                   <p className="text-sm text-muted-foreground">Retailer Orders</p>
                   <p className="text-2xl font-bold text-foreground">582</p>
-                  <p className="text-sm text-retail">$26,172 revenue</p>
+                  <p className="text-sm text-retail">₹26,17,200 revenue</p>
                 </div>
               </div>
             </CardContent>
@@ -160,9 +154,7 @@ export default function AdminDashboard() {
         </motion.div>
       </div>
 
-      {/* Recent Orders & Pending RFQs */}
       <div className="grid lg:grid-cols-2 gap-6">
-        {/* Recent Orders */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -214,7 +206,6 @@ export default function AdminDashboard() {
           </Card>
         </motion.div>
 
-        {/* Pending RFQs */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}

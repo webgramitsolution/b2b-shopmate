@@ -56,7 +56,7 @@ export function AdminHeader({ onMobileMenuToggle }: AdminHeaderProps) {
             <DropdownMenuSeparator />
             <DropdownMenuItem className="flex flex-col items-start gap-1 py-3 focus:bg-[#f97015] focus:text-white">
               <p className="font-medium text-sm">New Order #1234</p>
-              <p className="text-xs opacity-70">Shop buyer placed an order worth $1,299</p>
+              <p className="text-xs opacity-70">Shop buyer placed an order worth ₹1,29,900</p>
             </DropdownMenuItem>
             <DropdownMenuItem className="flex flex-col items-start gap-1 py-3 focus:bg-[#f97015] focus:text-white">
               <p className="font-medium text-sm">New RFQ Request</p>
