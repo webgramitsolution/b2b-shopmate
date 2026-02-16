@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { Truck, Package, Clock, CheckCircle, XCircle, Search, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { SEOHead } from "@/components/SEOHead";
 
 const statusIcons: Record<string, React.ElementType> = {
   pending: Clock,
@@ -65,6 +66,7 @@ export default function TrackOrder() {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead title="Track Order" description="Track your VendorHub order status in real-time. Enter your order number to get updates." />
       <Header />
       <main className="pt-4 pb-20">
         <div className="container mx-auto px-4 max-w-2xl">

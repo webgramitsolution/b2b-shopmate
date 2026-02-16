@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { ShoppingBag, ArrowLeft, Mail, Lock, Eye, EyeOff, User } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
+import { SEOHead } from "@/components/SEOHead";
 
 export default function Signup() {
   const navigate = useNavigate();
@@ -46,6 +47,7 @@ export default function Signup() {
 
   return (
     <div className="min-h-screen flex">
+      <SEOHead title="Create Account" description="Create your VendorHub account to start shopping industrial products at competitive prices." />
       {/* Left Side - Form */}
       <div className="flex-1 flex flex-col justify-center px-4 sm:px-6 lg:px-20 xl:px-24 bg-background">
         <div className="mx-auto w-full max-w-sm">

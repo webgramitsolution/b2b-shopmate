@@ -14,6 +14,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { CreditCard, Truck, FileText, AlertTriangle, CheckCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { SEOHead } from "@/components/SEOHead";
 import type { Database } from "@/integrations/supabase/types";
 
 type OrderInsert = Database["public"]["Tables"]["orders"]["Insert"];
@@ -244,6 +245,7 @@ export default function Checkout() {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead title="Checkout" description="Complete your order on VendorHub. Secure checkout with multiple payment options." noIndex />
       <Header />
       
       <main className="pb-20">

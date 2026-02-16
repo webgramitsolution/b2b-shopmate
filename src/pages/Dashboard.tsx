@@ -32,6 +32,7 @@ import { Tables } from "@/integrations/supabase/types";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { RFQTab } from "@/components/dashboard/RFQTab";
 import { BuyerSidebar } from "@/components/dashboard/BuyerSidebar";
+import { SEOHead } from "@/components/SEOHead";
 
 type Order = Tables<"orders">;
 type Invoice = Tables<"invoices">;

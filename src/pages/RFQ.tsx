@@ -15,6 +15,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useRFQCart } from "@/hooks/useRFQCart";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { SEOHead } from "@/components/SEOHead";
 
 export default function RFQ() {
   const { toast } = useToast();
@@ -262,6 +263,7 @@ export default function RFQ() {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead title="Request for Quotation (RFQ)" description="Submit bulk order requests and get competitive pricing on VendorHub industrial products." />
       <Header />
       
       <main className="pt-4 pb-20">
