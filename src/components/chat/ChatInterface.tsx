@@ -309,6 +309,25 @@ export function ChatInterface() {
               </div>
             </ScrollArea>
 
+            {/* Quick Replies */}
+            <div className="px-4 pt-3 flex gap-2 flex-wrap">
+              {[
+                "What's the MOQ?",
+                "Can I get a bulk discount?",
+                "What's the delivery timeline?",
+                "Do you offer COD?",
+                "Send me a quotation",
+              ].map((reply) => (
+                <button
+                  key={reply}
+                  onClick={() => setNewMessage(reply)}
+                  className="text-xs px-3 py-1.5 rounded-full border border-border bg-secondary/50 hover:bg-secondary text-foreground transition-colors"
+                >
+                  {reply}
+                </button>
+              ))}
+            </div>
+
             {/* Input */}
             <form onSubmit={sendMessage} className="p-4 border-t border-border">
               <div className="flex gap-2">

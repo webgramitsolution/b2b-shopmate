@@ -154,16 +154,6 @@ export default function Login() {
               <Link to="/signup" className="text-accent font-medium hover:underline">Create an Account</Link>
             </p>
 
-            <p className="mt-2 text-center text-xs text-muted-foreground">
-              For Wholesaler/Retailer accounts, contact admin.
-            </p>
-
-            {/* Admin Login Link */}
-            <div className="mt-8 pt-6 border-t border-border">
-              <Link to="/admin/login" className="block text-center text-sm text-muted-foreground hover:text-foreground transition-colors">
-                Admin Login →
-              </Link>
-            </div>
           </motion.div>
         </div>
       </div>
