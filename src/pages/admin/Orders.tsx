@@ -38,11 +38,15 @@ import {
   Building2,
   Store,
   ArrowLeft,
+  Download,
+  Phone,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Tables } from "@/integrations/supabase/types";
+import { generateGSTInvoice } from "@/lib/generateInvoice";
+import { format } from "date-fns";
 
 type Order = Tables<"orders">;
 type OrderItem = Tables<"order_items">;
@@ -52,6 +56,8 @@ interface OrderWithProfile extends Order {
     full_name: string | null;
     email: string;
     company_name: string | null;
+    phone: string | null;
+    gst_number: string | null;
   };
 }
 
@@ -92,7 +98,7 @@ export default function AdminOrders() {
       if (userIds.length > 0) {
         const { data: profilesData } = await supabase
           .from("profiles")
-          .select("user_id, full_name, email, company_name")
+          .select("user_id, full_name, email, company_name, phone, gst_number")
           .in("user_id", userIds);
         profiles = profilesData || [];
       }
@@ -124,6 +130,56 @@ export default function AdminOrders() {
       setOrderItems(data || []);
     } catch (error) {
       console.error("Error fetching order items:", error);
+    }
+  };
+
+  const handleDownloadInvoice = async (order: OrderWithProfile) => {
+    try {
+      const { data: invoice } = await supabase
+        .from("invoices")
+        .select("*")
+        .eq("order_id", order.id)
+        .maybeSingle();
+
+      const invoiceNumber = invoice?.invoice_number || `INV-${order.order_number.replace("ORD-", "")}`;
+      const shipping = order.shipping_address as any;
+      const billing = order.billing_address as any;
+
+      const doc = generateGSTInvoice({
+        invoice_number: invoiceNumber,
+        order_number: order.order_number,
+        date: format(new Date(order.created_at), "dd MMM yyyy"),
+        buyer_name: shipping?.full_name || order.profile?.full_name || "Customer",
+        buyer_email: order.profile?.email,
+        buyer_phone: shipping?.phone || order.profile?.phone,
+        company_name: billing?.company_name || order.profile?.company_name,
+        gst_number: billing?.gst_number || order.profile?.gst_number,
+        shipping_address: shipping ? {
+          address: shipping.address,
+          city: shipping.city,
+          state: shipping.state,
+          postal_code: shipping.postal_code,
+          country: shipping.country,
+        } : undefined,
+        items: orderItems.map((item) => ({
+          name: item.product_name,
+          quantity: item.quantity,
+          unit_price: Number(item.unit_price),
+          total_price: Number(item.total_price),
+          variation: item.variation_details,
+        })),
+        subtotal: Number(order.subtotal),
+        tax: Number(order.tax || 0),
+        gst_percentage: 18,
+        shipping: Number(order.shipping || 0),
+        total: Number(order.total),
+      });
+
+      doc.save(`Invoice-${order.order_number}.pdf`);
+      toast({ title: "Invoice Downloaded", description: `PDF saved as Invoice-${order.order_number}.pdf` });
+    } catch (error) {
+      console.error("Error downloading invoice:", error);
+      toast({ title: "Error", description: "Failed to download invoice", variant: "destructive" });
     }
   };
 
@@ -267,7 +323,13 @@ export default function AdminOrders() {
           <div className="space-y-6">
             <Card className="shadow-card">
               <CardContent className="pt-6">
-                <h4 className="font-semibold mb-4">Customer</h4>
+                <div className="flex items-center justify-between mb-4">
+                  <h4 className="font-semibold">Customer</h4>
+                  <Button size="sm" variant="outline" className="gap-1.5" onClick={() => handleDownloadInvoice(selectedOrder)}>
+                    <Download className="h-3.5 w-3.5" />
+                    Invoice
+                  </Button>
+                </div>
                 <div className="space-y-4 text-sm">
                   <div>
                     <p className="text-muted-foreground">Name</p>
@@ -278,9 +340,19 @@ export default function AdminOrders() {
                     <p className="font-medium">{selectedOrder.profile?.email || "N/A"}</p>
                   </div>
                   <div>
+                    <p className="text-muted-foreground">Phone</p>
+                    <p className="font-medium">{selectedOrder.profile?.phone || (selectedOrder.shipping_address as any)?.phone || "N/A"}</p>
+                  </div>
+                  <div>
                     <p className="text-muted-foreground">Company</p>
                     <p className="font-medium">{selectedOrder.profile?.company_name || "N/A"}</p>
                   </div>
+                  {selectedOrder.profile?.gst_number && (
+                    <div>
+                      <p className="text-muted-foreground">GST Number</p>
+                      <p className="font-medium">{selectedOrder.profile.gst_number}</p>
+                    </div>
+                  )}
                   <div>
                     <p className="text-muted-foreground">Buyer Type</p>
                     <Badge className={selectedOrder.buyer_type === "shop" ? "bg-shop/10 text-shop" : "bg-retail/10 text-retail"}>
