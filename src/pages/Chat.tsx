@@ -1,10 +1,12 @@
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ChatInterface } from "@/components/chat/ChatInterface";
+import { SEOHead } from "@/components/SEOHead";
 
 export default function Chat() {
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead title="Chat Support" description="Get instant support from VendorHub team. Ask about products, pricing, and orders." />
       <Header />
       
       <main className="pt-4 pb-8">

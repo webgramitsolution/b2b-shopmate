@@ -9,6 +9,7 @@ import { Building2, ArrowLeft, Mail, Lock, Eye, EyeOff } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { SEOHead } from "@/components/SEOHead";
 
 export default function Login() {
   const [searchParams] = useSearchParams();
@@ -63,6 +64,7 @@ export default function Login() {
 
   return (
     <div className="min-h-screen flex">
+      <SEOHead title="Sign In" description="Sign in to your VendorHub B2B account to access wholesale and retail pricing." />
       {/* Left Side - Form */}
       <div className="flex-1 flex flex-col justify-center px-4 sm:px-6 lg:px-20 xl:px-24 bg-background">
         <div className="mx-auto w-full max-w-sm">

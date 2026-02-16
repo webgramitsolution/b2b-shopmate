@@ -4,10 +4,14 @@ import { AdminSidebar } from "./AdminSidebar";
 import { AdminHeader } from "./AdminHeader";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { useOrderNotificationSound } from "@/hooks/useOrderNotificationSound";
 
 export function AdminLayout() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  
+  // Listen for new order notifications with sound
+  useOrderNotificationSound();
 
   return (
     <div className="min-h-screen bg-background overflow-hidden">

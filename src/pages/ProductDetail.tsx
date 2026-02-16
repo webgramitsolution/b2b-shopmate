@@ -23,6 +23,7 @@ import { RecentProducts } from "@/components/products/RecentProducts";
 import { ProductOffers } from "@/components/products/ProductOffers";
 import { ProductTabs } from "@/components/products/ProductTabs";
 import { Input } from "@/components/ui/input";
+import { SEOHead } from "@/components/SEOHead";
 
 interface ProductVariation {
   id: string;
@@ -364,6 +365,10 @@ export default function ProductDetail() {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead
+        title={`${product.name} - Buy Online`}
+        description={product.short_description || product.description?.substring(0, 160) || `Buy ${product.name} at best prices on VendorHub.`}
+      />
       <Header />
       
       <main className="pt-2">

@@ -1,6 +1,7 @@
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { motion } from "framer-motion";
+import { SEOHead } from "@/components/SEOHead";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import {
@@ -188,6 +189,7 @@ const contactOptions = [
 export default function Help() {
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead title="Help & FAQ" description="Find answers to common questions about ordering, shipping, payments, and returns on VendorHub." />
       <Header />
 
       <main className="pt-4 pb-20">
