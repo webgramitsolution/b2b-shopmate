@@ -109,7 +109,7 @@ export function CartSheet() {
                         "text-sm font-bold mt-1",
                         buyerType === "shop" ? "text-shop" : "text-retail"
                       )}>
-                        ${price.toFixed(2)} each
+                        ₹{price.toLocaleString("en-IN")} each
                       </p>
 
                       {/* MOQ Warning */}
@@ -151,7 +151,7 @@ export function CartSheet() {
                     {/* Line Total */}
                     <div className="text-right">
                       <p className="font-bold text-foreground">
-                        ${(price * item.quantity).toFixed(2)}
+                        ₹{(price * item.quantity).toLocaleString("en-IN")}
                       </p>
                     </div>
                   </div>
@@ -172,7 +172,7 @@ export function CartSheet() {
 
             <div className="flex items-center justify-between w-full">
               <span className="text-muted-foreground">Subtotal</span>
-              <span className="text-xl font-bold">${subtotal.toFixed(2)}</span>
+              <span className="text-xl font-bold">₹{subtotal.toLocaleString("en-IN")}</span>
             </div>
 
             <Link to="/checkout" className="w-full">

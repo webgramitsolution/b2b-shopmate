@@ -226,9 +226,9 @@ export default function AdminOrders() {
                         )}
                       </div>
                       <div className="text-right">
-                        <p className="font-bold">${Number(item.total_price).toLocaleString()}</p>
+                        <p className="font-bold">₹{Number(item.total_price).toLocaleString("en-IN")}</p>
                         <p className="text-sm text-muted-foreground">
-                          {item.quantity} × ${Number(item.unit_price).toLocaleString()}
+                          {item.quantity} × ₹{Number(item.unit_price).toLocaleString("en-IN")}
                         </p>
                       </div>
                     </div>
@@ -244,19 +244,19 @@ export default function AdminOrders() {
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Subtotal</span>
-                    <span>${Number(selectedOrder.subtotal).toLocaleString()}</span>
+                    <span>₹{Number(selectedOrder.subtotal).toLocaleString("en-IN")}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Tax</span>
-                    <span>${Number(selectedOrder.tax || 0).toLocaleString()}</span>
+                    <span>₹{Number(selectedOrder.tax || 0).toLocaleString("en-IN")}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Shipping</span>
-                    <span>${Number(selectedOrder.shipping || 0).toLocaleString()}</span>
+                    <span>₹{Number(selectedOrder.shipping || 0).toLocaleString("en-IN")}</span>
                   </div>
                   <div className="flex justify-between pt-2 border-t font-bold text-base">
                     <span>Total</span>
-                    <span>${Number(selectedOrder.total).toLocaleString()}</span>
+                    <span>₹{Number(selectedOrder.total).toLocaleString("en-IN")}</span>
                   </div>
                 </div>
               </CardContent>
@@ -423,7 +423,7 @@ export default function AdminOrders() {
                           {order.buyer_type}
                         </Badge>
                       </TableCell>
-                      <TableCell className="font-bold">${Number(order.total).toLocaleString()}</TableCell>
+                      <TableCell className="font-bold">₹{Number(order.total).toLocaleString("en-IN")}</TableCell>
                       <TableCell>
                         <Badge className={cn("gap-1", st.color)}>
                           <StatusIcon className="h-3 w-3" />

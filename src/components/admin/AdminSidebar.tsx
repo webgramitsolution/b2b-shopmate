@@ -9,7 +9,6 @@ import {
   ShoppingCart,
   FileText,
   Bell,
-  Receipt,
   Settings,
   MessageSquare,
   ChevronLeft,
@@ -39,7 +38,6 @@ const menuItems = [
   { icon: PanelTop, label: "Custom Tabs", href: "/admin/custom-tabs" },
   { icon: MessageSquare, label: "Chat", href: "/admin/chat" },
   { icon: Bell, label: "Notifications", href: "/admin/notifications" },
-  { icon: Receipt, label: "Invoices", href: "/admin/invoices" },
   { icon: Settings, label: "Settings", href: "/admin/settings" },
 ];
 

@@ -189,7 +189,7 @@ export function RFQTab() {
                       </Badge>
                       {rfq.quoted_price && (
                         <p className="text-lg font-bold text-success mt-1">
-                          ${Number(rfq.quoted_price).toFixed(2)}
+                          ₹{Number(rfq.quoted_price).toLocaleString("en-IN")}
                           <span className="text-xs text-muted-foreground font-normal ml-1">quoted</span>
                         </p>
                       )}
@@ -278,7 +278,7 @@ export function RFQTab() {
                               <div className="flex items-center justify-between">
                                 <span className="font-medium">Total Quoted Price</span>
                                 <span className="text-2xl font-bold text-success">
-                                  ${Number(rfq.quoted_price).toFixed(2)}
+                                  ₹{Number(rfq.quoted_price).toLocaleString("en-IN")}
                                 </span>
                               </div>
                             </div>

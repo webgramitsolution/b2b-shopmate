@@ -11,7 +11,7 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-  Receipt, Search, MoreHorizontal, Download, Loader2, DollarSign, Clock,
+  Receipt, Search, MoreHorizontal, Download, Loader2, IndianRupee, Clock,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -166,10 +166,10 @@ export default function AdminInvoices() {
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-xl bg-success/10 flex items-center justify-center">
-                <DollarSign className="h-6 w-6 text-success" />
+                <IndianRupee className="h-6 w-6 text-success" />
               </div>
               <div>
-                <p className="text-2xl font-bold">${totalRevenue.toLocaleString()}</p>
+                <p className="text-2xl font-bold">₹{totalRevenue.toLocaleString("en-IN")}</p>
                 <p className="text-sm text-muted-foreground">Paid Revenue</p>
               </div>
             </div>
@@ -182,7 +182,7 @@ export default function AdminInvoices() {
                 <Clock className="h-6 w-6 text-warning" />
               </div>
               <div>
-                <p className="text-2xl font-bold">${pendingAmount.toLocaleString()}</p>
+                <p className="text-2xl font-bold">₹{pendingAmount.toLocaleString("en-IN")}</p>
                 <p className="text-sm text-muted-foreground">Pending</p>
               </div>
             </div>

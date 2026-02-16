@@ -90,12 +90,39 @@ export function useCart() {
       );
 
       if (existingItem) {
-        // Update quantity
         const newQuantity = existingItem.quantity + quantity;
-        return await updateQuantity(existingItem.id, newQuantity);
+        // Optimistic update
+        setItems(prev => prev.map(item =>
+          item.id === existingItem.id ? { ...item, quantity: newQuantity } : item
+        ));
+        
+        const { error } = await supabase
+          .from("cart_items")
+          .update({ quantity: newQuantity })
+          .eq("id", existingItem.id);
+
+        if (error) {
+          // Revert on error
+          await fetchCart();
+          throw error;
+        }
+
+        toast({ title: "Cart Updated", description: "Item quantity updated." });
+        return true;
       }
 
-      // Add new item
+      // Add new item - optimistic update with temp id
+      const tempId = `temp-${Date.now()}`;
+      const tempItem: CartItem = {
+        id: tempId,
+        product_id: productId,
+        variation_id: variationId || null,
+        quantity,
+      };
+      setItems(prev => [...prev, tempItem]);
+
+      toast({ title: "Added to Cart", description: "Item has been added to your cart." });
+
       const { error } = await supabase.from("cart_items").insert({
         user_id: user.id,
         product_id: productId,
@@ -103,14 +130,13 @@ export function useCart() {
         quantity,
       });
 
-      if (error) throw error;
+      if (error) {
+        setItems(prev => prev.filter(item => item.id !== tempId));
+        throw error;
+      }
 
-      toast({
-        title: "Added to Cart",
-        description: "Item has been added to your cart.",
-      });
-
-      await fetchCart();
+      // Fetch full data in background
+      fetchCart();
       return true;
     } catch (error) {
       console.error("Error adding to cart:", error);
@@ -124,15 +150,21 @@ export function useCart() {
   };
 
   const updateQuantity = async (itemId: string, quantity: number) => {
+    // Optimistic update
+    setItems(prev => prev.map(item =>
+      item.id === itemId ? { ...item, quantity } : item
+    ));
+
     try {
       const { error } = await supabase
         .from("cart_items")
         .update({ quantity })
         .eq("id", itemId);
 
-      if (error) throw error;
-
-      await fetchCart();
+      if (error) {
+        await fetchCart();
+        throw error;
+      }
       return true;
     } catch (error) {
       console.error("Error updating quantity:", error);
@@ -146,20 +178,22 @@ export function useCart() {
   };
 
   const removeFromCart = async (itemId: string) => {
+    // Optimistic update
+    const removedItem = items.find(item => item.id === itemId);
+    setItems(prev => prev.filter(item => item.id !== itemId));
+
+    toast({ title: "Removed", description: "Item removed from cart." });
+
     try {
       const { error } = await supabase
         .from("cart_items")
         .delete()
         .eq("id", itemId);
 
-      if (error) throw error;
-
-      toast({
-        title: "Removed",
-        description: "Item removed from cart.",
-      });
-
-      await fetchCart();
+      if (error) {
+        if (removedItem) setItems(prev => [...prev, removedItem]);
+        throw error;
+      }
       return true;
     } catch (error) {
       console.error("Error removing from cart:", error);
@@ -174,6 +208,7 @@ export function useCart() {
 
   const clearCart = async () => {
     if (!user) return;
+    setItems([]);
 
     try {
       const { error } = await supabase
@@ -182,13 +217,11 @@ export function useCart() {
         .eq("user_id", user.id);
 
       if (error) throw error;
-      setItems([]);
     } catch (error) {
       console.error("Error clearing cart:", error);
     }
   };
 
-  // Calculate totals based on buyer type
   const getItemPrice = (item: CartItem) => {
     if (item.variation) {
       if (buyerType === "shop") return item.variation.shop_price;
