@@ -82,7 +82,7 @@ export default function TrackOrder() {
       <Header />
       <main className="pt-4 pb-20">
         <div className="container mx-auto px-4 max-w-2xl">
-          <h1 className="text-xl sm:text-2xl font-bold text-foreground mb-6">Track Your Order</h1>
+          <h1 className="text-xl sm:text-2xl font-bold text-foreground mb-8 mt-6">Track Your Order</h1>
 
           {/* Search */}
           <div className="flex gap-2 mb-6">
