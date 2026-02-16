@@ -79,9 +79,9 @@ export function ProductCard({ product, index = 0, className = "" }: ProductCardP
           </div>
 
           {/* Content */}
-          <div className="px-3 pb-3 pt-0 flex flex-col flex-grow">
-            {/* Rating badge - overlapping image border */}
-            <div className="flex items-center gap-1.5 -mt-3 mb-2 relative z-10">
+          <div className="px-3 pb-3 pt-2 flex flex-col flex-grow">
+            {/* Rating badge */}
+            <div className="flex items-center gap-1.5 mb-2">
               <span className="inline-flex items-center gap-0.5 bg-[#388e3c] text-white text-[11px] font-bold px-1.5 py-[2px] rounded-sm shadow-sm">
                 4.8 <Star className="h-2.5 w-2.5 fill-current" />
               </span>
