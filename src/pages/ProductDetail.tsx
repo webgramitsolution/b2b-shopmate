@@ -520,6 +520,7 @@ export default function ProductDetail() {
                           const sizeVariation = variations.find(v => v.size === size && (!selectedColor || v.color === selectedColor));
                           const sizePrice = sizeVariation ? getRolePrice(product, sizeVariation) : 0;
                           const sizeMrp = sizeVariation ? getMrp(product, sizeVariation) : 0;
+                          const hasColors = uniqueColors.length > 0;
                           return (
                             <button
                               key={size}
@@ -535,7 +536,7 @@ export default function ProductDetail() {
                               )}
                             >
                               <p className="text-xs font-semibold text-foreground">{size}</p>
-                              {sizePrice > 0 && (
+                              {!hasColors && sizePrice > 0 && (
                                 <>
                                   <p className="text-sm font-bold text-foreground mt-1">₹{sizePrice.toLocaleString("en-IN")}</p>
                                   {sizeMrp > sizePrice && (

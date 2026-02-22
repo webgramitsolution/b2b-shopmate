@@ -83,13 +83,13 @@ export function HeroSection() {
     <section className="w-full">
       {/* Hero Slider - Moglix height ~300px desktop */}
       <div className="relative w-full h-[200px] sm:h-[250px] md:h-[300px] overflow-hidden">
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="popLayout">
           <motion.div
-            key={currentSlide}
+            key={heroSlides[currentSlide]?.id || currentSlide}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.5 }}
+            transition={{ duration: 0.4 }}
             className="absolute inset-0"
           >
             <img

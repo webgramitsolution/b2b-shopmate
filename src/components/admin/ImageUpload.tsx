@@ -335,10 +335,10 @@ export function GalleryUpload({ value, onChange, bucket = "product-images", maxI
       )}
 
       {value.length > 0 && (
-        <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-4 gap-1.5">
           {value.map((img, i) => (
             <div key={i} className="relative group">
-              <img src={img} alt="" className="w-full aspect-square rounded object-cover border" />
+              <img src={img} alt="" className="w-full aspect-square rounded object-cover border max-w-[48px]" />
               <button
                 type="button"
                 onClick={() => handleRemove(i)}
