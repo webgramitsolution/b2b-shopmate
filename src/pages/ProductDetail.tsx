@@ -157,7 +157,9 @@ export default function ProductDetail() {
   const getRolePrice = (p: Product | null, v: ProductVariation | null | undefined) => {
     if (buyerType === "shop") return v?.shop_price ?? p?.shop_price ?? 0;
     if (buyerType === "retail") return v?.retail_price ?? p?.retail_price ?? 0;
-    return v?.guest_price ?? p?.guest_price ?? p?.retail_price ?? 0;
+    // Guest: use guest_price, fallback to retail_price if 0
+    const guestPrice = v?.guest_price ?? p?.guest_price ?? 0;
+    return guestPrice > 0 ? guestPrice : (v?.retail_price ?? p?.retail_price ?? 0);
   };
 
   const getRoleMoq = (p: Product | null, v: ProductVariation | null | undefined) => {
@@ -812,21 +814,25 @@ export default function ProductDetail() {
             </div>
           </div>
 
-          {/* Trust Badges - Minimalist row: icon + text */}
-          <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 mt-6">
-            {[
-              { icon: Shield, label: "Warranty as per brand" },
-              { icon: CheckCircle2, label: "100% Original" },
-              { icon: Zap, label: "Secure Payments" },
-              { icon: Award, label: "Buyer Protection" },
-              { icon: Star, label: "Top Brands" },
-              { icon: Truck, label: "Fast Delivery" },
-            ].map(({ icon: Icon, label }) => (
-              <div key={label} className="flex items-center gap-2 px-3 py-2.5 rounded-lg border border-border bg-card">
-                <Icon className="h-4 w-4 text-accent flex-shrink-0" />
-                <span className="text-[10px] sm:text-xs font-medium text-foreground whitespace-nowrap">{label}</span>
-              </div>
-            ))}
+          {/* Trust Badges - Card style: icon on top, text below */}
+          <div className="bg-secondary/30 rounded-xl border border-border p-4 mt-6">
+            <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
+              {[
+                { icon: Shield, label: "Brand Warranty", color: "text-accent" },
+                { icon: CheckCircle2, label: "100% Original", color: "text-success" },
+                { icon: Zap, label: "Secure Payment", color: "text-warning" },
+                { icon: Award, label: "Buyer Protection", color: "text-primary" },
+                { icon: Star, label: "Top Brands", color: "text-accent" },
+                { icon: Truck, label: "Fast Delivery", color: "text-success" },
+              ].map(({ icon: Icon, label, color }) => (
+                <div key={label} className="flex flex-col items-center text-center gap-2 bg-card rounded-xl p-3 border border-border">
+                  <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center">
+                    <Icon className={cn("h-5 w-5", color)} />
+                  </div>
+                  <span className="text-[10px] sm:text-xs font-medium text-foreground leading-tight">{label}</span>
+                </div>
+              ))}
+            </div>
           </div>
 
           {/* Related Products - 5 cols on tablet, 6 on desktop */}

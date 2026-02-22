@@ -107,11 +107,11 @@ export function CategoriesSection() {
           to={`/products?category=${categorySlug}`}
           className="group block"
         >
-          <div className="bg-card rounded-xl border border-border p-3 sm:p-4 hover:shadow-md hover:border-accent/30 transition-all duration-300 hover:-translate-y-0.5 flex flex-col items-center text-center">
-            <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-xl ${iconData.color} flex items-center justify-center mb-2 group-hover:scale-110 transition-transform`}>
-              <IconComponent className="h-6 w-6 sm:h-7 sm:w-7" />
+          <div className="bg-card rounded-xl border border-border p-2.5 sm:p-3 hover:shadow-md hover:border-accent/30 transition-all duration-300 hover:-translate-y-0.5 flex flex-col items-center text-center">
+            <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-lg ${iconData.color} flex items-center justify-center mb-1.5 group-hover:scale-110 transition-transform`}>
+              <IconComponent className="h-5 w-5 sm:h-5.5 sm:w-5.5" />
             </div>
-            <h3 className="font-medium text-foreground text-xs sm:text-sm line-clamp-1">
+            <h3 className="font-medium text-foreground text-[10px] sm:text-xs line-clamp-1 leading-tight">
               {categoryName}
             </h3>
           </div>

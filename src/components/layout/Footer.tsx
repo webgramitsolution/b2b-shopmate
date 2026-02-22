@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { 
   Mail, Phone, MapPin, Linkedin, Factory, Award, 
-  Globe, FileText, Shield, Clock 
+  Globe, FileText, Shield, Clock, Facebook, Instagram, Twitter, Youtube, MessageCircle
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -28,25 +28,52 @@ const buyerLinks = [
   { label: "Buyer Login", href: "/login", icon: Clock },
 ];
 
+interface SocialLinks {
+  facebook?: string;
+  instagram?: string;
+  twitter?: string;
+  youtube?: string;
+  linkedin?: string;
+  whatsapp?: string;
+}
+
 export function Footer() {
   const [logoUrl, setLogoUrl] = useState("");
+  const [social, setSocial] = useState<SocialLinks>({});
 
   useEffect(() => {
-    const fetchLogo = async () => {
+    const fetchSettings = async () => {
       const { data } = await supabase.from("site_settings").select("value").eq("key", "store").maybeSingle();
       if (data?.value) {
         const v = data.value as any;
         if (v.logoUrl) setLogoUrl(v.logoUrl);
+        setSocial({
+          facebook: v.socialFacebook || "",
+          instagram: v.socialInstagram || "",
+          twitter: v.socialTwitter || "",
+          youtube: v.socialYoutube || "",
+          linkedin: v.socialLinkedin || "",
+          whatsapp: v.socialWhatsapp || "",
+        });
       }
     };
-    fetchLogo();
+    fetchSettings();
   }, []);
+
+  const socialIcons = [
+    { key: "facebook", icon: Facebook, url: social.facebook },
+    { key: "instagram", icon: Instagram, url: social.instagram },
+    { key: "twitter", icon: Twitter, url: social.twitter },
+    { key: "youtube", icon: Youtube, url: social.youtube },
+    { key: "linkedin", icon: Linkedin, url: social.linkedin },
+    { key: "whatsapp", icon: MessageCircle, url: social.whatsapp },
+  ].filter(s => s.url);
 
   return (
     <footer className="bg-primary text-primary-foreground">
       {/* Main Footer */}
       <div className="container mx-auto px-4 py-12 md:py-16">
-        {/* Desktop/Tablet View - Same layout on both */}
+        {/* Desktop/Tablet View */}
         <div className="hidden sm:grid sm:grid-cols-2 md:grid-cols-5 gap-6 md:gap-8">
           {/* Company Info */}
           <div className="space-y-4">
@@ -76,10 +103,7 @@ export function Footer() {
             <ul className="space-y-3">
               {quickLinks.map((link) => (
                 <li key={link.label}>
-                  <Link 
-                    to={link.href} 
-                    className="text-primary-foreground/70 hover:text-accent transition-colors text-sm"
-                  >
+                  <Link to={link.href} className="text-primary-foreground/70 hover:text-accent transition-colors text-sm">
                     {link.label}
                   </Link>
                 </li>
@@ -93,10 +117,7 @@ export function Footer() {
             <ul className="space-y-3">
               {buyerLinks.map((link) => (
                 <li key={link.label}>
-                  <Link 
-                    to={link.href} 
-                    className="text-primary-foreground/70 hover:text-accent transition-colors text-sm flex items-center gap-2"
-                  >
+                  <Link to={link.href} className="text-primary-foreground/70 hover:text-accent transition-colors text-sm flex items-center gap-2">
                     <link.icon className="h-3.5 w-3.5" />
                     {link.label}
                   </Link>
@@ -117,19 +138,13 @@ export function Footer() {
                 </span>
               </li>
               <li>
-                <a 
-                  href="tel:+917551120242" 
-                  className="flex items-center gap-2 text-sm text-primary-foreground/70 hover:text-accent transition-colors"
-                >
+                <a href="tel:+917551120242" className="flex items-center gap-2 text-sm text-primary-foreground/70 hover:text-accent transition-colors">
                   <Phone className="h-4 w-4 text-accent" />
                   +91 755-112-0242
                 </a>
               </li>
               <li>
-                <a 
-                  href="mailto:sales@vendorhub.com" 
-                  className="flex items-center gap-2 text-sm text-primary-foreground/70 hover:text-accent transition-colors"
-                >
+                <a href="mailto:sales@vendorhub.com" className="flex items-center gap-2 text-sm text-primary-foreground/70 hover:text-accent transition-colors">
                   <Mail className="h-4 w-4 text-accent" />
                   sales@vendorhub.com
                 </a>
@@ -140,14 +155,23 @@ export function Footer() {
           {/* Connect */}
           <div>
             <h4 className="font-display font-semibold text-lg mb-5">Connect</h4>
-            <div className="flex gap-3">
-              <a 
-                href="#" 
-                className="w-9 h-9 rounded-full bg-primary-light flex items-center justify-center hover:bg-accent transition-colors"
-                aria-label="LinkedIn"
-              >
-                <Linkedin className="h-4 w-4" />
-              </a>
+            <div className="flex flex-wrap gap-3">
+              {socialIcons.length > 0 ? socialIcons.map(({ key, icon: Icon, url }) => (
+                <a
+                  key={key}
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-9 h-9 rounded-full bg-primary-light flex items-center justify-center hover:bg-accent transition-colors"
+                  aria-label={key}
+                >
+                  <Icon className="h-4 w-4" />
+                </a>
+              )) : (
+                <a href="#" className="w-9 h-9 rounded-full bg-primary-light flex items-center justify-center hover:bg-accent transition-colors" aria-label="LinkedIn">
+                  <Linkedin className="h-4 w-4" />
+                </a>
+              )}
             </div>
             <div className="mt-4 space-y-2">
               <p className="text-xs text-primary-foreground/50 uppercase tracking-wider font-medium">Certifications</p>
@@ -167,7 +191,7 @@ export function Footer() {
 
         {/* Mobile View Only - Accordion */}
         <div className="sm:hidden space-y-4">
-          {/* Company Info - Always visible */}
+          {/* Company Info */}
           <div className="space-y-4 pb-4 border-b border-primary-light">
             <div className="flex items-center gap-2">
               {logoUrl ? (
@@ -189,17 +213,24 @@ export function Footer() {
             </p>
             <div className="flex flex-wrap gap-2">
               <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary-light text-xs">
-                <Shield className="h-3 w-3 text-accent" />
-                ISO 9001
+                <Shield className="h-3 w-3 text-accent" /> ISO 9001
               </div>
               <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary-light text-xs">
-                <FileText className="h-3 w-3 text-accent" />
-                GST Compliant
+                <FileText className="h-3 w-3 text-accent" /> GST Compliant
               </div>
             </div>
+            {/* Social icons on mobile */}
+            {socialIcons.length > 0 && (
+              <div className="flex gap-3 pt-2">
+                {socialIcons.map(({ key, icon: Icon, url }) => (
+                  <a key={key} href={url} target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-primary-light flex items-center justify-center hover:bg-accent transition-colors" aria-label={key}>
+                    <Icon className="h-5 w-5" />
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
 
-          {/* Accordion Sections */}
           <Accordion type="multiple" className="w-full">
             <AccordionItem value="quick-links" className="border-primary-light">
               <AccordionTrigger className="text-primary-foreground hover:text-accent py-3">
@@ -209,12 +240,7 @@ export function Footer() {
                 <ul className="space-y-3">
                   {quickLinks.map((link) => (
                     <li key={link.label}>
-                      <Link 
-                        to={link.href} 
-                        className="text-primary-foreground/70 hover:text-accent transition-colors text-sm"
-                      >
-                        {link.label}
-                      </Link>
+                      <Link to={link.href} className="text-primary-foreground/70 hover:text-accent transition-colors text-sm">{link.label}</Link>
                     </li>
                   ))}
                 </ul>
@@ -229,12 +255,8 @@ export function Footer() {
                 <ul className="space-y-3">
                   {buyerLinks.map((link) => (
                     <li key={link.label}>
-                      <Link 
-                        to={link.href} 
-                        className="text-primary-foreground/70 hover:text-accent transition-colors text-sm flex items-center gap-2"
-                      >
-                        <link.icon className="h-3.5 w-3.5" />
-                        {link.label}
+                      <Link to={link.href} className="text-primary-foreground/70 hover:text-accent transition-colors text-sm flex items-center gap-2">
+                        <link.icon className="h-3.5 w-3.5" /> {link.label}
                       </Link>
                     </li>
                   ))}
@@ -250,39 +272,19 @@ export function Footer() {
                 <ul className="space-y-4">
                   <li className="flex items-start gap-3 text-sm">
                     <MapPin className="h-5 w-5 mt-0.5 text-accent flex-shrink-0" />
-                    <span className="text-primary-foreground/70">
-                      Industrial Area, Phase-II<br />
-                      Bhopal, MP 462001, India
-                    </span>
+                    <span className="text-primary-foreground/70">Industrial Area, Phase-II<br />Bhopal, MP 462001, India</span>
                   </li>
                   <li>
-                    <a 
-                      href="tel:+917551120242" 
-                      className="flex items-center gap-3 text-sm text-primary-foreground/70 hover:text-accent transition-colors"
-                    >
-                      <Phone className="h-5 w-5 text-accent" />
-                      +91 755-112-0242
+                    <a href="tel:+917551120242" className="flex items-center gap-3 text-sm text-primary-foreground/70 hover:text-accent transition-colors">
+                      <Phone className="h-5 w-5 text-accent" /> +91 755-112-0242
                     </a>
                   </li>
                   <li>
-                    <a 
-                      href="mailto:sales@vendorhub.com" 
-                      className="flex items-center gap-3 text-sm text-primary-foreground/70 hover:text-accent transition-colors"
-                    >
-                      <Mail className="h-5 w-5 text-accent" />
-                      sales@vendorhub.com
+                    <a href="mailto:sales@vendorhub.com" className="flex items-center gap-3 text-sm text-primary-foreground/70 hover:text-accent transition-colors">
+                      <Mail className="h-5 w-5 text-accent" /> sales@vendorhub.com
                     </a>
                   </li>
                 </ul>
-                <div className="flex gap-3 mt-4">
-                  <a 
-                    href="#" 
-                    className="w-10 h-10 rounded-full bg-primary-light flex items-center justify-center hover:bg-accent transition-colors"
-                    aria-label="LinkedIn"
-                  >
-                    <Linkedin className="h-5 w-5" />
-                  </a>
-                </div>
               </AccordionContent>
             </AccordionItem>
           </Accordion>
@@ -297,15 +299,9 @@ export function Footer() {
               © {new Date().getFullYear()} VendorHub Industrial Supplies. All rights reserved.
             </p>
             <div className="flex flex-wrap justify-center gap-2 md:gap-5">
-              <Link to="#" className="text-primary-foreground/60 hover:text-accent text-xs transition-colors">
-                Privacy Policy
-              </Link>
-              <Link to="#" className="text-primary-foreground/60 hover:text-accent text-xs transition-colors">
-                Terms of Service
-              </Link>
-              <span className="text-primary-foreground/60 text-xs">
-                GSTIN: 23AAAAA0000A1Z5
-              </span>
+              <Link to="#" className="text-primary-foreground/60 hover:text-accent text-xs transition-colors">Privacy Policy</Link>
+              <Link to="#" className="text-primary-foreground/60 hover:text-accent text-xs transition-colors">Terms of Service</Link>
+              <span className="text-primary-foreground/60 text-xs">GSTIN: 23AAAAA0000A1Z5</span>
             </div>
           </div>
         </div>
