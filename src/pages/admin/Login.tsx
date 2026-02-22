@@ -7,7 +7,8 @@ import { Label } from "@/components/ui/label";
 import { ArrowLeft, Mail, Lock, Eye, EyeOff, Shield } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
- import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/supabase/client";
+import { checkRateLimit, loginSchema } from "@/lib/security";
 
 export default function AdminLogin() {
   const navigate = useNavigate();
@@ -15,11 +16,35 @@ export default function AdminLogin() {
   const [isLoading, setIsLoading] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [honeypot, setHoneypot] = useState("");
   const { signIn } = useAuth();
   const { toast } = useToast();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (honeypot) return;
+    
+    const rateCheck = checkRateLimit(`admin_login_${email}`, 3, 10 * 60 * 1000, 60 * 60 * 1000);
+    if (!rateCheck.allowed) {
+      toast({
+        title: "Too Many Attempts",
+        description: `Account locked. Try again after ${rateCheck.blockedUntil?.toLocaleTimeString()}.`,
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const validation = loginSchema.safeParse({ email, password });
+    if (!validation.success) {
+      toast({
+        title: "Invalid Input",
+        description: validation.error.errors[0]?.message,
+        variant: "destructive",
+      });
+      return;
+    }
+
     setIsLoading(true);
     
     const { error } = await signIn(email, password);
@@ -122,6 +147,11 @@ export default function AdminLogin() {
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
+            </div>
+
+            {/* Honeypot */}
+            <div className="absolute opacity-0 pointer-events-none h-0 overflow-hidden" aria-hidden="true" tabIndex={-1}>
+              <Input name="website_url" tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
             </div>
 
             <Button
