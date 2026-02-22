@@ -65,7 +65,8 @@ export default function AdminDashboard() {
     ]);
 
     const orders = ordersRes.data || [];
-    const totalRevenue = orders.reduce((sum, o) => sum + Number(o.total), 0);
+    const completedOrders = orders.filter(o => o.status === "delivered");
+    const totalRevenue = completedOrders.reduce((sum, o) => sum + Number(o.total), 0);
     const shopOrders = orders.filter(o => o.buyer_type === "shop");
     const retailOrders = orders.filter(o => o.buyer_type !== "shop");
 
