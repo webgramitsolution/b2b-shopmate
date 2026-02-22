@@ -13,7 +13,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { Checkbox } from "@/components/ui/checkbox";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { SEOHead } from "@/components/SEOHead";
+import { SEOHead, SchemaGenerators } from "@/components/SEOHead";
 
 interface Product {
   id: string;
@@ -264,6 +264,12 @@ export default function Products() {
       <SEOHead
         title={categoryBanner?.name ? `${categoryBanner.name} - Industrial Products` : "All Products - Industrial B2B Marketplace"}
         description={`Browse ${categoryBanner?.name || 'industrial'} products at wholesale and retail prices on VendorHub.`}
+        keywords={`${categoryBanner?.name || "industrial"} products, B2B marketplace, wholesale, retail, buy online India`}
+        jsonLd={SchemaGenerators.collectionPage(
+          categoryBanner?.name ? `${categoryBanner.name} Products` : "All Products",
+          `Browse ${categoryBanner?.name || 'industrial'} products at wholesale and retail prices.`,
+          window.location.href
+        )}
       />
       <Header />
       <main className="pt-4 pb-20">

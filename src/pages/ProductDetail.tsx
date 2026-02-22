@@ -21,7 +21,7 @@ import { RecentProducts } from "@/components/products/RecentProducts";
 import { ProductOffers } from "@/components/products/ProductOffers";
 import { ProductTabs } from "@/components/products/ProductTabs";
 import { Input } from "@/components/ui/input";
-import { SEOHead } from "@/components/SEOHead";
+import { SEOHead, SchemaGenerators } from "@/components/SEOHead";
 
 interface ProductVariation {
   id: string;
@@ -402,6 +402,28 @@ export default function ProductDetail() {
       <SEOHead
         title={`${product.name} - Buy Online`}
         description={product.short_description || product.description?.substring(0, 160) || `Buy ${product.name} at best prices on VendorHub.`}
+        keywords={`${product.name}, buy ${product.name}, ${product.category?.name || ""}, B2B, wholesale, retail`}
+        ogType="product"
+        ogImage={productImages[0] !== "/placeholder.svg" ? productImages[0] : undefined}
+        jsonLd={[
+          SchemaGenerators.product({
+            name: product.name,
+            description: product.short_description || product.description?.substring(0, 300) || undefined,
+            image: productImages[0] !== "/placeholder.svg" ? productImages[0] : undefined,
+            price: currentPrice,
+            sku: product.sku || undefined,
+            brand: product.brand?.name || undefined,
+            category: product.category?.name || undefined,
+            url: `${window.location.origin}/product/${product.slug}`,
+            inStock: (currentStock ?? 0) > 0,
+          }),
+          SchemaGenerators.breadcrumb([
+            { name: "Home", url: window.location.origin },
+            { name: "Products", url: `${window.location.origin}/products` },
+            ...(product.category ? [{ name: product.category.name, url: `${window.location.origin}/products?category=${product.category.name.toLowerCase()}` }] : []),
+            { name: product.name, url: `${window.location.origin}/product/${product.slug}` },
+          ]),
+        ]}
       />
       <Header />
       
