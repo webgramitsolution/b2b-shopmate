@@ -42,6 +42,7 @@ export default function AdminSettings() {
     storeAddress: "123 Business Street, City, Country",
     currency: "INR",
     taxRate: "18",
+    logoUrl: "",
   });
 
   // Notification Settings
@@ -101,6 +102,7 @@ export default function AdminSettings() {
         storeAddress: v.storeAddress || "",
         currency: v.currency || "INR",
         taxRate: v.taxRate || "18",
+        logoUrl: v.logoUrl || "",
       });
     }
 
@@ -203,6 +205,13 @@ export default function AdminSettings() {
               <CardDescription>Basic information about your store</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
+              {/* Logo Upload */}
+              <div className="space-y-2">
+                <Label>Store Logo</Label>
+                <p className="text-sm text-muted-foreground">Upload your store logo. It will appear on Header, Footer, Login, and Invoices.</p>
+                <ImageUpload value={storeSettings.logoUrl} onChange={(url) => setStoreSettings(prev => ({ ...prev, logoUrl: url }))} bucket="product-images" />
+              </div>
+              <Separator />
               <div className="grid sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="storeName">Store Name</Label>

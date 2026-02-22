@@ -72,11 +72,14 @@ interface VariationData {
   size: string | null;
   color: string | null;
   color_image: string;
+  gallery_images: string[];
   stock_quantity: number;
   shop_price: number;
   shop_moq: number;
   retail_price: number;
   retail_moq: number;
+  guest_price: number;
+  regular_price: number;
   weight: number;
   is_active: boolean;
 }
@@ -144,10 +147,7 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
   const [stockQuantity, setStockQuantity] = useState(product?.stock_quantity?.toString() || "0");
 
   // Attributes
-  const [attributes, setAttributes] = useState<Attribute[]>([
-    { name: "Size", values: [], usedForVariations: true, visibleOnProduct: true },
-    { name: "Color", values: [], usedForVariations: true, visibleOnProduct: true },
-  ]);
+  const [attributes, setAttributes] = useState<Attribute[]>([]);
   const [newAttributeValue, setNewAttributeValue] = useState<{ [key: string]: string }>({});
   const [newAttributeName, setNewAttributeName] = useState("");
 
@@ -229,11 +229,14 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
         size: v.size,
         color: v.color,
         color_image: v.color_image || "",
+        gallery_images: (v as any).gallery_images || [],
         stock_quantity: v.stock_quantity || 0,
         shop_price: Number(v.shop_price),
         shop_moq: v.shop_moq || 10,
         retail_price: Number(v.retail_price),
         retail_moq: v.retail_moq || 1,
+        guest_price: Number(v.guest_price),
+        regular_price: Number((v as any).regular_price) || 0,
         weight: v.weight || 0,
         is_active: v.is_active ?? true,
       })));
@@ -308,11 +311,14 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
             size,
             color,
             color_image: "",
+            gallery_images: [],
             stock_quantity: 0,
             shop_price: parseFloat(shopPrice) || 0,
             shop_moq: parseInt(shopMoq) || 10,
             retail_price: parseFloat(retailPrice) || 0,
             retail_moq: parseInt(retailMoq) || 1,
+            guest_price: parseFloat(guestPrice) || 0,
+            regular_price: parseFloat(regularPrice) || 0,
             weight: 0,
             is_active: true,
           });
@@ -438,11 +444,14 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
             size: variation.size,
             color: variation.color,
             color_image: variation.color_image || null,
+            gallery_images: variation.gallery_images || [],
             stock_quantity: variation.stock_quantity,
             shop_price: variation.shop_price,
             shop_moq: variation.shop_moq,
             retail_price: variation.retail_price,
             retail_moq: variation.retail_moq,
+            guest_price: variation.guest_price,
+            regular_price: variation.regular_price,
             weight: variation.weight,
             is_active: variation.is_active,
           };
@@ -1008,15 +1017,10 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
                               </Button>
                             </div>
 
-                            <Button 
-                              type="button" 
-                              onClick={generateVariations}
-                              className="w-full mt-4"
-                              variant="default"
-                            >
-                              <RefreshCw className="h-4 w-4 mr-2" />
-                              Generate Variations from Attributes
-                            </Button>
+                            {/* Save Attributes button replaces Generate Variations */}
+                            <p className="text-xs text-muted-foreground mt-4 bg-muted/50 p-3 rounded-lg">
+                              💡 After adding attributes and values, go to the <strong>Variations</strong> tab and click "Generate Variations" to create product variants.
+                            </p>
                           </TabsContent>
                         )}
 
@@ -1027,7 +1031,11 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
                               <div className="text-center py-8 text-muted-foreground">
                                 <Package className="h-12 w-12 mx-auto mb-3 opacity-50" />
                                 <p>No variations yet.</p>
-                                <p className="text-sm">Add attributes and click "Generate Variations" in the Attributes tab.</p>
+                                <p className="text-sm mb-4">Add attributes in the Attributes tab first, then generate variations.</p>
+                                <Button type="button" onClick={generateVariations} variant="default">
+                                  <RefreshCw className="h-4 w-4 mr-2" />
+                                  Generate Variations from Attributes
+                                </Button>
                               </div>
                             ) : (
                               <div className="space-y-2">

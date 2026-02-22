@@ -312,6 +312,8 @@ export type Database = {
           id: string
           image_url: string
           is_active: boolean | null
+          show_buttons: boolean | null
+          show_text: boolean | null
           sort_order: number | null
           subtitle: string | null
           title: string
@@ -325,6 +327,8 @@ export type Database = {
           id?: string
           image_url: string
           is_active?: boolean | null
+          show_buttons?: boolean | null
+          show_text?: boolean | null
           sort_order?: number | null
           subtitle?: string | null
           title: string
@@ -338,6 +342,8 @@ export type Database = {
           id?: string
           image_url?: string
           is_active?: boolean | null
+          show_buttons?: boolean | null
+          show_text?: boolean | null
           sort_order?: number | null
           subtitle?: string | null
           title?: string
@@ -587,6 +593,108 @@ export type Database = {
         }
         Relationships: []
       }
+      product_attribute_assignments: {
+        Row: {
+          attribute_id: string
+          attribute_value_id: string
+          created_at: string
+          id: string
+          product_id: string
+          used_for_variations: boolean | null
+          visible_on_product: boolean | null
+        }
+        Insert: {
+          attribute_id: string
+          attribute_value_id: string
+          created_at?: string
+          id?: string
+          product_id: string
+          used_for_variations?: boolean | null
+          visible_on_product?: boolean | null
+        }
+        Update: {
+          attribute_id?: string
+          attribute_value_id?: string
+          created_at?: string
+          id?: string
+          product_id?: string
+          used_for_variations?: boolean | null
+          visible_on_product?: boolean | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_attribute_assignments_attribute_id_fkey"
+            columns: ["attribute_id"]
+            isOneToOne: false
+            referencedRelation: "product_attributes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_attribute_assignments_attribute_value_id_fkey"
+            columns: ["attribute_value_id"]
+            isOneToOne: false
+            referencedRelation: "product_attribute_values"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_attribute_assignments_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_attribute_values: {
+        Row: {
+          attribute_id: string
+          created_at: string
+          id: string
+          value: string
+        }
+        Insert: {
+          attribute_id: string
+          created_at?: string
+          id?: string
+          value: string
+        }
+        Update: {
+          attribute_id?: string
+          created_at?: string
+          id?: string
+          value?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_attribute_values_attribute_id_fkey"
+            columns: ["attribute_id"]
+            isOneToOne: false
+            referencedRelation: "product_attributes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_attributes: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          slug: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          slug: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          slug?: string
+        }
+        Relationships: []
+      }
       product_custom_tabs: {
         Row: {
           created_at: string
@@ -730,10 +838,12 @@ export type Database = {
           color: string | null
           color_image: string | null
           created_at: string
+          gallery_images: string[] | null
           guest_price: number
           id: string
           is_active: boolean | null
           product_id: string
+          regular_price: number | null
           retail_moq: number | null
           retail_price: number
           shop_moq: number | null
@@ -748,10 +858,12 @@ export type Database = {
           color?: string | null
           color_image?: string | null
           created_at?: string
+          gallery_images?: string[] | null
           guest_price?: number
           id?: string
           is_active?: boolean | null
           product_id: string
+          regular_price?: number | null
           retail_moq?: number | null
           retail_price: number
           shop_moq?: number | null
@@ -766,10 +878,12 @@ export type Database = {
           color?: string | null
           color_image?: string | null
           created_at?: string
+          gallery_images?: string[] | null
           guest_price?: number
           id?: string
           is_active?: boolean | null
           product_id?: string
+          regular_price?: number | null
           retail_moq?: number | null
           retail_price?: number
           shop_moq?: number | null

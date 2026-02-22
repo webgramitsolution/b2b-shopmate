@@ -476,56 +476,89 @@ export default function ProductDetail() {
 
               {/* Variant Selection */}
               {variations.length > 0 && (uniqueSizes.length > 0 || uniqueColors.length > 0) && (
-                <div className="space-y-3 bg-secondary/30 rounded-lg p-3">
-                  {/* Pack/Size Selection */}
+                <div className="space-y-4">
+                  {/* Size/Pack Selection - Box with price */}
                   {uniqueSizes.length > 0 && (
                     <div>
-                      <p className="text-xs font-medium text-foreground mb-2">Pack of</p>
-                      <div className="flex gap-2 flex-wrap">
-                        {uniqueSizes.map((size) => (
-                          <button
-                            key={size}
-                            onClick={() => setSelectedSize(size)}
-                            className={cn(
-                              "px-3 py-1.5 text-xs rounded border transition-all",
-                              selectedSize === size
-                                ? "border-accent bg-accent/10 text-accent font-medium"
-                                : "border-border bg-card hover:border-accent/50"
-                            )}
-                          >
-                            {size}
-                          </button>
-                        ))}
+                      <p className="text-sm font-bold text-foreground mb-2">
+                        Size: <span className="font-normal">{selectedSize || "Select"}</span>
+                      </p>
+                      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-3 lg:grid-cols-4 gap-2">
+                        {uniqueSizes.map((size) => {
+                          const sizeVariation = variations.find(v => v.size === size && (!selectedColor || v.color === selectedColor));
+                          const sizePrice = sizeVariation ? getRolePrice(product, sizeVariation) : 0;
+                          const sizeMrp = sizeVariation ? getMrp(product, sizeVariation) : 0;
+                          return (
+                            <button
+                              key={size}
+                              onClick={() => setSelectedSize(size)}
+                              className={cn(
+                                "p-2 rounded-lg border-2 text-left transition-all",
+                                selectedSize === size
+                                  ? "border-accent bg-accent/5"
+                                  : "border-border hover:border-accent/50"
+                              )}
+                            >
+                              <p className="text-xs font-semibold text-foreground">{size}</p>
+                              {sizePrice > 0 && (
+                                <>
+                                  <p className="text-sm font-bold text-foreground mt-0.5">₹{sizePrice.toLocaleString("en-IN")}</p>
+                                  {sizeMrp > sizePrice && (
+                                    <p className="text-[10px] text-muted-foreground line-through">₹{sizeMrp.toLocaleString("en-IN")}</p>
+                                  )}
+                                </>
+                              )}
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
                   )}
 
-                  {/* Size/Color Selection */}
+                  {/* Color Selection - Thumbnail images with price */}
                   {uniqueColors.length > 0 && (
                     <div>
-                      <p className="text-xs font-medium text-foreground mb-2">Size</p>
-                      <div className="flex gap-2 flex-wrap">
-                        {uniqueColors.map((color) => (
-                          <button
-                            key={color}
-                            onClick={() => setSelectedColor(color)}
-                            className={cn(
-                              "px-3 py-1.5 text-xs rounded border transition-all",
-                              selectedColor === color
-                                ? "border-accent bg-accent/10 text-accent font-medium"
-                                : "border-border bg-card hover:border-accent/50"
-                            )}
-                          >
-                            {color}
-                          </button>
-                        ))}
+                      <p className="text-sm font-bold text-foreground mb-2">
+                        Colour: <span className="font-normal">{selectedColor || "Select"}</span>
+                      </p>
+                      <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-4 lg:grid-cols-6 gap-2">
+                        {uniqueColors.map((color) => {
+                          const colorVariation = variations.find(v => v.color === color && (!selectedSize || v.size === selectedSize));
+                          const colorPrice = colorVariation ? getRolePrice(product, colorVariation) : 0;
+                          const colorMrp = colorVariation ? getMrp(product, colorVariation) : 0;
+                          const hasImage = colorImageMap[color];
+                          return (
+                            <button
+                              key={color}
+                              onClick={() => setSelectedColor(color)}
+                              className={cn(
+                                "rounded-lg border-2 overflow-hidden transition-all",
+                                selectedColor === color
+                                  ? "border-accent"
+                                  : "border-border hover:border-accent/50"
+                              )}
+                            >
+                              {hasImage ? (
+                                <img src={hasImage} alt={color} className="w-full aspect-square object-cover" />
+                              ) : (
+                                <div className="w-full aspect-square bg-secondary flex items-center justify-center">
+                                  <span className="text-[10px] text-muted-foreground">{color}</span>
+                                </div>
+                              )}
+                              {colorPrice > 0 && (
+                                <div className="p-1.5 text-center">
+                                  <p className="text-xs font-bold text-foreground">₹{colorPrice.toLocaleString("en-IN")}</p>
+                                  {colorMrp > colorPrice && (
+                                    <p className="text-[9px] text-muted-foreground line-through">₹{colorMrp.toLocaleString("en-IN")}</p>
+                                  )}
+                                </div>
+                              )}
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
                   )}
-
-                  <button className="text-xs text-accent font-medium hover:underline">
-                    Explore 10 more variations
-                  </button>
                 </div>
               )}
 
