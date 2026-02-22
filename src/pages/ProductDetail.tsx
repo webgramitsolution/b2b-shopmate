@@ -623,16 +623,26 @@ export default function ProductDetail() {
                         if (!grouped[a.name]) grouped[a.name] = [];
                         grouped[a.name].push(a.value);
                       });
-                      return Object.entries(grouped).map(([name, values], idx) => (
-                        <div key={name} className={cn("grid grid-cols-2 divide-x divide-border", idx > 0 && "border-t border-border")}>
-                          <div className="p-2.5 bg-secondary/30">
-                            <span className="text-muted-foreground">{name}</span>
+                      return Object.entries(grouped).map(([name, values], idx) => {
+                        // Show only the selected value for Color/Size attributes
+                        let displayValues = values;
+                        const nameLower = name.toLowerCase();
+                        if (nameLower === "color" || nameLower === "colour") {
+                          displayValues = selectedColor ? [selectedColor] : values;
+                        } else if (nameLower === "size") {
+                          displayValues = selectedSize ? [selectedSize] : values;
+                        }
+                        return (
+                          <div key={name} className={cn("grid grid-cols-2 divide-x divide-border", idx > 0 && "border-t border-border")}>
+                            <div className="p-2.5 bg-secondary/30">
+                              <span className="text-muted-foreground">{name}</span>
+                            </div>
+                            <div className="p-2.5">
+                              <span className="font-medium text-foreground">{displayValues.join(", ")}</span>
+                            </div>
                           </div>
-                          <div className="p-2.5">
-                            <span className="font-medium text-foreground">{values.join(", ")}</span>
-                          </div>
-                        </div>
-                      ));
+                        );
+                      });
                     })()}
                     {product.category && (
                       <div className="grid grid-cols-2 divide-x divide-border border-t border-border">

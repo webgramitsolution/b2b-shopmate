@@ -129,6 +129,8 @@ export function InstantSearch({ className, placeholder = "Search products...", o
           onFocus={() => query.length > 0 && setShowResults(true)}
           placeholder={placeholder}
           className="pl-10 pr-10 h-11 bg-background border-border"
+          autoFocus={autoFocus}
+          tabIndex={autoFocus ? 0 : -1}
         />
         {query && (
           <button
