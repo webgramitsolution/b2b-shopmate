@@ -37,19 +37,24 @@ export function ProductCard({ product, index = 0, className = "" }: ProductCardP
     const fetchMinPrice = async () => {
       const { data } = await supabase
         .from("product_variations")
-        .select("shop_price, retail_price, guest_price")
+        .select("shop_price, retail_price, guest_price, regular_price")
         .eq("product_id", product.id)
         .eq("is_active", true);
       if (data && data.length > 0) {
-        // Pick role-based price, fallback to retail if 0
         const prices = data.map(d => {
-          if (buyerType === "shop") return d.shop_price || d.retail_price;
-          if (buyerType === "retail") return d.retail_price;
-          return d.guest_price || d.retail_price;
+          if (buyerType === "shop") return Number(d.shop_price) || Number(d.retail_price);
+          if (buyerType === "retail") return Number(d.retail_price);
+          const gp = Number(d.guest_price);
+          return gp > 0 ? gp : Number(d.retail_price);
         }).filter(p => p > 0);
         if (prices.length > 0) setMinPrice(Math.min(...prices));
-        // MRP: use guest_price or retail_price
-        const mrps = data.map(d => d.guest_price || d.retail_price).filter(p => p > 0);
+        // MRP: use regular_price first, then guest_price, then retail_price
+        const mrps = data.map(d => {
+          const rp = Number(d.regular_price) || 0;
+          if (rp > 0) return rp;
+          const gp = Number(d.guest_price) || 0;
+          return gp > 0 ? gp : Number(d.retail_price);
+        }).filter(p => p > 0);
         if (mrps.length > 0) setMinMrp(Math.min(...mrps));
       }
     };

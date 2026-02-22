@@ -404,7 +404,7 @@ export default function ProductDetail() {
       <main className="pt-0 overflow-x-hidden">
         <div className="container mx-auto px-4 py-2">
           {/* Breadcrumb */}
-          <nav className="flex items-center gap-1.5 text-xs text-muted-foreground mb-4 overflow-hidden whitespace-nowrap">
+          <nav className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground mb-4 overflow-hidden whitespace-nowrap">
             <Link to="/" className="hover:text-accent transition-colors flex-shrink-0">Home</Link>
             <ChevronRight className="h-3 w-3 flex-shrink-0" />
             <Link to="/products" className="hover:text-accent transition-colors flex-shrink-0">Products</Link>
@@ -455,7 +455,7 @@ export default function ProductDetail() {
             </div>
 
             {/* Middle: Product Info - scrollable */}
-            <div className="md:col-span-5 space-y-4 md:max-h-[calc(100vh-6rem)] md:overflow-y-auto md:pr-2 scrollbar-thin">
+            <div className="md:col-span-5 space-y-4 md:max-h-[calc(100vh-6rem)] md:overflow-y-auto md:pr-2" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
               {/* Title & Meta */}
               <div>
                 <h1 className="text-base sm:text-lg md:text-xl font-bold text-foreground leading-tight mb-2">
@@ -837,119 +837,89 @@ export default function ProductDetail() {
           {/* Related Products - 5 cols on tablet, 6 on desktop */}
           <RelatedProducts currentProductId={product.id} categoryId={product.category_id} />
 
-          {/* Explore Other Variants - Card style like screenshot */}
+          {/* Explore Other Variants - IndiaMART style */}
           {variations.length > 1 && (
             <div className="mt-8">
               <h2 className="text-base font-extrabold text-foreground mb-4 uppercase tracking-wide">Explore Other Variants</h2>
-              <div className="space-y-3">
-                {variations.map((variant) => {
+              <div className="space-y-0 border border-border rounded-lg overflow-hidden">
+                {variations.map((variant, idx) => {
                   const vPrice = getRolePrice(product, variant);
                   const vMrp = getMrp(product, variant);
                   const savings = vMrp > vPrice ? vMrp - vPrice : 0;
                   const discountPct = vMrp > vPrice ? Math.round(((vMrp - vPrice) / vMrp) * 100) : 0;
-                  const isSelected = selectedVariationId === variant.id;
                   const variantName = [variant.size, variant.color].filter(Boolean).join(" / ");
                   
                   return (
                     <div
                       key={variant.id}
                       className={cn(
-                        "bg-card rounded-lg border p-4 transition-all",
-                        isSelected ? "border-accent shadow-md" : "border-border hover:border-accent/40 hover:shadow-sm"
+                        "bg-card p-4 flex flex-col sm:flex-row items-start gap-4",
+                        idx > 0 && "border-t border-border"
                       )}
                     >
-                      <div className="flex items-start gap-4">
-                        {/* Variant Image */}
-                        <div className="flex-shrink-0">
-                          {variant.color_image ? (
-                            <img src={variant.color_image} alt={variantName} className="w-16 h-16 sm:w-20 sm:h-20 rounded-lg object-cover border border-border" />
-                          ) : product.images?.[0] ? (
-                            <img src={product.images[0]} alt={variantName} className="w-16 h-16 sm:w-20 sm:h-20 rounded-lg object-cover border border-border" />
-                          ) : (
-                            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-lg bg-secondary flex items-center justify-center border border-border">
-                              <Package className="h-6 w-6 text-muted-foreground" />
+                      {/* Variant Image */}
+                      <div className="flex-shrink-0">
+                        {variant.color_image ? (
+                          <img src={variant.color_image} alt={variantName} className="w-16 h-16 sm:w-20 sm:h-20 object-contain" />
+                        ) : product.images?.[0] ? (
+                          <img src={product.images[0]} alt={variantName} className="w-16 h-16 sm:w-20 sm:h-20 object-contain" />
+                        ) : (
+                          <div className="w-16 h-16 sm:w-20 sm:h-20 bg-secondary flex items-center justify-center">
+                            <Package className="h-6 w-6 text-muted-foreground" />
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Variant Info */}
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-semibold text-foreground leading-snug line-clamp-2">
+                          {product.name} {variantName && `(${variantName})`}
+                        </p>
+                        <div className="flex items-center gap-6 mt-1.5 text-xs text-muted-foreground">
+                          {variant.size && (
+                            <div>
+                              <span>Size</span>
+                              <p className="font-medium text-foreground">{variant.size}</p>
+                            </div>
+                          )}
+                          {variant.color && (
+                            <div>
+                              <span>Color</span>
+                              <p className="font-medium text-foreground">{variant.color}</p>
                             </div>
                           )}
                         </div>
-
-                        {/* Variant Info */}
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-semibold text-foreground leading-snug line-clamp-2">
-                            {product.name} {variantName && `(${variantName})`}
-                          </p>
-                          
-                          {/* Attributes row */}
-                          <div className="flex items-center gap-4 mt-1.5 text-xs text-muted-foreground">
-                            {variant.size && (
-                              <div>
-                                <span className="text-muted-foreground">Size</span>
-                                <p className="font-medium text-foreground">{variant.size}</p>
-                              </div>
-                            )}
-                            {variant.color && (
-                              <div>
-                                <span className="text-muted-foreground">Color</span>
-                                <p className="font-medium text-foreground">{variant.color}</p>
-                              </div>
-                            )}
-                            {variant.sku && (
-                              <span className="text-[10px] text-muted-foreground/70">SKU: {variant.sku}</span>
-                            )}
-                          </div>
-                        </div>
-
-                        {/* Price section */}
-                        <div className="flex-shrink-0 text-right">
-                          <p className="text-lg sm:text-xl font-bold text-foreground">₹{vPrice.toLocaleString("en-IN")}</p>
-                          {vMrp > vPrice && (
-                            <p className="text-xs text-muted-foreground line-through">₹{vMrp.toLocaleString("en-IN")}</p>
-                          )}
-                          {savings > 0 && (
-                            <p className="text-xs text-success font-semibold mt-0.5">
-                              You save ₹{savings.toLocaleString("en-IN")}!
-                            </p>
-                          )}
-                          {discountPct > 0 && (
-                            <Badge variant="outline" className="text-[10px] border-success/40 text-success mt-1">
-                              {discountPct}% OFF
-                            </Badge>
-                          )}
-                        </div>
-
-                        {/* Action buttons - desktop */}
-                        <div className="hidden sm:flex flex-col gap-2 flex-shrink-0">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="text-xs h-8 px-4 border-accent text-accent hover:bg-accent hover:text-white"
-                            onClick={() => {
-                              handleVariantSelect(variant.id);
-                              addToCart(product.id, currentMoq, variant.id);
-                            }}
-                          >
-                            Add to Cart
-                          </Button>
-                          <Button
-                            size="sm"
-                            className="text-xs h-8 px-4 bg-primary hover:bg-primary/90"
-                            onClick={() => {
-                              handleVariantSelect(variant.id);
-                              addToCart(product.id, currentMoq, variant.id).then(ok => {
-                                if (ok) window.location.href = "/checkout";
-                              });
-                            }}
-                          >
-                            Buy Now
-                          </Button>
-                        </div>
+                        {variant.sku && (
+                          <p className="text-[10px] text-muted-foreground/60 mt-1">SKU ID: {variant.sku}</p>
+                        )}
                       </div>
 
-                      {/* Action buttons - mobile */}
-                      <div className="flex sm:hidden gap-2 mt-3">
+                      {/* Price + Savings */}
+                      <div className="flex-shrink-0 text-left sm:text-right">
+                        <div className="flex items-baseline gap-2">
+                          <span className="text-lg sm:text-xl font-bold text-foreground">₹{vPrice.toLocaleString("en-IN")}</span>
+                          {vMrp > vPrice && (
+                            <span className="text-sm text-muted-foreground line-through">₹{vMrp.toLocaleString("en-IN")}</span>
+                          )}
+                        </div>
+                        {savings > 0 && (
+                          <p className="text-xs text-accent font-semibold mt-0.5">
+                            You save ₹{savings.toLocaleString("en-IN")}!
+                          </p>
+                        )}
+                        {discountPct > 0 && (
+                          <span className="inline-block text-[10px] font-semibold text-success border border-success/40 px-1.5 py-0.5 rounded mt-1">
+                            {discountPct.toFixed(2)}% OFF
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Action buttons */}
+                      <div className="flex sm:flex-col gap-2 flex-shrink-0 w-full sm:w-auto">
                         <Button
                           variant="outline"
                           size="sm"
-                          className="flex-1 text-xs h-8 border-accent text-accent hover:bg-accent hover:text-white"
+                          className="flex-1 sm:flex-none text-xs h-9 px-5 border-accent text-accent hover:bg-accent hover:text-white font-semibold"
                           onClick={() => {
                             handleVariantSelect(variant.id);
                             addToCart(product.id, currentMoq, variant.id);
@@ -959,7 +929,7 @@ export default function ProductDetail() {
                         </Button>
                         <Button
                           size="sm"
-                          className="flex-1 text-xs h-8 bg-primary hover:bg-primary/90"
+                          className="flex-1 sm:flex-none text-xs h-9 px-5 bg-primary hover:bg-primary/90 font-semibold"
                           onClick={() => {
                             handleVariantSelect(variant.id);
                             addToCart(product.id, currentMoq, variant.id).then(ok => {
