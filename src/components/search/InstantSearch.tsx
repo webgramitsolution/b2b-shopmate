@@ -24,9 +24,10 @@ interface InstantSearchProps {
   className?: string;
   placeholder?: string;
   onClose?: () => void;
+  autoFocus?: boolean;
 }
 
-export function InstantSearch({ className, placeholder = "Search products...", onClose }: InstantSearchProps) {
+export function InstantSearch({ className, placeholder = "Search products...", onClose, autoFocus = true }: InstantSearchProps) {
   const [query, setQuery] = useState("");
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);

@@ -116,10 +116,10 @@ export function Header() {
                     </div>
                   </div>
 
-                  {/* Mobile Search */}
-                  <div className="p-3 border-b border-border">
-                    <InstantSearch onClose={() => setIsOpen(false)} />
-                  </div>
+                {/* Mobile Search */}
+                   <div className="p-3 border-b border-border">
+                     <InstantSearch onClose={() => setIsOpen(false)} autoFocus={false} />
+                   </div>
 
                   {/* Mobile Nav */}
                   <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
@@ -162,7 +162,7 @@ export function Header() {
                     {/* Mobile Categories */}
                     <div className="pt-3 mt-3 border-t border-border">
                       <p className="px-3 text-xs font-semibold text-muted-foreground uppercase mb-2">Categories</p>
-                      {categories.slice(0, 8).map((cat) => (
+                    {categories.map((cat) => (
                         <Link
                           key={cat.id}
                           to={`/products?category=${cat.slug}`}
