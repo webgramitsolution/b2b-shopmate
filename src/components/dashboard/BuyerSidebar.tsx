@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { useAuth } from "@/contexts/AuthContext";
 
 const menuItems = [
@@ -71,7 +70,7 @@ export function BuyerSidebar({ collapsed, onToggle, activeTab, onTabChange }: Bu
       </div>
 
       {/* Navigation */}
-      <ScrollArea className="flex-1 py-4 px-2">
+      <div className="flex-1 overflow-y-auto py-4 px-2">
         {/* Main Menu */}
         <div className="mb-6">
           {!collapsed && (
@@ -127,7 +126,7 @@ export function BuyerSidebar({ collapsed, onToggle, activeTab, onTabChange }: Bu
             ))}
           </ul>
         </div>
-      </ScrollArea>
+      </div>
 
       {/* Logout */}
       <div className="p-4 border-t border-sidebar-border">

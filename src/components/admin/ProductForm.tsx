@@ -64,6 +64,19 @@ interface Attribute {
   values: string[];
   usedForVariations: boolean;
   visibleOnProduct: boolean;
+  existingAttributeId?: string;
+}
+
+interface DbAttribute {
+  id: string;
+  name: string;
+  slug: string;
+}
+
+interface DbAttributeValue {
+  id: string;
+  attribute_id: string;
+  value: string;
 }
 
 interface VariationData {
@@ -150,6 +163,9 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
   const [attributes, setAttributes] = useState<Attribute[]>([]);
   const [newAttributeValue, setNewAttributeValue] = useState<{ [key: string]: string }>({});
   const [newAttributeName, setNewAttributeName] = useState("");
+  const [dbAttributes, setDbAttributes] = useState<DbAttribute[]>([]);
+  const [dbAttributeValues, setDbAttributeValues] = useState<DbAttributeValue[]>([]);
+  const [selectedDbAttribute, setSelectedDbAttribute] = useState("");
 
   // Variations
   const [variations, setVariations] = useState<VariationData[]>([]);
@@ -195,17 +211,48 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
   }, [product]);
 
   const fetchData = async () => {
-    const [categoriesRes, brandsRes] = await Promise.all([
+    const [categoriesRes, brandsRes, attrsRes, attrValsRes] = await Promise.all([
       supabase.from("categories").select("*").eq("is_active", true).order("name"),
       supabase.from("brands").select("*").eq("is_active", true).order("name"),
+      supabase.from("product_attributes").select("*").order("name"),
+      supabase.from("product_attribute_values").select("*"),
     ]);
     if (categoriesRes.data) setCategories(categoriesRes.data);
     if (brandsRes.data) setBrands(brandsRes.data);
+    if (attrsRes.data) setDbAttributes(attrsRes.data);
+    if (attrValsRes.data) setDbAttributeValues(attrValsRes.data);
   };
 
   const fetchProductData = async () => {
     if (!product) return;
     
+    // Fetch attribute assignments
+    const { data: assignments } = await supabase
+      .from("product_attribute_assignments")
+      .select("*, attribute:product_attributes(id, name), attribute_value:product_attribute_values(value)")
+      .eq("product_id", product.id);
+    
+    if (assignments && assignments.length > 0) {
+      const grouped: Record<string, Attribute> = {};
+      assignments.forEach((a: any) => {
+        const name = a.attribute?.name || "";
+        if (!grouped[name]) {
+          grouped[name] = {
+            name,
+            values: [],
+            usedForVariations: a.used_for_variations ?? false,
+            visibleOnProduct: a.visible_on_product ?? true,
+            existingAttributeId: a.attribute?.id,
+          };
+        }
+        const val = a.attribute_value?.value;
+        if (val && !grouped[name].values.includes(val)) {
+          grouped[name].values.push(val);
+        }
+      });
+      setAttributes(Object.values(grouped));
+    }
+
     const { data: variationsData } = await supabase
       .from("product_variations")
       .select("*")
@@ -214,14 +261,6 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
     if (variationsData && variationsData.length > 0) {
       setExistingVariations(variationsData);
       setProductType("variable");
-      
-      const sizes = [...new Set(variationsData.map(v => v.size).filter(Boolean))] as string[];
-      const colors = [...new Set(variationsData.map(v => v.color).filter(Boolean))] as string[];
-      
-      setAttributes([
-        { name: "Size", values: sizes, usedForVariations: true, visibleOnProduct: true },
-        { name: "Color", values: colors, usedForVariations: true, visibleOnProduct: true },
-      ]);
       
       setVariations(variationsData.map(v => ({
         id: v.id,
@@ -261,6 +300,20 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
       }]);
       setNewAttributeName("");
     }
+  };
+
+  const addDbAttribute = (attrId: string) => {
+    const dbAttr = dbAttributes.find(a => a.id === attrId);
+    if (!dbAttr || attributes.find(a => a.name.toLowerCase() === dbAttr.name.toLowerCase())) return;
+    const existingValues = dbAttributeValues.filter(v => v.attribute_id === attrId).map(v => v.value);
+    setAttributes(prev => [...prev, {
+      name: dbAttr.name,
+      values: existingValues,
+      usedForVariations: false,
+      visibleOnProduct: true,
+      existingAttributeId: attrId,
+    }]);
+    setSelectedDbAttribute("");
   };
 
   const removeAttribute = (index: number) => {
@@ -474,6 +527,47 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
           .eq("product_id", productId);
       }
 
+      // Save attributes to DB
+      if (productId && attributes.length > 0) {
+        // Delete old assignments
+        await supabase.from("product_attribute_assignments").delete().eq("product_id", productId);
+        
+        for (const attr of attributes) {
+          // Find or create attribute
+          let attrId = attr.existingAttributeId;
+          if (!attrId) {
+            const slug = attr.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+            const { data: existing } = await supabase.from("product_attributes").select("id").eq("slug", slug).maybeSingle();
+            if (existing) {
+              attrId = existing.id;
+            } else {
+              const { data: created } = await supabase.from("product_attributes").insert({ name: attr.name, slug }).select("id").single();
+              if (created) attrId = created.id;
+            }
+          }
+          if (!attrId) continue;
+
+          for (const val of attr.values) {
+            // Find or create value
+            const { data: existingVal } = await supabase.from("product_attribute_values").select("id").eq("attribute_id", attrId).eq("value", val).maybeSingle();
+            let valId = existingVal?.id;
+            if (!valId) {
+              const { data: createdVal } = await supabase.from("product_attribute_values").insert({ attribute_id: attrId, value: val }).select("id").single();
+              valId = createdVal?.id;
+            }
+            if (!valId) continue;
+
+            await supabase.from("product_attribute_assignments").insert({
+              product_id: productId,
+              attribute_id: attrId,
+              attribute_value_id: valId,
+              used_for_variations: attr.usedForVariations,
+              visible_on_product: attr.visibleOnProduct,
+            });
+          }
+        }
+      }
+
       toast({ 
         title: asDraft ? "Draft Saved" : (product ? "Product Updated" : "Product Created"),
         description: asDraft ? "Product saved as draft" : "Product has been saved successfully." 
@@ -620,23 +714,21 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
                           <span className="w-2 h-2 rounded-full bg-primary mr-2" />
                           Tax / GST
                         </TabsTrigger>
+                        <TabsTrigger 
+                          value="attributes" 
+                          className="justify-start w-full rounded-none border-l-2 border-transparent data-[state=active]:border-l-warning data-[state=active]:bg-background px-4 py-3"
+                        >
+                          <span className="w-2 h-2 rounded-full bg-warning mr-2" />
+                          Attributes
+                        </TabsTrigger>
                         {productType === "variable" && (
-                          <>
-                            <TabsTrigger 
-                              value="attributes" 
-                              className="justify-start w-full rounded-none border-l-2 border-transparent data-[state=active]:border-l-warning data-[state=active]:bg-background px-4 py-3"
-                            >
-                              <span className="w-2 h-2 rounded-full bg-warning mr-2" />
-                              Attributes
-                            </TabsTrigger>
-                            <TabsTrigger 
-                              value="variations" 
-                              className="justify-start w-full rounded-none border-l-2 border-transparent data-[state=active]:border-l-warning data-[state=active]:bg-background px-4 py-3"
-                            >
-                              <span className="w-2 h-2 rounded-full bg-warning mr-2" />
-                              Variations
-                            </TabsTrigger>
-                          </>
+                          <TabsTrigger 
+                            value="variations" 
+                            className="justify-start w-full rounded-none border-l-2 border-transparent data-[state=active]:border-l-warning data-[state=active]:bg-background px-4 py-3"
+                          >
+                            <span className="w-2 h-2 rounded-full bg-warning mr-2" />
+                            Variations ({variations.length})
+                          </TabsTrigger>
                         )}
                       </TabsList>
 
@@ -919,11 +1011,33 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
                         </TabsContent>
 
                         {/* ========== ATTRIBUTES TAB ========== */}
-                        {productType === "variable" && (
                           <TabsContent value="attributes" className="m-0 space-y-4">
                             <p className="text-sm text-muted-foreground mb-4">
-                              Define attributes like Size, Color etc. Mark them "Used for variations" to create product variants.
+                              Define attributes like Size, Color etc. Check "Used for variations" to make this a variable product with variants.
                             </p>
+
+                            {/* Reuse existing attribute from DB */}
+                            {dbAttributes.filter(da => !attributes.find(a => a.name.toLowerCase() === da.name.toLowerCase())).length > 0 && (
+                              <div className="flex gap-2 items-end bg-muted/30 p-3 rounded-lg">
+                                <div className="flex-1 space-y-1">
+                                  <Label className="text-xs font-medium">Select existing attribute</Label>
+                                  <Select value={selectedDbAttribute} onValueChange={(v) => addDbAttribute(v)}>
+                                    <SelectTrigger className="h-9">
+                                      <SelectValue placeholder="Choose from existing attributes..." />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      {dbAttributes
+                                        .filter(da => !attributes.find(a => a.name.toLowerCase() === da.name.toLowerCase()))
+                                        .map(da => (
+                                          <SelectItem key={da.id} value={da.id}>
+                                            {da.name} ({dbAttributeValues.filter(v => v.attribute_id === da.id).length} values)
+                                          </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+                              </div>
+                            )}
 
                             {attributes.map((attr, attrIndex) => (
                               <div key={attr.name} className="border rounded-lg p-4 space-y-3">
@@ -980,6 +1094,8 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
                                         setAttributes(prev => prev.map((a, i) => 
                                           i === attrIndex ? { ...a, usedForVariations: !!checked } : a
                                         ));
+                                        // Auto-switch to variable if any attribute is marked for variations
+                                        if (checked) setProductType("variable");
                                       }}
                                     />
                                     <Label htmlFor={`variations-${attr.name}`} className="text-sm cursor-pointer">
@@ -1009,7 +1125,7 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
                               <Input
                                 value={newAttributeName}
                                 onChange={(e) => setNewAttributeName(e.target.value)}
-                                placeholder="New attribute name..."
+                                placeholder="Or create new attribute..."
                                 onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addAttribute())}
                               />
                               <Button type="button" variant="outline" onClick={addAttribute}>
@@ -1017,12 +1133,12 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
                               </Button>
                             </div>
 
-                            {/* Save Attributes button replaces Generate Variations */}
-                            <p className="text-xs text-muted-foreground mt-4 bg-muted/50 p-3 rounded-lg">
-                              💡 After adding attributes and values, go to the <strong>Variations</strong> tab and click "Generate Variations" to create product variants.
-                            </p>
+                            {attributes.some(a => a.usedForVariations) && (
+                              <p className="text-xs text-muted-foreground mt-4 bg-muted/50 p-3 rounded-lg">
+                                💡 Attributes marked for variations detected. Go to the <strong>Variations</strong> tab and click "Generate Variations" to create product variants.
+                              </p>
+                            )}
                           </TabsContent>
-                        )}
 
                         {/* ========== VARIATIONS TAB ========== */}
                         {productType === "variable" && (
@@ -1098,13 +1214,13 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
                                           </div>
 
                                           {/* B2B Pricing for Variation */}
-                                          <div className="grid md:grid-cols-2 gap-4">
+                                          <div className="grid md:grid-cols-3 gap-4">
                                             {/* Wholesale */}
                                             <div className="rounded-lg border border-shop/30 bg-shop/5 p-3 space-y-2">
                                               <span className="text-xs font-semibold text-shop">Wholesale</span>
                                               <div className="grid grid-cols-2 gap-2">
                                                 <div className="space-y-1">
-                                                  <Label className="text-xs">Price (₹)</Label>
+                                                  <Label className="text-xs">Sale Price (₹)</Label>
                                                   <Input
                                                     type="number"
                                                     value={variation.shop_price}
@@ -1129,7 +1245,7 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
                                               <span className="text-xs font-semibold text-retail">Retail</span>
                                               <div className="grid grid-cols-2 gap-2">
                                                 <div className="space-y-1">
-                                                  <Label className="text-xs">Price (₹)</Label>
+                                                  <Label className="text-xs">Sale Price (₹)</Label>
                                                   <Input
                                                     type="number"
                                                     value={variation.retail_price}
@@ -1144,6 +1260,31 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
                                                     value={variation.retail_moq}
                                                     onChange={(e) => updateVariation(index, "retail_moq", parseInt(e.target.value) || 1)}
                                                     className="h-8 text-sm border-retail/30"
+                                                  />
+                                                </div>
+                                              </div>
+                                            </div>
+
+                                            {/* Buyer */}
+                                            <div className="rounded-lg border border-primary/30 bg-primary/5 p-3 space-y-2">
+                                              <span className="text-xs font-semibold text-primary">Buyer</span>
+                                              <div className="space-y-2">
+                                                <div className="space-y-1">
+                                                  <Label className="text-xs">Regular Price / MRP (₹)</Label>
+                                                  <Input
+                                                    type="number"
+                                                    value={variation.regular_price}
+                                                    onChange={(e) => updateVariation(index, "regular_price", parseFloat(e.target.value) || 0)}
+                                                    className="h-8 text-sm border-primary/30"
+                                                  />
+                                                </div>
+                                                <div className="space-y-1">
+                                                  <Label className="text-xs">Sale Price (₹)</Label>
+                                                  <Input
+                                                    type="number"
+                                                    value={variation.guest_price}
+                                                    onChange={(e) => updateVariation(index, "guest_price", parseFloat(e.target.value) || 0)}
+                                                    className="h-8 text-sm border-primary/30"
                                                   />
                                                 </div>
                                               </div>

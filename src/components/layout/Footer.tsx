@@ -166,12 +166,18 @@ export function Footer() {
           {/* Company Info - Always visible */}
           <div className="space-y-4 pb-4 border-b border-primary-light">
             <div className="flex items-center gap-2">
-              <div className="w-10 h-10 rounded-lg bg-accent flex items-center justify-center">
-                <span className="text-xl font-bold text-accent-foreground">V</span>
-              </div>
-              <span className="text-xl font-display font-bold">
-                Vendor<span className="text-accent">Hub</span>
-              </span>
+              {logoUrl ? (
+                <img src={logoUrl} alt="Logo" className="h-10 w-auto object-contain" />
+              ) : (
+                <>
+                  <div className="w-10 h-10 rounded-lg bg-accent flex items-center justify-center">
+                    <span className="text-xl font-bold text-accent-foreground">V</span>
+                  </div>
+                  <span className="text-xl font-display font-bold">
+                    Vendor<span className="text-accent">Hub</span>
+                  </span>
+                </>
+              )}
             </div>
             <p className="text-primary-foreground/70 text-sm leading-relaxed">
               Your trusted B2B industrial supplier. ISO 9001:2015 certified with 15+ years of 
@@ -232,7 +238,7 @@ export function Footer() {
               </AccordionContent>
             </AccordionItem>
 
-            <AccordionItem value="contact" className="border-primary-light border-b-0">
+            <AccordionItem value="contact" className="border-primary-light [&:last-child]:border-b-0">
               <AccordionTrigger className="text-primary-foreground hover:text-accent py-3">
                 <span className="font-semibold">Contact Us</span>
               </AccordionTrigger>
