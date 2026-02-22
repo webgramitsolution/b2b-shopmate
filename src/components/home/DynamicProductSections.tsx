@@ -15,6 +15,7 @@ interface Product {
   retail_price: number;
   shop_price: number;
   regular_price: number;
+  has_variations: boolean | null;
 }
 
 interface Section {
@@ -47,7 +48,7 @@ export function DynamicProductSections() {
           data.map(async (section) => {
             let query = supabase
               .from("products")
-              .select("id, name, slug, images, guest_price, retail_price, shop_price, regular_price")
+              .select("id, name, slug, images, guest_price, retail_price, shop_price, regular_price, has_variations")
               .eq("is_active", true)
               .order("created_at", { ascending: false })
               .limit(section.product_limit || 12);

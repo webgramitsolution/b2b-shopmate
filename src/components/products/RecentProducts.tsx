@@ -14,6 +14,7 @@ interface Product {
   retail_price: number;
   shop_price: number;
   regular_price: number;
+  has_variations: boolean | null;
 }
 
 interface RecentProductsProps {
@@ -29,7 +30,7 @@ export function RecentProducts({ currentProductId }: RecentProductsProps) {
       setLoading(true);
       const { data } = await supabase
         .from("products")
-        .select("id, name, slug, images, guest_price, retail_price, shop_price, regular_price")
+        .select("id, name, slug, images, guest_price, retail_price, shop_price, regular_price, has_variations")
         .eq("is_active", true)
         .neq("id", currentProductId)
         .order("created_at", { ascending: false })
