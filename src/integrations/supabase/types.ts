@@ -846,6 +846,8 @@ export type Database = {
           regular_price: number | null
           retail_moq: number | null
           retail_price: number
+          sale_end_date: string | null
+          sale_start_date: string | null
           shop_moq: number | null
           shop_price: number
           size: string | null
@@ -866,6 +868,8 @@ export type Database = {
           regular_price?: number | null
           retail_moq?: number | null
           retail_price: number
+          sale_end_date?: string | null
+          sale_start_date?: string | null
           shop_moq?: number | null
           shop_price: number
           size?: string | null
@@ -886,6 +890,8 @@ export type Database = {
           regular_price?: number | null
           retail_moq?: number | null
           retail_price?: number
+          sale_end_date?: string | null
+          sale_start_date?: string | null
           shop_moq?: number | null
           shop_price?: number
           size?: string | null
