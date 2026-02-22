@@ -171,26 +171,26 @@ export default function AdminSettings() {
       </div>
 
       <Tabs defaultValue="store" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-2 lg:grid-cols-5">
-          <TabsTrigger value="store" className="gap-2">
+        <TabsList className="flex flex-wrap gap-1 h-auto p-1 bg-secondary/50 rounded-lg">
+          <TabsTrigger value="store" className="gap-2 flex-1 min-w-[100px]">
             <Store className="h-4 w-4" />
-            <span className="hidden sm:inline">Store</span>
+            Store
           </TabsTrigger>
-          <TabsTrigger value="homepage" className="gap-2">
+          <TabsTrigger value="homepage" className="gap-2 flex-1 min-w-[100px]">
             <LayoutDashboard className="h-4 w-4" />
-            <span className="hidden sm:inline">Homepage</span>
+            Homepage
           </TabsTrigger>
-          <TabsTrigger value="notifications" className="gap-2">
+          <TabsTrigger value="notifications" className="gap-2 flex-1 min-w-[100px]">
             <Bell className="h-4 w-4" />
-            <span className="hidden sm:inline">Notifications</span>
+            Notifications
           </TabsTrigger>
-          <TabsTrigger value="shipping" className="gap-2">
+          <TabsTrigger value="shipping" className="gap-2 flex-1 min-w-[100px]">
             <Truck className="h-4 w-4" />
-            <span className="hidden sm:inline">Shipping</span>
+            Shipping
           </TabsTrigger>
-          <TabsTrigger value="appearance" className="gap-2">
+          <TabsTrigger value="appearance" className="gap-2 flex-1 min-w-[100px]">
             <Palette className="h-4 w-4" />
-            <span className="hidden sm:inline">Appearance</span>
+            Appearance
           </TabsTrigger>
         </TabsList>
 

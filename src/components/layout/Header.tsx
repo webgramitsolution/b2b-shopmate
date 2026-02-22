@@ -235,10 +235,10 @@ export function Header() {
                   );
                 }
               }}
-              className="flex sm:hidden items-center gap-1 h-8 px-1.5 text-left hover:bg-secondary/50 border border-transparent hover:border-border rounded-md"
+              className="flex sm:hidden items-center gap-1.5 h-9 px-2 text-left hover:bg-secondary/50 border border-transparent hover:border-border rounded-md"
             >
-              <MapPin className="h-3.5 w-3.5 text-foreground flex-shrink-0" />
-              <span className="text-[10px] font-medium text-foreground truncate max-w-[100px] leading-tight">{location}</span>
+              <MapPin className="h-4 w-4 text-foreground flex-shrink-0" />
+              <span className="text-[11px] font-semibold text-foreground truncate max-w-[120px] leading-tight">{location}</span>
             </button>
 
             {/* Location Picker */}

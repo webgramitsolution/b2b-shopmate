@@ -47,7 +47,7 @@ export function Footer() {
       {/* Main Footer */}
       <div className="container mx-auto px-4 py-12 md:py-16">
         {/* Desktop/Tablet View - Same layout on both */}
-        <div className="hidden sm:grid sm:grid-cols-2 md:grid-cols-4 gap-8 md:gap-12">
+        <div className="hidden sm:grid sm:grid-cols-2 md:grid-cols-5 gap-6 md:gap-8">
           {/* Company Info */}
           <div className="space-y-4">
             <div className="flex items-center gap-2">
@@ -66,20 +66,8 @@ export function Footer() {
             </div>
             <p className="text-primary-foreground/70 text-sm leading-relaxed">
               Your trusted B2B industrial supplier. ISO 9001:2015 certified with 15+ years of 
-              manufacturing excellence. Serving businesses across India and 20+ countries.
+              manufacturing excellence.
             </p>
-            
-            {/* Certifications */}
-            <div className="flex flex-wrap gap-3 pt-2">
-              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary-light text-xs">
-                <Shield className="h-3.5 w-3.5 text-accent" />
-                ISO 9001
-              </div>
-              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary-light text-xs">
-                <FileText className="h-3.5 w-3.5 text-accent" />
-                GST Compliant
-              </div>
-            </div>
           </div>
 
           {/* Quick Links */}
@@ -120,9 +108,9 @@ export function Footer() {
           {/* Contact */}
           <div>
             <h4 className="font-display font-semibold text-lg mb-5">Contact Us</h4>
-            <ul className="space-y-4">
-              <li className="flex items-start gap-3 text-sm">
-                <MapPin className="h-5 w-5 mt-0.5 text-accent flex-shrink-0" />
+            <ul className="space-y-3">
+              <li className="flex items-start gap-2 text-sm">
+                <MapPin className="h-4 w-4 mt-0.5 text-accent flex-shrink-0" />
                 <span className="text-primary-foreground/70">
                   Industrial Area, Phase-II<br />
                   Bhopal, MP 462001, India
@@ -131,32 +119,48 @@ export function Footer() {
               <li>
                 <a 
                   href="tel:+917551120242" 
-                  className="flex items-center gap-3 text-sm text-primary-foreground/70 hover:text-accent transition-colors"
+                  className="flex items-center gap-2 text-sm text-primary-foreground/70 hover:text-accent transition-colors"
                 >
-                  <Phone className="h-5 w-5 text-accent" />
+                  <Phone className="h-4 w-4 text-accent" />
                   +91 755-112-0242
                 </a>
               </li>
               <li>
                 <a 
                   href="mailto:sales@vendorhub.com" 
-                  className="flex items-center gap-3 text-sm text-primary-foreground/70 hover:text-accent transition-colors"
+                  className="flex items-center gap-2 text-sm text-primary-foreground/70 hover:text-accent transition-colors"
                 >
-                  <Mail className="h-5 w-5 text-accent" />
+                  <Mail className="h-4 w-4 text-accent" />
                   sales@vendorhub.com
                 </a>
               </li>
             </ul>
+          </div>
 
-            {/* Social */}
-            <div className="flex gap-3 mt-6">
+          {/* Connect */}
+          <div>
+            <h4 className="font-display font-semibold text-lg mb-5">Connect</h4>
+            <div className="flex gap-3">
               <a 
                 href="#" 
-                className="w-10 h-10 rounded-full bg-primary-light flex items-center justify-center hover:bg-accent transition-colors"
+                className="w-9 h-9 rounded-full bg-primary-light flex items-center justify-center hover:bg-accent transition-colors"
                 aria-label="LinkedIn"
               >
-                <Linkedin className="h-5 w-5" />
+                <Linkedin className="h-4 w-4" />
               </a>
+            </div>
+            <div className="mt-4 space-y-2">
+              <p className="text-xs text-primary-foreground/50 uppercase tracking-wider font-medium">Certifications</p>
+              <div className="flex flex-wrap gap-2">
+                <div className="flex items-center gap-1 px-2 py-1 rounded-full bg-primary-light text-[11px]">
+                  <Shield className="h-3 w-3 text-accent" />
+                  ISO 9001
+                </div>
+                <div className="flex items-center gap-1 px-2 py-1 rounded-full bg-primary-light text-[11px]">
+                  <FileText className="h-3 w-3 text-accent" />
+                  GST
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -238,7 +242,7 @@ export function Footer() {
               </AccordionContent>
             </AccordionItem>
 
-            <AccordionItem value="contact" className="border-primary-light [&:last-child]:border-b-0">
+            <AccordionItem value="contact" className="border-primary-light border-b-0">
               <AccordionTrigger className="text-primary-foreground hover:text-accent py-3">
                 <span className="font-semibold">Contact Us</span>
               </AccordionTrigger>
@@ -287,19 +291,19 @@ export function Footer() {
 
       {/* Bottom Bar */}
       <div className="border-t border-primary-light">
-        <div className="container mx-auto px-4 py-5">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-2 md:gap-4">
-            <p className="text-primary-foreground/60 text-sm text-center md:text-left">
+        <div className="container mx-auto px-4 py-4">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-1.5 md:gap-4">
+            <p className="text-primary-foreground/60 text-xs text-center md:text-left">
               © {new Date().getFullYear()} VendorHub Industrial Supplies. All rights reserved.
             </p>
-            <div className="flex flex-wrap justify-center gap-3 md:gap-6">
-              <Link to="#" className="text-primary-foreground/60 hover:text-accent text-sm transition-colors">
+            <div className="flex flex-wrap justify-center gap-2 md:gap-5">
+              <Link to="#" className="text-primary-foreground/60 hover:text-accent text-xs transition-colors">
                 Privacy Policy
               </Link>
-              <Link to="#" className="text-primary-foreground/60 hover:text-accent text-sm transition-colors">
+              <Link to="#" className="text-primary-foreground/60 hover:text-accent text-xs transition-colors">
                 Terms of Service
               </Link>
-              <span className="text-primary-foreground/60 text-sm">
+              <span className="text-primary-foreground/60 text-xs">
                 GSTIN: 23AAAAA0000A1Z5
               </span>
             </div>
