@@ -14,6 +14,7 @@ interface Product {
   retail_price: number;
   shop_price: number;
   regular_price: number;
+  has_variations: boolean | null;
 }
 
 interface RelatedProductsProps {
@@ -31,7 +32,7 @@ export function RelatedProducts({ currentProductId, categoryId }: RelatedProduct
       
       let query = supabase
         .from("products")
-        .select("id, name, slug, images, guest_price, retail_price, shop_price, regular_price")
+        .select("id, name, slug, images, guest_price, retail_price, shop_price, regular_price, has_variations")
         .eq("is_active", true)
         .neq("id", currentProductId)
         .limit(6);
@@ -46,7 +47,7 @@ export function RelatedProducts({ currentProductId, categoryId }: RelatedProduct
         const existing = data?.map(p => p.id) || [];
         const { data: moreData } = await supabase
           .from("products")
-          .select("id, name, slug, images, guest_price, retail_price, shop_price, regular_price")
+          .select("id, name, slug, images, guest_price, retail_price, shop_price, regular_price, has_variations")
           .eq("is_active", true)
           .not("id", "in", `(${[currentProductId, ...existing].join(",")})`)
           .order("created_at", { ascending: false })

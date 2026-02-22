@@ -398,7 +398,7 @@ export default function ProductDetail() {
       <main className="pt-0 overflow-x-hidden">
         <div className="container mx-auto px-4 py-2">
           {/* Breadcrumb */}
-          <nav className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground mb-4 overflow-hidden whitespace-nowrap">
+          <nav className="flex items-center gap-1.5 text-xs text-muted-foreground mb-4 overflow-hidden whitespace-nowrap">
             <Link to="/" className="hover:text-accent transition-colors flex-shrink-0">Home</Link>
             <ChevronRight className="h-3 w-3 flex-shrink-0" />
             <Link to="/products" className="hover:text-accent transition-colors flex-shrink-0">Products</Link>
