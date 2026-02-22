@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { motion } from "framer-motion";
-import { SEOHead } from "@/components/SEOHead";
+import { SEOHead, SchemaGenerators } from "@/components/SEOHead";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -155,7 +155,14 @@ function ContactForm() {
 export default function Help() {
   return (
     <div className="min-h-screen bg-background">
-      <SEOHead title="Help & FAQ" description="Find answers to common questions about ordering, shipping, payments, and returns." />
+      <SEOHead
+        title="Help & FAQ"
+        description="Find answers to common questions about ordering, shipping, payments, and returns on VendorHub."
+        keywords="VendorHub help, FAQ, B2B marketplace support, shipping, returns, payment"
+        jsonLd={SchemaGenerators.faqPage(
+          faqCategories.flatMap(s => s.faqs)
+        )}
+      />
       <Header />
 
       <main className="pt-0 pb-20">
