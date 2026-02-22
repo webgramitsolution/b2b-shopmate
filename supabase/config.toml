@@ -1,1 +1,4 @@
 project_id = "ggnfkblsjvutqdnfpnxd"
+
+[functions.track-order]
+verify_jwt = false

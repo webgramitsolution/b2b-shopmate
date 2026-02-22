@@ -44,31 +44,23 @@ export default function TrackOrder() {
     setNotFound(false);
     setOrder(null);
 
-    // Try exact match first, then case-insensitive
-    let { data } = await supabase
-      .from("orders")
-      .select("*")
-      .eq("order_number", orderNumber.trim())
-      .maybeSingle();
+    try {
+      const { data, error } = await supabase.functions.invoke("track-order", {
+        body: { order_number: orderNumber.trim() },
+      });
 
-    if (!data) {
-      // Try ilike for case-insensitive match
-      const { data: ilikeData } = await supabase
-        .from("orders")
-        .select("*")
-        .ilike("order_number", orderNumber.trim())
-        .maybeSingle();
-      data = ilikeData;
-    }
-
-    if (data) {
-      setOrder(data);
-      const { data: items } = await supabase
-        .from("order_items")
-        .select("*")
-        .eq("order_id", data.id);
-      setOrderItems(items || []);
-    } else {
+      if (error || !data || data.error) {
+        setNotFound(true);
+      } else {
+        setOrder({
+          order_number: data.order_number,
+          status: data.status,
+          created_at: data.created_at,
+          total: data.total,
+        });
+        setOrderItems(data.items || []);
+      }
+    } catch {
       setNotFound(true);
     }
     setLoading(false);
