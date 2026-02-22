@@ -207,6 +207,32 @@ export function Header() {
               </span>
             </Link>
 
+            {/* Mobile Location Picker - next to logo */}
+            <button 
+              onClick={() => {
+                if (navigator.geolocation) {
+                  navigator.geolocation.getCurrentPosition(
+                    async (position) => {
+                      try {
+                        const response = await fetch(
+                          `https://nominatim.openstreetmap.org/reverse?format=json&lat=${position.coords.latitude}&lon=${position.coords.longitude}`
+                        );
+                        const data = await response.json();
+                        const city = data.address?.city || data.address?.town || data.address?.village || data.address?.state_district;
+                        const pincode = data.address?.postcode || "";
+                        if (city) setLocation(`${city}${pincode ? ` ${pincode}` : ""}`);
+                      } catch { /* ignore */ }
+                    },
+                    () => alert("Please allow location access to detect your city.")
+                  );
+                }
+              }}
+              className="flex sm:hidden items-center gap-1 h-8 px-1.5 text-left hover:bg-secondary/50 border border-transparent hover:border-border rounded-md"
+            >
+              <MapPin className="h-3.5 w-3.5 text-foreground flex-shrink-0" />
+              <span className="text-[10px] font-medium text-foreground truncate max-w-[70px] leading-tight">{location}</span>
+            </button>
+
             {/* Location Picker */}
             <button 
               onClick={() => {
@@ -262,7 +288,7 @@ export function Header() {
 
             {/* Cart & User Menu */}
             <div className="flex items-center gap-1">
-              <div className="flex flex-col items-center justify-center w-14 h-14">
+              <div className="flex flex-col items-center justify-center w-10 h-10 sm:w-14 sm:h-14">
                 <CartSheet />
               </div>
 
@@ -271,14 +297,14 @@ export function Header() {
                 user ? (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                  <button className="flex flex-col items-center justify-center h-14 w-14 hover:bg-secondary/50 rounded-md transition-colors">
+                  <button className="flex flex-col items-center justify-center h-10 w-10 sm:h-14 sm:w-14 hover:bg-secondary/50 rounded-md transition-colors">
                         <div className={cn(
-                          "w-6 h-6 rounded-full border-2 flex items-center justify-center mb-0.5",
+                          "w-6 h-6 rounded-full border-2 flex items-center justify-center",
                           role === "shop" ? "border-shop bg-shop/10" : role === "retail" ? "border-retail bg-retail/10" : "border-primary bg-primary/10"
                         )}>
                           <User className="h-3.5 w-3.5 text-foreground" />
                         </div>
-                        <div className="flex items-center gap-0.5">
+                        <div className="hidden sm:flex items-center gap-0.5">
                           <span className="text-[10px] font-medium text-foreground truncate max-w-[50px]">
                             Account
                           </span>
@@ -321,11 +347,11 @@ export function Header() {
                   </DropdownMenu>
                 ) : (
                   <Link to="/login">
-                    <button className="flex flex-col items-center justify-center h-14 w-14 hover:bg-secondary/50 rounded-md transition-colors">
-                      <div className="w-6 h-6 rounded-full border-2 border-foreground flex items-center justify-center mb-0.5">
+                    <button className="flex flex-col items-center justify-center h-10 w-10 sm:h-14 sm:w-14 hover:bg-secondary/50 rounded-md transition-colors">
+                      <div className="w-6 h-6 rounded-full border-2 border-foreground flex items-center justify-center">
                         <User className="h-3.5 w-3.5 text-foreground" />
                       </div>
-                      <div className="flex items-center gap-0.5">
+                      <div className="hidden sm:flex items-center gap-0.5">
                         <span className="text-[10px] font-medium text-foreground">Account</span>
                         <ChevronDown className="h-2.5 w-2.5" />
                       </div>

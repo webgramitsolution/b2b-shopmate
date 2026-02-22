@@ -270,7 +270,7 @@ export default function Products() {
         <div className="container mx-auto px-4">
           {/* Category Banner */}
           {categoryBanner?.banner_image && selectedCategory ? (
-            <div className="relative h-[250px] rounded-lg overflow-hidden mb-6">
+            <div className="relative h-[150px] sm:h-[200px] md:h-[250px] rounded-lg overflow-hidden mb-6">
               <img src={categoryBanner.banner_image} alt={categoryBanner.name} className="w-full h-full object-cover" />
             </div>
           ) : !selectedCategory ? (
@@ -356,9 +356,10 @@ export default function Products() {
             <div className="flex-1">
               {/* Toolbar */}
               <div className="flex items-center justify-between gap-4 mb-6 bg-card rounded-xl p-4 shadow-card border border-border">
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm text-muted-foreground hidden sm:block">
                   Showing <span className="font-medium text-foreground">{sortedProducts.length}</span> products
                 </p>
+                <div className="sm:hidden" />
 
                 <div className="flex items-center gap-3">
                   {/* Mobile Filter Button */}

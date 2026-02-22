@@ -1,8 +1,10 @@
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Star, ShoppingCart } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCart } from "@/hooks/useCart";
+import { supabase } from "@/integrations/supabase/client";
 
 interface ProductCardProps {
   product: {
@@ -14,6 +16,7 @@ interface ProductCardProps {
     retail_price: number;
     shop_price: number;
     regular_price: number;
+    has_variations?: boolean | null;
   };
   index?: number;
   className?: string;
@@ -23,16 +26,42 @@ export function ProductCard({ product, index = 0, className = "" }: ProductCardP
   const { user, role } = useAuth();
   const { addToCart } = useCart();
   const navigate = useNavigate();
+  const [minPrice, setMinPrice] = useState<number | null>(null);
+  const [minMrp, setMinMrp] = useState<number | null>(null);
 
   const buyerType: "guest" | "shop" | "retail" = !user ? "guest" : role === "shop" ? "shop" : role === "retail" ? "retail" : "guest";
 
+  // Fetch min variation price for variable products
+  useEffect(() => {
+    if (!product.has_variations) return;
+    const fetchMinPrice = async () => {
+      const priceCol = buyerType === "shop" ? "shop_price" : buyerType === "retail" ? "retail_price" : "guest_price";
+      const { data } = await supabase
+        .from("product_variations")
+        .select(`${priceCol}, guest_price`)
+        .eq("product_id", product.id)
+        .eq("is_active", true)
+        .order(priceCol, { ascending: true })
+        .limit(1);
+      if (data && data.length > 0) {
+        setMinPrice(Number((data[0] as any)[priceCol]));
+        setMinMrp(Number(data[0].guest_price));
+      }
+    };
+    fetchMinPrice();
+  }, [product.id, product.has_variations, buyerType]);
+
   const getDisplayPrice = () => {
+    if (product.has_variations && minPrice !== null) return minPrice;
     if (buyerType === "shop") return product.shop_price;
     if (buyerType === "retail") return product.retail_price;
     return product.guest_price;
   };
 
-  const getMrp = () => product.regular_price > 0 ? product.regular_price : product.guest_price;
+  const getMrp = () => {
+    if (product.has_variations && minMrp !== null && minMrp > 0) return product.regular_price > 0 ? product.regular_price : minMrp;
+    return product.regular_price > 0 ? product.regular_price : product.guest_price;
+  };
 
   const price = getDisplayPrice();
   const mrp = getMrp();
@@ -102,7 +131,7 @@ export function ProductCard({ product, index = 0, className = "" }: ProductCardP
               )}
               <div className="flex items-baseline gap-2">
                 <span className="text-base sm:text-lg font-bold text-foreground">
-                  ₹{price.toLocaleString("en-IN")}
+                  {product.has_variations && minPrice !== null ? "From " : ""}₹{price.toLocaleString("en-IN")}
                 </span>
               </div>
               {discount > 0 && (
