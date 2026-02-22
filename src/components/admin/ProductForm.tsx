@@ -1175,8 +1175,8 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
                                           </span>
                                         </div>
                                         <div className="flex items-center gap-2">
-                                          <span className="text-sm text-muted-foreground">
-                                            ₹{variation.shop_price} / ₹{variation.retail_price}
+                                          <span className="text-xs text-muted-foreground">
+                                            W: ₹{variation.shop_price} | R: ₹{variation.retail_price} | B: ₹{variation.guest_price}
                                           </span>
                                           {expandedVariation === index ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                                         </div>
@@ -1184,6 +1184,7 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
                                       
                                       <CollapsibleContent>
                                         <div className="p-4 border-t bg-muted/10 space-y-4">
+                                          {/* SKU, Stock, Feature Image */}
                                           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                                             <div className="space-y-1.5">
                                               <Label className="text-xs">SKU</Label>
@@ -1203,7 +1204,7 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
                                               />
                                             </div>
                                             <div className="space-y-1.5">
-                                              <Label className="text-xs">Variation Image</Label>
+                                              <Label className="text-xs">Feature Image</Label>
                                               <ImageUpload
                                                 value={variation.color_image}
                                                 onChange={(url) => updateVariation(index, "color_image", url)}
@@ -1213,12 +1214,23 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
                                             </div>
                                           </div>
 
-                                          {/* B2B Pricing for Variation */}
+                                          {/* Gallery Images per Variation */}
+                                          <div className="space-y-1.5">
+                                            <Label className="text-xs">Gallery Images</Label>
+                                            <GalleryUpload
+                                              value={variation.gallery_images}
+                                              onChange={(urls) => updateVariation(index, "gallery_images", urls)}
+                                              bucket="product-images"
+                                              maxImages={6}
+                                            />
+                                          </div>
+
+                                          {/* 3-Tier Pricing for Variation */}
                                           <div className="grid md:grid-cols-3 gap-4">
                                             {/* Wholesale */}
                                             <div className="rounded-lg border border-shop/30 bg-shop/5 p-3 space-y-2">
                                               <span className="text-xs font-semibold text-shop">Wholesale</span>
-                                              <div className="grid grid-cols-2 gap-2">
+                                              <div className="space-y-2">
                                                 <div className="space-y-1">
                                                   <Label className="text-xs">Sale Price (₹)</Label>
                                                   <Input
@@ -1243,7 +1255,7 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
                                             {/* Retail */}
                                             <div className="rounded-lg border border-retail/30 bg-retail/5 p-3 space-y-2">
                                               <span className="text-xs font-semibold text-retail">Retail</span>
-                                              <div className="grid grid-cols-2 gap-2">
+                                              <div className="space-y-2">
                                                 <div className="space-y-1">
                                                   <Label className="text-xs">Sale Price (₹)</Label>
                                                   <Input
