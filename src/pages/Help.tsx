@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 import {
   Accordion,
   AccordionContent,
@@ -96,18 +97,25 @@ function ContactForm() {
   const [form, setForm] = useState({ name: "", email: "", phone: "", subject: "", message: "" });
   const [sending, setSending] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name || !form.email || !form.message) {
       toast({ title: "Please fill required fields", variant: "destructive" });
       return;
     }
     setSending(true);
-    setTimeout(() => {
+    try {
+      const { error } = await supabase.functions.invoke("send-contact-form", {
+        body: form,
+      });
+      if (error) throw error;
       toast({ title: "Message Sent!", description: "We'll get back to you within 24 hours." });
       setForm({ name: "", email: "", phone: "", subject: "", message: "" });
-      setSending(false);
-    }, 1000);
+    } catch (err) {
+      console.error("Contact form error:", err);
+      toast({ title: "Failed to send", description: "Please try again or contact us directly.", variant: "destructive" });
+    }
+    setSending(false);
   };
 
   return (

@@ -288,7 +288,7 @@ export default function AdminProducts() {
 
       toast({ 
         title: "Import Complete", 
-        description: `${successCount} products imported successfully`
+        description: `${successCount} of ${productsToImport.length} products imported successfully${errors.length > 0 ? `. ${errors.length} failed.` : ""}`
       });
       
       setShowImportDialog(false);
