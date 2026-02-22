@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
-  Store, Bell, Truck, Palette, Save, Loader2, LayoutDashboard, Plus, Trash2, GripVertical,
+  Store, Bell, Truck, Palette, Save, Loader2, LayoutDashboard, Plus, Trash2, GripVertical, FileText,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
@@ -74,6 +74,14 @@ export default function AdminSettings() {
     hide_category_title_with_banner: false,
   });
 
+  // CMS Pages
+  const [pages, setPages] = useState({
+    privacy_policy: "",
+    terms_of_service: "",
+    payment_terms: "",
+    shipping_delivery: "",
+  });
+
   // Homepage Sections
   const [sections, setSections] = useState<HomepageSection[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -84,11 +92,15 @@ export default function AdminSettings() {
   }, []);
 
   const fetchAllSettings = async () => {
-    const [homepageRes, storeRes, sectionsRes, catsRes] = await Promise.all([
+    const [homepageRes, storeRes, sectionsRes, catsRes, ...pageResults] = await Promise.all([
       supabase.from("site_settings").select("*").eq("key", "homepage").maybeSingle(),
       supabase.from("site_settings").select("*").eq("key", "store").maybeSingle(),
       supabase.from("homepage_sections").select("*").order("sort_order"),
       supabase.from("categories").select("id, name").eq("is_active", true).order("name"),
+      supabase.from("site_settings").select("value").eq("key", "page_privacy_policy").maybeSingle(),
+      supabase.from("site_settings").select("value").eq("key", "page_terms_of_service").maybeSingle(),
+      supabase.from("site_settings").select("value").eq("key", "page_payment_terms").maybeSingle(),
+      supabase.from("site_settings").select("value").eq("key", "page_shipping_delivery").maybeSingle(),
     ]);
 
     if (homepageRes.data?.value) {
@@ -120,6 +132,15 @@ export default function AdminSettings() {
 
     setSections(sectionsRes.data || []);
     setCategories(catsRes.data || []);
+    
+    // Load CMS pages
+    setPages({
+      privacy_policy: (pageResults[0]?.data?.value as any)?.content || "",
+      terms_of_service: (pageResults[1]?.data?.value as any)?.content || "",
+      payment_terms: (pageResults[2]?.data?.value as any)?.content || "",
+      shipping_delivery: (pageResults[3]?.data?.value as any)?.content || "",
+    });
+    
     setSectionsLoading(false);
   };
 
@@ -128,6 +149,10 @@ export default function AdminSettings() {
     await Promise.all([
       supabase.from("site_settings").upsert({ key: "homepage", value: homepageSettings as any }, { onConflict: "key" }),
       supabase.from("site_settings").upsert({ key: "store", value: storeSettings as any }, { onConflict: "key" }),
+      supabase.from("site_settings").upsert({ key: "page_privacy_policy", value: { content: pages.privacy_policy } as any }, { onConflict: "key" }),
+      supabase.from("site_settings").upsert({ key: "page_terms_of_service", value: { content: pages.terms_of_service } as any }, { onConflict: "key" }),
+      supabase.from("site_settings").upsert({ key: "page_payment_terms", value: { content: pages.payment_terms } as any }, { onConflict: "key" }),
+      supabase.from("site_settings").upsert({ key: "page_shipping_delivery", value: { content: pages.shipping_delivery } as any }, { onConflict: "key" }),
     ]);
     toast({ title: "Settings Saved", description: "Your settings have been updated successfully." });
     setIsSaving(false);
@@ -203,6 +228,10 @@ export default function AdminSettings() {
           <TabsTrigger value="appearance" className="gap-2 flex-1 min-w-[100px]">
             <Palette className="h-4 w-4" />
             Appearance
+          </TabsTrigger>
+          <TabsTrigger value="pages" className="gap-2 flex-1 min-w-[100px]">
+            <FileText className="h-4 w-4" />
+            Pages
           </TabsTrigger>
         </TabsList>
 
@@ -482,6 +511,41 @@ export default function AdminSettings() {
                 <Palette className="h-12 w-12 mx-auto mb-4 opacity-50" />
                 <p>Theme customization coming soon</p>
               </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Pages / CMS */}
+        <TabsContent value="pages">
+          <Card className="shadow-card">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2"><FileText className="h-5 w-5" /> Content Pages</CardTitle>
+              <CardDescription>Manage content for legal and informational pages (supports HTML)</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              {[
+                { key: "payment_terms", label: "Payment Terms", path: "/payment-terms" },
+                { key: "shipping_delivery", label: "Shipping & Delivery", path: "/shipping-delivery" },
+                { key: "privacy_policy", label: "Privacy Policy", path: "/privacy-policy" },
+                { key: "terms_of_service", label: "Terms of Service", path: "/terms-of-service" },
+              ].map((page, idx) => (
+                <div key={page.key}>
+                  {idx > 0 && <Separator className="mb-4" />}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <Label className="text-base font-semibold">{page.label}</Label>
+                      <a href={page.path} target="_blank" rel="noopener noreferrer" className="text-xs text-accent hover:underline">Preview →</a>
+                    </div>
+                    <Textarea
+                      value={(pages as any)[page.key]}
+                      onChange={(e) => setPages(prev => ({ ...prev, [page.key]: e.target.value }))}
+                      rows={8}
+                      placeholder={`Enter ${page.label} content (HTML supported)...`}
+                      className="font-mono text-xs"
+                    />
+                  </div>
+                </div>
+              ))}
             </CardContent>
           </Card>
         </TabsContent>

@@ -96,9 +96,13 @@ export function Header() {
                   {/* Mobile Menu Header */}
                   <div className="p-4 border-b border-border bg-primary text-primary-foreground">
                     <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-full bg-accent flex items-center justify-center">
-                        <User className="h-4 w-4 text-accent-foreground" />
-                      </div>
+                      {user && profile?.avatar_url ? (
+                        <img src={profile.avatar_url} alt="Avatar" className="w-8 h-8 rounded-full object-cover" />
+                      ) : (
+                        <div className="w-8 h-8 rounded-full bg-accent flex items-center justify-center">
+                          <User className="h-4 w-4 text-accent-foreground" />
+                        </div>
+                      )}
                       <div>
                         {user ? (
                           <>

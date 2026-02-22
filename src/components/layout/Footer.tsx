@@ -23,8 +23,8 @@ const quickLinks = [
 const buyerLinks = [
   { label: "How RFQ Works", href: "/rfq", icon: FileText },
   { label: "Bulk Orders", href: "/rfq", icon: Factory },
-  { label: "Payment Terms", href: "#", icon: Award },
-  { label: "Shipping & Delivery", href: "#", icon: Globe },
+  { label: "Payment Terms", href: "/payment-terms", icon: Award },
+  { label: "Shipping & Delivery", href: "/shipping-delivery", icon: Globe },
   { label: "Buyer Login", href: "/login", icon: Clock },
 ];
 
@@ -72,7 +72,7 @@ export function Footer() {
   return (
     <footer className="bg-primary text-primary-foreground">
       {/* Main Footer */}
-      <div className="container mx-auto px-4 py-12 md:py-16">
+      <div className="container mx-auto px-4 py-8 md:py-16">
         {/* Desktop/Tablet View */}
         <div className="hidden sm:grid sm:grid-cols-2 md:grid-cols-5 gap-6 md:gap-8">
           {/* Company Info */}
@@ -268,7 +268,7 @@ export function Footer() {
               <AccordionTrigger className="text-primary-foreground hover:text-accent py-3">
                 <span className="font-semibold">Contact Us</span>
               </AccordionTrigger>
-              <AccordionContent className="pb-4">
+              <AccordionContent className="pb-2">
                 <ul className="space-y-4">
                   <li className="flex items-start gap-3 text-sm">
                     <MapPin className="h-5 w-5 mt-0.5 text-accent flex-shrink-0" />
@@ -299,8 +299,8 @@ export function Footer() {
               © {new Date().getFullYear()} VendorHub Industrial Supplies. All rights reserved.
             </p>
             <div className="flex flex-wrap justify-center gap-2 md:gap-5">
-              <Link to="#" className="text-primary-foreground/60 hover:text-accent text-xs transition-colors">Privacy Policy</Link>
-              <Link to="#" className="text-primary-foreground/60 hover:text-accent text-xs transition-colors">Terms of Service</Link>
+              <Link to="/privacy-policy" className="text-primary-foreground/60 hover:text-accent text-xs transition-colors">Privacy Policy</Link>
+              <Link to="/terms-of-service" className="text-primary-foreground/60 hover:text-accent text-xs transition-colors">Terms of Service</Link>
               <span className="text-primary-foreground/60 text-xs">GSTIN: 23AAAAA0000A1Z5</span>
             </div>
           </div>
