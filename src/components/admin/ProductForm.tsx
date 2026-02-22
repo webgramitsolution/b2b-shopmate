@@ -1215,14 +1215,14 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
                                       
                                       <CollapsibleContent>
                                         <div className="p-4 border-t bg-muted/10 space-y-4">
-                                          {/* SKU, Stock, Feature Image */}
-                                          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                                          {/* SKU, Stock, Feature Image, Gallery */}
+                                          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                                             <div className="space-y-1.5">
                                               <Label className="text-xs">SKU</Label>
                                               <Input
                                                 value={variation.sku}
                                                 onChange={(e) => updateVariation(index, "sku", e.target.value)}
-                                                className="h-9"
+                                                className="h-8 text-xs"
                                               />
                                             </div>
                                             <div className="space-y-1.5">
@@ -1231,29 +1231,31 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
                                                 type="number"
                                                 value={variation.stock_quantity}
                                                 onChange={(e) => updateVariation(index, "stock_quantity", parseInt(e.target.value) || 0)}
-                                                className="h-9"
+                                                className="h-8 text-xs"
                                               />
                                             </div>
                                             <div className="space-y-1.5">
                                               <Label className="text-xs">Feature Image</Label>
-                                              <ImageUpload
-                                                value={variation.color_image}
-                                                onChange={(url) => updateVariation(index, "color_image", url)}
-                                                bucket="product-images"
-                                                compact
-                                              />
+                                              <div className="max-w-[80px]">
+                                                <ImageUpload
+                                                  value={variation.color_image}
+                                                  onChange={(url) => updateVariation(index, "color_image", url)}
+                                                  bucket="product-images"
+                                                  compact
+                                                />
+                                              </div>
                                             </div>
-                                          </div>
-
-                                          {/* Gallery Images per Variation */}
-                                          <div className="space-y-1.5">
-                                            <Label className="text-xs">Gallery Images</Label>
-                                            <GalleryUpload
-                                              value={variation.gallery_images}
-                                              onChange={(urls) => updateVariation(index, "gallery_images", urls)}
-                                              bucket="product-images"
-                                              maxImages={6}
-                                            />
+                                            <div className="space-y-1.5">
+                                              <Label className="text-xs">Gallery ({variation.gallery_images.length})</Label>
+                                              <div className="max-w-[200px]">
+                                                <GalleryUpload
+                                                  value={variation.gallery_images}
+                                                  onChange={(urls) => updateVariation(index, "gallery_images", urls)}
+                                                  bucket="product-images"
+                                                  maxImages={6}
+                                                />
+                                              </div>
+                                            </div>
                                           </div>
 
                                           {/* 3-Tier Pricing for Variation */}
@@ -1330,24 +1332,31 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
                                             <div className="rounded-lg border border-primary/30 bg-primary/5 p-3 space-y-2">
                                               <span className="text-xs font-semibold text-primary">Buyer</span>
                                               <div className="space-y-2">
-                                                <div className="space-y-1">
-                                                  <Label className="text-xs">Regular Price / MRP (₹)</Label>
-                                                  <Input
-                                                    type="number"
-                                                    value={variation.regular_price}
-                                                    onChange={(e) => updateVariation(index, "regular_price", parseFloat(e.target.value) || 0)}
-                                                    className="h-8 text-sm border-primary/30"
-                                                  />
-                                                </div>
-                                                <div className="space-y-1">
-                                                  <Label className="text-xs">Sale Price (₹)</Label>
-                                                  <Input
-                                                    type="number"
-                                                    value={variation.guest_price}
-                                                    onChange={(e) => updateVariation(index, "guest_price", parseFloat(e.target.value) || 0)}
-                                                    className="h-8 text-sm border-primary/30"
-                                                  />
-                                                </div>
+                                                 <div className="space-y-1">
+                                                   <Label className="text-xs">Regular Price / MRP (₹)</Label>
+                                                   <Input
+                                                     type="number"
+                                                     value={variation.regular_price}
+                                                     onChange={(e) => {
+                                                       const val = parseFloat(e.target.value) || 0;
+                                                       updateVariation(index, "regular_price", val);
+                                                       // Auto-fill to wholesale & retail if they are 0
+                                                       if (variation.shop_regular_price === 0) updateVariation(index, "shop_regular_price", val);
+                                                       if (variation.retail_regular_price === 0) updateVariation(index, "retail_regular_price", val);
+                                                     }}
+                                                     className="h-8 text-sm border-primary/30"
+                                                   />
+                                                   <p className="text-[10px] text-muted-foreground">Auto-fills Wholesale & Retail MRP if empty</p>
+                                                 </div>
+                                                 <div className="space-y-1">
+                                                   <Label className="text-xs">Sale Price (₹)</Label>
+                                                   <Input
+                                                     type="number"
+                                                     value={variation.guest_price}
+                                                     onChange={(e) => updateVariation(index, "guest_price", parseFloat(e.target.value) || 0)}
+                                                     className="h-8 text-sm border-primary/30"
+                                                   />
+                                                 </div>
                                               </div>
                                             </div>
                                           </div>
