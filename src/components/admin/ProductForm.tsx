@@ -47,6 +47,7 @@ import {
   Boxes,
   Tag,
   User,
+  Clock,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
@@ -95,6 +96,8 @@ interface VariationData {
   regular_price: number;
   weight: number;
   is_active: boolean;
+  sale_start_date: string;
+  sale_end_date: string;
 }
 
 interface ProductFormProps {
@@ -278,6 +281,8 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
         regular_price: Number((v as any).regular_price) || 0,
         weight: v.weight || 0,
         is_active: v.is_active ?? true,
+        sale_start_date: (v as any).sale_start_date || "",
+        sale_end_date: (v as any).sale_end_date || "",
       })));
     }
   };
@@ -374,6 +379,8 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
             regular_price: parseFloat(regularPrice) || 0,
             weight: 0,
             is_active: true,
+            sale_start_date: "",
+            sale_end_date: "",
           });
         }
       });
@@ -491,7 +498,7 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
         }
 
         for (const variation of variations) {
-          const variationData = {
+          const variationData: any = {
             product_id: productId,
             sku: variation.sku || null,
             size: variation.size,
@@ -507,6 +514,8 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
             regular_price: variation.regular_price,
             weight: variation.weight,
             is_active: variation.is_active,
+            sale_start_date: variation.sale_start_date || null,
+            sale_end_date: variation.sale_end_date || null,
           };
 
           if (variation.id) {
@@ -1301,6 +1310,39 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
                                                 </div>
                                               </div>
                                             </div>
+                                          </div>
+
+                                          {/* Offer Scheduling */}
+                                          <div className="space-y-2 pt-2 border-t">
+                                            <div className="flex items-center gap-2 mb-1">
+                                              <Clock className="h-4 w-4 text-warning" />
+                                              <span className="text-xs font-semibold text-foreground">Sale Price Scheduling</span>
+                                            </div>
+                                            <div className="grid grid-cols-2 gap-3">
+                                              <div className="space-y-1">
+                                                <Label className="text-xs">Start Date</Label>
+                                                <Input
+                                                  type="datetime-local"
+                                                  value={variation.sale_start_date ? variation.sale_start_date.slice(0, 16) : ""}
+                                                  onChange={(e) => updateVariation(index, "sale_start_date", e.target.value ? new Date(e.target.value).toISOString() : "")}
+                                                  className="h-8 text-xs"
+                                                />
+                                              </div>
+                                              <div className="space-y-1">
+                                                <Label className="text-xs">End Date</Label>
+                                                <Input
+                                                  type="datetime-local"
+                                                  value={variation.sale_end_date ? variation.sale_end_date.slice(0, 16) : ""}
+                                                  onChange={(e) => updateVariation(index, "sale_end_date", e.target.value ? new Date(e.target.value).toISOString() : "")}
+                                                  className="h-8 text-xs"
+                                                />
+                                              </div>
+                                            </div>
+                                            {variation.sale_start_date && variation.sale_end_date && (
+                                              <p className="text-[10px] text-muted-foreground">
+                                                Sale active: {new Date(variation.sale_start_date).toLocaleDateString("en-IN")} → {new Date(variation.sale_end_date).toLocaleDateString("en-IN")}
+                                              </p>
+                                            )}
                                           </div>
 
                                           <div className="flex items-center justify-between pt-2 border-t">

@@ -1,12 +1,10 @@
 import { useState, useEffect, useMemo } from "react";
 import { useParams, Link } from "react-router-dom";
-import { motion } from "framer-motion";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-// Tabs moved to ProductTabs component
 import { 
   FileText, Truck, Shield, Minus, Plus, Check, 
   Package, Clock, Phone, MessageCircle, Factory, 
@@ -151,13 +149,11 @@ export default function ProductDetail() {
   const [isAddingToRFQ, setIsAddingToRFQ] = useState(false);
   const [isAddingToCart, setIsAddingToCart] = useState(false);
 
-  // Role-based pricing logic
   const buyerType: "guest" | "shop" | "retail" = !user ? "guest" : role === "shop" ? "shop" : "retail";
 
   const getRolePrice = (p: Product | null, v: ProductVariation | null | undefined) => {
     if (buyerType === "shop") return v?.shop_price ?? p?.shop_price ?? 0;
     if (buyerType === "retail") return v?.retail_price ?? p?.retail_price ?? 0;
-    // Guest: use guest_price, fallback to retail_price if 0
     const guestPrice = v?.guest_price ?? p?.guest_price ?? 0;
     return guestPrice > 0 ? guestPrice : (v?.retail_price ?? p?.retail_price ?? 0);
   };
@@ -226,7 +222,6 @@ export default function ProductDetail() {
               .eq("is_active", true);
             setVariations(vars || []);
           }
-          // Fetch dynamic attributes
           await fetchProductAttributes(productById.id);
         }
       } else {
@@ -242,7 +237,6 @@ export default function ProductDetail() {
             .eq("is_active", true);
           setVariations(vars || []);
         }
-        // Fetch dynamic attributes
         await fetchProductAttributes(productData.id);
       }
       setLoading(false);
@@ -420,11 +414,11 @@ export default function ProductDetail() {
             <span className="text-foreground truncate">{product.name}</span>
           </nav>
 
-          {/* Main Product Section - 3 column layout with sticky sides */}
-          <div className="grid md:grid-cols-12 gap-4 lg:gap-6">
-            {/* Left: Image Gallery - sticky */}
-            <div className="md:col-span-4">
-              <div className="md:sticky md:top-20 space-y-3">
+          {/* Main Product Section - CSS Grid with sticky sides */}
+          <div className="grid grid-cols-1 md:grid-cols-[1fr_1.5fr_1fr] gap-4 lg:gap-6 items-start">
+            {/* Left: Image Gallery - STICKY */}
+            <div className="md:sticky md:top-5">
+              <div className="space-y-3">
                 {/* Main Image */}
                 <div className="relative bg-card rounded-lg overflow-hidden border border-border">
                   <img
@@ -454,8 +448,8 @@ export default function ProductDetail() {
               </div>
             </div>
 
-            {/* Middle: Product Info - scrollable */}
-            <div className="md:col-span-5 space-y-4 md:max-h-[calc(100vh-6rem)] md:overflow-y-auto md:pr-2" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+            {/* Middle: Product Info - flows naturally, NO internal scroll */}
+            <div className="space-y-4">
               {/* Title & Meta */}
               <div>
                 <h1 className="text-base sm:text-lg md:text-xl font-bold text-foreground leading-tight mb-2">
@@ -472,7 +466,7 @@ export default function ProductDetail() {
                   )}
                 </div>
 
-                {/* Price + Rating in same row */}
+                {/* Price + Rating */}
                 <div className="flex items-center gap-4 mt-2">
                   <div>
                     {getPriceLabel() && (
@@ -503,10 +497,9 @@ export default function ProductDetail() {
                 </div>
               </div>
 
-              {/* Variant Selection - Amazon Style */}
+              {/* Variant Selection */}
               {variations.length > 0 && (uniqueSizes.length > 0 || uniqueColors.length > 0) && (
                 <div className="space-y-5">
-                  {/* Size Selection - Boxes with price (Scenario 1 & 3) */}
                   {uniqueSizes.length > 0 && (
                     <div>
                       <p className="text-sm font-bold text-foreground mb-2.5">
@@ -547,7 +540,6 @@ export default function ProductDetail() {
                     </div>
                   )}
 
-                  {/* Color Selection - Product images with price (Scenario 1 & 2) */}
                   {uniqueColors.length > 0 && (
                     <div>
                       <p className="text-sm font-bold text-foreground mb-2.5">
@@ -599,17 +591,16 @@ export default function ProductDetail() {
                 </div>
               )}
 
-              {/* Available Offers - dynamic from DB */}
+              {/* Available Offers */}
               <ProductOffers categoryId={product.category_id} />
 
-              {/* Features Table - Dynamic Attributes */}
+              {/* Features Table */}
               {productAttributes.length > 0 && (
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <p className="text-sm font-semibold text-foreground">FEATURES</p>
                   </div>
                   <div className="border border-border rounded-lg overflow-hidden text-xs">
-                    {/* Group same attribute names */}
                     {(() => {
                       const grouped: Record<string, string[]> = {};
                       productAttributes.forEach(a => {
@@ -675,14 +666,21 @@ export default function ProductDetail() {
                   </div>
                 </div>
               )}
+
+              {/* Short Description */}
+              {product.short_description && (
+                <div>
+                  <p className="text-sm font-semibold text-foreground mb-2">DESCRIPTION</p>
+                  <p className="text-xs text-muted-foreground leading-relaxed">{product.short_description}</p>
+                </div>
+              )}
             </div>
 
-            {/* Right: Sticky Buy Box */}
-            <div className="md:col-span-3">
-              <div className="md:sticky md:top-20 space-y-3">
+            {/* Right: Buy Box - STICKY */}
+            <div className="md:sticky md:top-5">
+              <div className="space-y-3">
                 {/* Price & Buy Box */}
                 <div className="bg-card rounded-lg border border-border p-4 space-y-3">
-                  {/* Price Display */}
                   <div>
                     {getPriceLabel() && (
                       <span className="text-[10px] font-medium text-accent bg-accent/10 px-1.5 py-0.5 rounded mb-1 inline-block">
@@ -705,7 +703,7 @@ export default function ProductDetail() {
                     )}
                   </div>
 
-                  {/* Quantity Selector + MOQ */}
+                  {/* Quantity Selector */}
                   <div className="flex items-center gap-3">
                     <div className="flex items-center border border-border rounded-full">
                       <button
@@ -786,7 +784,7 @@ export default function ProductDetail() {
                   {/* Delivery Pincode Check */}
                   <DeliveryChecker />
 
-                  {/* Returns + Shipping - desktop: icon left + text right; tablet: icon top + text bottom */}
+                  {/* Returns + Shipping */}
                   <div className="grid grid-cols-2 gap-2 pt-3 border-t border-border">
                     <div className="flex md:flex-row flex-col md:items-center items-center md:text-left text-center gap-1.5 md:gap-2.5 p-2.5 rounded-lg border border-border bg-secondary/20">
                       <div className="w-9 h-9 rounded-lg bg-success/10 flex items-center justify-center shrink-0">
@@ -807,13 +805,12 @@ export default function ProductDetail() {
                       </div>
                     </div>
                   </div>
-
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Trust Badges - Card style: icon on top, text below */}
+          {/* Trust Badges - Full width below the grid */}
           <div className="bg-secondary/30 rounded-xl border border-border p-4 mt-6">
             <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
               {[
@@ -834,118 +831,8 @@ export default function ProductDetail() {
             </div>
           </div>
 
-          {/* Related Products - 5 cols on tablet, 6 on desktop */}
+          {/* Everything below trust badges scrolls with the page */}
           <RelatedProducts currentProductId={product.id} categoryId={product.category_id} />
-
-          {/* Explore Other Variants - IndiaMART style */}
-          {variations.length > 1 && (
-            <div className="mt-8">
-              <h2 className="text-base font-extrabold text-foreground mb-4 uppercase tracking-wide">Explore Other Variants</h2>
-              <div className="space-y-0 border border-border rounded-lg overflow-hidden">
-                {variations.map((variant, idx) => {
-                  const vPrice = getRolePrice(product, variant);
-                  const vMrp = getMrp(product, variant);
-                  const savings = vMrp > vPrice ? vMrp - vPrice : 0;
-                  const discountPct = vMrp > vPrice ? Math.round(((vMrp - vPrice) / vMrp) * 100) : 0;
-                  const variantName = [variant.size, variant.color].filter(Boolean).join(" / ");
-                  
-                  return (
-                    <div
-                      key={variant.id}
-                      className={cn(
-                        "bg-card p-4 flex flex-col sm:flex-row items-start gap-4",
-                        idx > 0 && "border-t border-border"
-                      )}
-                    >
-                      {/* Variant Image */}
-                      <div className="flex-shrink-0">
-                        {variant.color_image ? (
-                          <img src={variant.color_image} alt={variantName} className="w-16 h-16 sm:w-20 sm:h-20 object-contain" />
-                        ) : product.images?.[0] ? (
-                          <img src={product.images[0]} alt={variantName} className="w-16 h-16 sm:w-20 sm:h-20 object-contain" />
-                        ) : (
-                          <div className="w-16 h-16 sm:w-20 sm:h-20 bg-secondary flex items-center justify-center">
-                            <Package className="h-6 w-6 text-muted-foreground" />
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Variant Info */}
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-semibold text-foreground leading-snug line-clamp-2">
-                          {product.name} {variantName && `(${variantName})`}
-                        </p>
-                        <div className="flex items-center gap-6 mt-1.5 text-xs text-muted-foreground">
-                          {variant.size && (
-                            <div>
-                              <span>Size</span>
-                              <p className="font-medium text-foreground">{variant.size}</p>
-                            </div>
-                          )}
-                          {variant.color && (
-                            <div>
-                              <span>Color</span>
-                              <p className="font-medium text-foreground">{variant.color}</p>
-                            </div>
-                          )}
-                        </div>
-                        {variant.sku && (
-                          <p className="text-[10px] text-muted-foreground/60 mt-1">SKU ID: {variant.sku}</p>
-                        )}
-                      </div>
-
-                      {/* Price + Savings */}
-                      <div className="flex-shrink-0 text-left sm:text-right">
-                        <div className="flex items-baseline gap-2">
-                          <span className="text-lg sm:text-xl font-bold text-foreground">₹{vPrice.toLocaleString("en-IN")}</span>
-                          {vMrp > vPrice && (
-                            <span className="text-sm text-muted-foreground line-through">₹{vMrp.toLocaleString("en-IN")}</span>
-                          )}
-                        </div>
-                        {savings > 0 && (
-                          <p className="text-xs text-accent font-semibold mt-0.5">
-                            You save ₹{savings.toLocaleString("en-IN")}!
-                          </p>
-                        )}
-                        {discountPct > 0 && (
-                          <span className="inline-block text-[10px] font-semibold text-success border border-success/40 px-1.5 py-0.5 rounded mt-1">
-                            {discountPct.toFixed(2)}% OFF
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Action buttons */}
-                      <div className="flex sm:flex-col gap-2 flex-shrink-0 w-full sm:w-auto">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="flex-1 sm:flex-none text-xs h-9 px-5 border-accent text-accent hover:bg-accent hover:text-white font-semibold"
-                          onClick={() => {
-                            handleVariantSelect(variant.id);
-                            addToCart(product.id, currentMoq, variant.id);
-                          }}
-                        >
-                          Add to Cart
-                        </Button>
-                        <Button
-                          size="sm"
-                          className="flex-1 sm:flex-none text-xs h-9 px-5 bg-primary hover:bg-primary/90 font-semibold"
-                          onClick={() => {
-                            handleVariantSelect(variant.id);
-                            addToCart(product.id, currentMoq, variant.id).then(ok => {
-                              if (ok) window.location.href = "/checkout";
-                            });
-                          }}
-                        >
-                          Buy Now
-                        </Button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
 
           {/* Specifications, Description, Reviews & Custom Tabs */}
           <ProductTabs
@@ -955,7 +842,7 @@ export default function ProductDetail() {
             currentMoq={currentMoq}
           />
 
-          {/* Recent Products - below tabs */}
+          {/* Recent Products */}
           <RecentProducts currentProductId={product.id} />
         </div>
       </main>
