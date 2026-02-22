@@ -10,6 +10,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { SEOHead } from "@/components/SEOHead";
+import { checkRateLimit, resetRateLimit, loginSchema } from "@/lib/security";
 
 export default function Login() {
   const [searchParams] = useSearchParams();
@@ -19,6 +20,7 @@ export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [logoUrl, setLogoUrl] = useState("");
+  const [honeypot, setHoneypot] = useState("");
   const { signIn } = useAuth();
   const { toast } = useToast();
 
@@ -35,6 +37,32 @@ export default function Login() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Honeypot check (anti-bot)
+    if (honeypot) return;
+    
+    // Rate limiting (brute force protection)
+    const rateCheck = checkRateLimit(`login_${email}`, 5, 15 * 60 * 1000, 30 * 60 * 1000);
+    if (!rateCheck.allowed) {
+      toast({
+        title: "Too Many Attempts",
+        description: `Account temporarily locked. Try again after ${rateCheck.blockedUntil?.toLocaleTimeString()}.`,
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Validate input
+    const validation = loginSchema.safeParse({ email, password });
+    if (!validation.success) {
+      toast({
+        title: "Invalid Input",
+        description: validation.error.errors[0]?.message || "Please check your input.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setIsLoading(true);
     
     const { error } = await signIn(email, password);
@@ -148,6 +176,11 @@ export default function Login() {
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
+              </div>
+
+              {/* Honeypot - hidden from real users */}
+              <div className="absolute opacity-0 pointer-events-none h-0 overflow-hidden" aria-hidden="true" tabIndex={-1}>
+                <Input name="website_url" tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
               </div>
 
               <Button
