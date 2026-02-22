@@ -58,7 +58,7 @@ export function CategoriesSection() {
         .eq("show_on_homepage", true)
         .is("parent_id", null)
         .order("sort_order")
-        .limit(20);
+        .limit(22);
       
       setCategories(data || []);
       setLoading(false);
@@ -76,8 +76,9 @@ export function CategoriesSection() {
         description: null, image_url: null 
       }));
 
-  const topRow = displayCategories.slice(0, 10);
-  const bottomRow = displayCategories.slice(10, 20);
+  // Desktop: 11 top + 11 bottom. Mobile: show 20 (4 cols = 5 rows of 4)
+  const topRow = displayCategories.slice(0, 11);
+  const bottomRow = displayCategories.slice(11, 22);
 
   const renderCard = (cat: Category, idx: number) => {
     const IconComponent = iconList[idx % iconList.length];
@@ -91,10 +92,10 @@ export function CategoriesSection() {
       >
         <Link
           to={`/products?category=${cat.slug}`}
-          className="group flex flex-col items-center text-center gap-2.5 p-3 rounded-xl border border-border bg-card hover:shadow-md hover:border-primary/30 transition-all"
+          className="group flex flex-col items-center text-center gap-2 p-2.5 sm:p-3 rounded-xl border border-border bg-card hover:shadow-md hover:border-primary/30 transition-all"
         >
-          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-primary flex items-center justify-center group-hover:scale-105 transition-transform shadow-sm">
-            <IconComponent className="h-6 w-6 sm:h-7 sm:w-7 text-primary-foreground" strokeWidth={1.5} />
+          <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-primary flex items-center justify-center group-hover:scale-105 transition-transform shadow-sm">
+            <IconComponent className="h-5 w-5 sm:h-5.5 sm:w-5.5" strokeWidth={1.5} style={{ color: 'hsl(var(--primary-foreground))' }} />
           </div>
           <span className="text-[10px] sm:text-xs font-medium text-foreground leading-tight line-clamp-2 max-w-[90px]">
             {cat.name}
@@ -103,6 +104,9 @@ export function CategoriesSection() {
       </motion.div>
     );
   };
+
+  // On mobile, merge all and show max 20
+  const mobileCategories = displayCategories.slice(0, 20);
 
   return (
     <section className="py-6 sm:py-8 bg-background">
@@ -117,27 +121,32 @@ export function CategoriesSection() {
         </div>
 
         {loading ? (
-          <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-10 gap-3">
-            {[...Array(10)].map((_, i) => (
+          <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-11 gap-3">
+            {[...Array(11)].map((_, i) => (
               <div key={i} className="flex flex-col items-center gap-2 p-3">
-                <Skeleton className="w-14 h-14 rounded-full" />
+                <Skeleton className="w-12 h-12 rounded-full" />
                 <Skeleton className="h-3 w-14" />
               </div>
             ))}
           </div>
         ) : (
-          <div className="space-y-3">
-            {/* Row 1 */}
-            <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-10 gap-2 sm:gap-3">
-              {topRow.map((cat, idx) => renderCard(cat as Category, idx))}
-            </div>
-            {/* Row 2 */}
-            {bottomRow.length > 0 && (
-              <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-10 gap-2 sm:gap-3">
-                {bottomRow.map((cat, idx) => renderCard(cat as Category, idx + 10))}
+          <>
+            {/* Desktop: 11 + 11 rows */}
+            <div className="hidden md:block space-y-3">
+              <div className="grid grid-cols-11 gap-2">
+                {topRow.map((cat, idx) => renderCard(cat as Category, idx))}
               </div>
-            )}
-          </div>
+              {bottomRow.length > 0 && (
+                <div className="grid grid-cols-11 gap-2">
+                  {bottomRow.map((cat, idx) => renderCard(cat as Category, idx + 11))}
+                </div>
+              )}
+            </div>
+            {/* Mobile: 4 cols, show 20 */}
+            <div className="md:hidden grid grid-cols-4 gap-2">
+              {mobileCategories.map((cat, idx) => renderCard(cat as Category, idx))}
+            </div>
+          </>
         )}
       </div>
     </section>

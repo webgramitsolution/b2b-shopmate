@@ -354,22 +354,39 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
       return;
     }
 
-    const sizeAttr = attributes.find(a => a.name.toLowerCase() === "size" && a.usedForVariations);
-    const colorAttr = attributes.find(a => a.name.toLowerCase() === "color" && a.usedForVariations);
+    const colorAttr = variationAttrs.find(a => a.name.toLowerCase() === "color");
+    // All non-color attributes are treated as "size-type" — we combine their values
+    const sizeAttrs = variationAttrs.filter(a => a.name.toLowerCase() !== "color");
     
-    const sizes = sizeAttr?.values.length ? sizeAttr.values : [null];
+    // Build combined size values from all size-type attributes
+    let sizeValues: (string | null)[] = [null];
+    if (sizeAttrs.length > 0) {
+      // Cartesian product of all size-type attribute values
+      let combos: string[][] = [[]];
+      for (const attr of sizeAttrs) {
+        const newCombos: string[][] = [];
+        for (const combo of combos) {
+          for (const val of attr.values) {
+            newCombos.push([...combo, val]);
+          }
+        }
+        combos = newCombos;
+      }
+      sizeValues = combos.map(c => c.join(" / "));
+    }
+    
     const colors = colorAttr?.values.length ? colorAttr.values : [null];
     
     const newVariations: VariationData[] = [];
     
-    sizes.forEach(size => {
+    sizeValues.forEach(size => {
       colors.forEach(color => {
         const existing = variations.find(v => v.size === size && v.color === color);
         if (existing) {
           newVariations.push(existing);
         } else {
           newVariations.push({
-            sku: `${sku || "SKU"}-${size || ""}${color ? `-${color}` : ""}`.toUpperCase().replace(/--/g, "-"),
+            sku: `${sku || "SKU"}-${size || ""}${color ? `-${color}` : ""}`.toUpperCase().replace(/[^A-Z0-9-]/g, "-").replace(/--+/g, "-"),
             size,
             color,
             color_image: "",
@@ -753,6 +770,12 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
                       <div className="flex-1 p-4 min-h-[300px]">
                         {/* ========== GENERAL TAB ========== */}
                         <TabsContent value="general" className="m-0 space-y-6">
+                          {productType === "variable" ? (
+                            <p className="text-sm text-muted-foreground bg-muted/50 p-3 rounded-lg">
+                              💡 For variable products, pricing and stock are set per variation in the <strong>Variations</strong> tab. Go to the <strong>Attributes</strong> tab first to define attributes, then generate variations.
+                            </p>
+                          ) : (
+                          <>
                           <h3 className="font-semibold text-base border-b pb-2">Pricing & Stock</h3>
                           
                           <div className="grid md:grid-cols-3 gap-4">
@@ -782,7 +805,6 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
                                     onChange={(e) => setShopPrice(e.target.value)}
                                     placeholder="0.00"
                                     className="border-shop/30 focus:border-shop"
-                                    disabled={productType === "variable"}
                                   />
                                 </div>
                                 <div className="space-y-1.5">
@@ -793,7 +815,6 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
                                     onChange={(e) => setShopMoq(e.target.value)}
                                     placeholder="10"
                                     className="border-shop/30 focus:border-shop"
-                                    disabled={productType === "variable"}
                                   />
                                   <p className="text-xs text-muted-foreground">Minimum Order Quantity</p>
                                 </div>
@@ -826,7 +847,6 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
                                     onChange={(e) => setRetailPrice(e.target.value)}
                                     placeholder="0.00"
                                     className="border-retail/30 focus:border-retail"
-                                    disabled={productType === "variable"}
                                   />
                                 </div>
                                 <div className="space-y-1.5">
@@ -837,7 +857,6 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
                                     onChange={(e) => setRetailMoq(e.target.value)}
                                     placeholder="1"
                                     className="border-retail/30 focus:border-retail"
-                                    disabled={productType === "variable"}
                                   />
                                   <p className="text-xs text-muted-foreground">Minimum Order Quantity</p>
                                 </div>
@@ -859,7 +878,6 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
                                     onChange={(e) => setRegularPrice(e.target.value)}
                                     placeholder="0.00"
                                     className="border-primary/30 focus:border-primary"
-                                    disabled={productType === "variable"}
                                   />
                                   <p className="text-xs text-muted-foreground">Shown as strikethrough MRP for all tiers</p>
                                 </div>
@@ -871,7 +889,6 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
                                     onChange={(e) => setGuestPrice(e.target.value)}
                                     placeholder="0.00"
                                     className="border-primary/30 focus:border-primary"
-                                    disabled={productType === "variable"}
                                   />
                                 </div>
                                 <div className="space-y-1.5">
@@ -905,10 +922,7 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
                             </div>
                           )}
 
-                          {productType === "variable" && (
-                            <p className="text-sm text-muted-foreground bg-muted/50 p-3 rounded-lg">
-                              💡 For variable products, pricing and stock are set per variation in the <strong>Variations</strong> tab.
-                            </p>
+                          </>
                           )}
                         </TabsContent>
 
