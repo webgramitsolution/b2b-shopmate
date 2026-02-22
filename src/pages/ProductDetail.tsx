@@ -399,23 +399,23 @@ export default function ProductDetail() {
       />
       <Header />
       
-      <main className="pt-2 overflow-x-hidden">
-        <div className="container mx-auto px-4 py-4">
+      <main className="pt-0 overflow-x-hidden">
+        <div className="container mx-auto px-4 py-2">
           {/* Breadcrumb */}
-          <nav className="flex items-center gap-2 text-xs text-muted-foreground mb-4">
-            <Link to="/" className="hover:text-accent transition-colors">Home</Link>
-            <ChevronRight className="h-3 w-3" />
-            <Link to="/products" className="hover:text-accent transition-colors">Products</Link>
+          <nav className="flex items-center gap-1.5 text-xs text-muted-foreground mb-4 overflow-hidden whitespace-nowrap">
+            <Link to="/" className="hover:text-accent transition-colors flex-shrink-0">Home</Link>
+            <ChevronRight className="h-3 w-3 flex-shrink-0" />
+            <Link to="/products" className="hover:text-accent transition-colors flex-shrink-0">Products</Link>
             {product.category && (
               <>
-                <ChevronRight className="h-3 w-3" />
-                <Link to={`/products?category=${product.category.name.toLowerCase()}`} className="hover:text-accent transition-colors">
+                <ChevronRight className="h-3 w-3 flex-shrink-0" />
+                <Link to={`/products?category=${product.category.name.toLowerCase()}`} className="hover:text-accent transition-colors flex-shrink-0">
                   {product.category.name}
                 </Link>
               </>
             )}
-            <ChevronRight className="h-3 w-3" />
-            <span className="text-foreground line-clamp-1">{product.name}</span>
+            <ChevronRight className="h-3 w-3 flex-shrink-0" />
+            <span className="text-foreground truncate">{product.name}</span>
           </nav>
 
           {/* Main Product Section */}
@@ -812,7 +812,7 @@ export default function ProductDetail() {
             </div>
           </div>
 
-          {/* Trust Badges */}
+          {/* Trust Badges - Minimalist row: icon + text */}
           <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 mt-6">
             {[
               { icon: Shield, label: "Warranty as per brand" },
@@ -822,9 +822,9 @@ export default function ProductDetail() {
               { icon: Star, label: "Top Brands" },
               { icon: Truck, label: "Fast Delivery" },
             ].map(({ icon: Icon, label }) => (
-              <div key={label} className="flex items-center gap-2 p-2.5 rounded-lg border border-border bg-card">
+              <div key={label} className="flex items-center gap-2 px-3 py-2.5 rounded-lg border border-border bg-card">
                 <Icon className="h-4 w-4 text-accent flex-shrink-0" />
-                <span className="text-[10px] sm:text-xs font-medium text-foreground leading-tight">{label}</span>
+                <span className="text-[10px] sm:text-xs font-medium text-foreground whitespace-nowrap">{label}</span>
               </div>
             ))}
           </div>
