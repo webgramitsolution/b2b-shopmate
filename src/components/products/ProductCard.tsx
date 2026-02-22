@@ -37,7 +37,7 @@ export function ProductCard({ product, index = 0, className = "" }: ProductCardP
     const fetchMinPrice = async () => {
       const { data } = await supabase
         .from("product_variations")
-        .select("shop_price, retail_price, guest_price, regular_price")
+        .select("shop_price, retail_price, guest_price, regular_price, shop_regular_price, retail_regular_price")
         .eq("product_id", product.id)
         .eq("is_active", true);
       if (data && data.length > 0) {
@@ -48,8 +48,16 @@ export function ProductCard({ product, index = 0, className = "" }: ProductCardP
           return gp > 0 ? gp : Number(d.retail_price);
         }).filter(p => p > 0);
         if (prices.length > 0) setMinPrice(Math.min(...prices));
-        // MRP: use regular_price first, then guest_price, then retail_price
+        // MRP: use tier-specific regular_price first
         const mrps = data.map(d => {
+          if (buyerType === "shop") {
+            const srp = Number((d as any).shop_regular_price) || 0;
+            if (srp > 0) return srp;
+          }
+          if (buyerType === "retail") {
+            const rrp = Number((d as any).retail_regular_price) || 0;
+            if (rrp > 0) return rrp;
+          }
           const rp = Number(d.regular_price) || 0;
           if (rp > 0) return rp;
           const gp = Number(d.guest_price) || 0;

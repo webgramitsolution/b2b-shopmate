@@ -26,11 +26,12 @@ const iconList = [
 ];
 
 const defaultCategories = [
-  "Industrial", "Electronics", "Tools", "Raw Materials",
-  "Packaging", "Electrical", "Heavy Equipment", "Automation", 
-  "Safety Gear", "Instruments", "Logistics", "Protection", 
-  "Materials", "Precision", "Components", "Hardware",
-  "Chemicals", "Construction", "Power Tools", "Measuring",
+  "Building & Construction", "Electrical Equipment", "Industrial Machinery", "Hardware & Tools",
+  "Pipes & Fittings", "Safety & Security", "Paints & Coatings", "Furniture & Interiors",
+  "Glass & Ceramics", "Steel & Metals",
+  "Cement & Concrete", "HVAC & Ventilation", "Plumbing & Sanitary", "Flooring & Tiles",
+  "Doors & Windows", "Roofing & Waterproofing", "Lighting & Fixtures", "Kitchen & Appliances",
+  "Bathroom Fittings", "Solar & Renewables",
 ];
 
 export function CategoriesSection() {
@@ -90,12 +91,12 @@ export function CategoriesSection() {
       >
         <Link
           to={`/products?category=${cat.slug}`}
-          className="group flex flex-col items-center text-center gap-2"
+          className="group flex flex-col items-center text-center gap-2.5 p-3 rounded-xl border border-border bg-card hover:shadow-md hover:border-primary/30 transition-all"
         >
-          <div className="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full bg-primary flex items-center justify-center group-hover:bg-primary-light transition-colors shadow-sm">
-            <IconComponent className="h-7 w-7 sm:h-8 sm:w-8 text-primary-foreground" strokeWidth={1.5} />
+          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-primary flex items-center justify-center group-hover:scale-105 transition-transform shadow-sm">
+            <IconComponent className="h-6 w-6 sm:h-7 sm:w-7 text-primary-foreground" strokeWidth={1.5} />
           </div>
-          <span className="text-[11px] sm:text-xs font-medium text-foreground leading-tight line-clamp-2 max-w-[80px]">
+          <span className="text-[10px] sm:text-xs font-medium text-foreground leading-tight line-clamp-2 max-w-[90px]">
             {cat.name}
           </span>
         </Link>
@@ -116,30 +117,24 @@ export function CategoriesSection() {
         </div>
 
         {loading ? (
-          <div className="space-y-6">
-            <div className="flex gap-6 justify-between overflow-hidden">
-              {[...Array(10)].map((_, i) => (
-                <div key={i} className="flex flex-col items-center gap-2">
-                  <Skeleton className="w-16 h-16 rounded-full" />
-                  <Skeleton className="h-3 w-14" />
-                </div>
-              ))}
-            </div>
+          <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-10 gap-3">
+            {[...Array(10)].map((_, i) => (
+              <div key={i} className="flex flex-col items-center gap-2 p-3">
+                <Skeleton className="w-14 h-14 rounded-full" />
+                <Skeleton className="h-3 w-14" />
+              </div>
+            ))}
           </div>
         ) : (
-          <div className="space-y-6">
+          <div className="space-y-3">
             {/* Row 1 */}
-            <div className="bg-card rounded-xl border border-border p-4 sm:p-5">
-              <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-10 gap-y-5 gap-x-3 justify-items-center">
-                {topRow.map((cat, idx) => renderCard(cat as Category, idx))}
-              </div>
+            <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-10 gap-2 sm:gap-3">
+              {topRow.map((cat, idx) => renderCard(cat as Category, idx))}
             </div>
             {/* Row 2 */}
             {bottomRow.length > 0 && (
-              <div className="bg-card rounded-xl border border-border p-4 sm:p-5">
-                <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-10 gap-y-5 gap-x-3 justify-items-center">
-                  {bottomRow.map((cat, idx) => renderCard(cat as Category, idx + 10))}
-                </div>
+              <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-10 gap-2 sm:gap-3">
+                {bottomRow.map((cat, idx) => renderCard(cat as Category, idx + 10))}
               </div>
             )}
           </div>

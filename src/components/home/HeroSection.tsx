@@ -42,15 +42,21 @@ export function HeroSection() {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [heroSlides, setHeroSlides] = useState<HeroSlide[]>(fallbackSlides);
   const [promoBanners, setPromoBanners] = useState<PromoBanner[]>(fallbackBanners);
+  const [showPromoBanners, setShowPromoBanners] = useState(true);
 
   useEffect(() => {
     const fetchData = async () => {
-      const [slidesRes, bannersRes] = await Promise.all([
+      const [slidesRes, bannersRes, settingsRes] = await Promise.all([
         supabase.from("hero_slides").select("*").eq("is_active", true).order("sort_order"),
         supabase.from("promo_banners").select("*").eq("is_active", true).order("sort_order"),
+        supabase.from("site_settings").select("value").eq("key", "homepage").maybeSingle(),
       ]);
       if (slidesRes.data && slidesRes.data.length > 0) setHeroSlides(slidesRes.data as HeroSlide[]);
       if (bannersRes.data && bannersRes.data.length > 0) setPromoBanners(bannersRes.data as PromoBanner[]);
+      if (settingsRes.data?.value) {
+        const v = settingsRes.data.value as any;
+        if (v.show_promo_banners === false) setShowPromoBanners(false);
+      }
     };
     fetchData();
   }, []);
@@ -163,6 +169,7 @@ export function HeroSection() {
       </div>
 
       {/* Promo Banners - compact like Moglix ~120px */}
+      {showPromoBanners && (
       <div className="py-2 sm:py-3 bg-background">
         <div className="container mx-auto px-3 sm:px-4">
           {/* Desktop: 5 grid */}
@@ -212,6 +219,7 @@ export function HeroSection() {
           </div>
         </div>
       </div>
+      )}
     </section>
   );
 }
