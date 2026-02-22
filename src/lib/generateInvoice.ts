@@ -38,6 +38,12 @@ interface InvoiceData {
   gst_percentage?: number;
   shipping: number;
   total: number;
+  // Store info from settings
+  store_name?: string;
+  store_address?: string;
+  store_phone?: string;
+  store_email?: string;
+  store_gstin?: string;
 }
 
 function formatINR(amount: number): string {
@@ -55,6 +61,12 @@ export function generateGSTInvoice(data: InvoiceData): jsPDF {
   const gstRate = data.gst_percentage || 18;
   const brandColor = [30, 82, 130]; // Dark teal/blue
 
+  const storeName = data.store_name || "VendorHub";
+  const storeGSTIN = data.store_gstin || "07AXXXX1234X1Z5";
+  const storeAddress = data.store_address || "123 Business Street, Industrial Area\nNew Delhi, India - 110001";
+  const storePhone = data.store_phone || "+91 7551120242";
+  const storeEmail = data.store_email || "support@vendorhub.com";
+
   // ─── HEADER BAR ───
   y = 10;
   doc.setFillColor(brandColor[0], brandColor[1], brandColor[2]);
@@ -64,51 +76,53 @@ export function generateGSTInvoice(data: InvoiceData): jsPDF {
   doc.setFontSize(16);
   doc.setFont("helvetica", "bold");
   doc.setTextColor(brandColor[0], brandColor[1], brandColor[2]);
-  doc.text("VendorHub", m, y + 8);
+  doc.text(storeName, m, y + 8);
   doc.setFontSize(7);
   doc.setFont("helvetica", "normal");
   doc.setTextColor(100, 100, 100);
   doc.text("B2B Industrial Marketplace", m, y + 13);
 
-  // "Original Copy" + Invoice title right side
+  // "Original Copy" right side
   doc.setFontSize(7);
   doc.setFont("helvetica", "italic");
   doc.setTextColor(100, 100, 100);
   doc.text("Original Copy", pw - m, y + 4, { align: "right" });
 
-  doc.setFontSize(20);
-  doc.setFont("helvetica", "bold");
-  doc.setTextColor(brandColor[0], brandColor[1], brandColor[2]);
-  doc.text("BILL OF SUPPLY", pw - m - 42, y + 12);
-
-  doc.setFontSize(14);
+  // Invoice number on the right
+  doc.setFontSize(10);
   doc.setFont("helvetica", "bold");
   doc.setTextColor(0, 0, 0);
-  doc.text(`#${data.invoice_number}`, pw - m, y + 12, { align: "right" });
+  doc.text(`#${data.invoice_number}`, pw - m, y + 10, { align: "right" });
 
-  y = 30;
+  // BILL OF SUPPLY below, centered
+  doc.setFontSize(14);
+  doc.setFont("helvetica", "bold");
+  doc.setTextColor(brandColor[0], brandColor[1], brandColor[2]);
+  doc.text("BILL OF SUPPLY", pw / 2, y + 18, { align: "center" });
+
+  y = 32;
 
   // ─── COMPANY INFO (left) + AMOUNT DUE BOX (right) ───
-  const halfW = contentW / 2;
-
   // Company details
   doc.setFontSize(8);
   doc.setFont("helvetica", "bold");
   doc.setTextColor(0, 0, 0);
-  doc.text("VendorHub Private Limited", m, y);
+  doc.text(`${storeName} Private Limited`, m, y);
   y += 4;
   doc.setFont("helvetica", "normal");
   doc.setFontSize(7);
   doc.setTextColor(60, 60, 60);
-  doc.text("GSTIN: 07AXXXX1234X1Z5", m, y); y += 3.5;
-  doc.text("123 Business Street, Industrial Area", m, y); y += 3.5;
-  doc.text("New Delhi, India - 110001", m, y); y += 3.5;
-  doc.text("Phone: +91 7551120242", m, y); y += 3.5;
-  doc.text("Email: support@vendorhub.com", m, y);
+  doc.text(`GSTIN: ${storeGSTIN}`, m, y); y += 3.5;
+  const addressLines = storeAddress.split("\n");
+  addressLines.forEach(line => {
+    doc.text(line, m, y); y += 3.5;
+  });
+  doc.text(`Phone: ${storePhone}`, m, y); y += 3.5;
+  doc.text(`Email: ${storeEmail}`, m, y);
 
   // Amount Due box (right top)
   const boxX = pw - m - 70;
-  const boxY = 26;
+  const boxY = 28;
   doc.setFillColor(brandColor[0], brandColor[1], brandColor[2]);
   doc.roundedRect(boxX, boxY, 70, 14, 2, 2, "F");
   doc.setFontSize(8);
@@ -117,7 +131,7 @@ export function generateGSTInvoice(data: InvoiceData): jsPDF {
   doc.text("Amount Due:", boxX + 4, boxY + 5);
   doc.setFontSize(12);
   doc.setFont("helvetica", "bold");
-  doc.text(`₹ ${data.total.toLocaleString("en-IN")}`, boxX + 66, boxY + 11, { align: "right" });
+  doc.text(`Rs. ${data.total.toLocaleString("en-IN")}`, boxX + 66, boxY + 11, { align: "right" });
 
   // Invoice details below amount box
   let ry = boxY + 18;
@@ -210,7 +224,7 @@ export function generateGSTInvoice(data: InvoiceData): jsPDF {
   // ─── ITEMS TABLE ───
   const tableX = m;
   const tableW = contentW;
-  const cols = [12, 55, 22, 14, 16, 22, 22, 20, 22]; // S.No, Description, HSN, Qty, Unit, Rate, Total, Discount, Taxable
+  const cols = [12, 55, 22, 14, 16, 22, 22, 20, 22];
   const totalColW = cols.reduce((a, b) => a + b, 0);
   const scale = tableW / totalColW;
   const scaledW = cols.map(w => w * scale);
@@ -253,7 +267,6 @@ export function generateGSTInvoice(data: InvoiceData): jsPDF {
       doc.rect(tableX, y, tableW, rowH, "F");
     }
 
-    // Draw horizontal line
     doc.setDrawColor(220, 220, 220);
     doc.setLineWidth(0.2);
     doc.line(tableX, y, tableX + tableW, y);
@@ -264,7 +277,7 @@ export function generateGSTInvoice(data: InvoiceData): jsPDF {
 
     const values = [
       String(idx + 1),
-      "", // description handled separately
+      "",
       item.hsn || "-",
       String(item.quantity),
       "units",
@@ -275,7 +288,6 @@ export function generateGSTInvoice(data: InvoiceData): jsPDF {
     ];
 
     for (let i = 0; i < values.length; i++) {
-      // Draw vertical lines
       doc.setDrawColor(220, 220, 220);
       doc.line(cx, y, cx, y + rowH);
 
@@ -300,7 +312,6 @@ export function generateGSTInvoice(data: InvoiceData): jsPDF {
     y += rowH;
   });
 
-  // Draw final line
   doc.setDrawColor(220, 220, 220);
   doc.line(tableX, y, tableX + tableW, y);
 
@@ -314,7 +325,6 @@ export function generateGSTInvoice(data: InvoiceData): jsPDF {
   doc.setTextColor(255, 255, 255);
   doc.text("TOTAL", tableX + scaledW[0] / 2 + scaledW[1] / 2, y + 6, { align: "center" });
 
-  // Total in last columns
   cx = tableX;
   for (let i = 0; i < scaledW.length; i++) {
     if (i === scaledW.length - 3) {
@@ -357,7 +367,6 @@ export function generateGSTInvoice(data: InvoiceData): jsPDF {
   doc.line(m, y, pw - m, y);
   y += 6;
 
-  // Terms (left)
   doc.setFont("helvetica", "bold");
   doc.setFontSize(9);
   doc.setTextColor(brandColor[0], brandColor[1], brandColor[2]);
@@ -376,7 +385,6 @@ export function generateGSTInvoice(data: InvoiceData): jsPDF {
     y += 3;
   });
 
-  // Customer Notes (right side)
   const notesY = y - 14;
   doc.setFont("helvetica", "bold");
   doc.setFontSize(9);
@@ -394,7 +402,6 @@ export function generateGSTInvoice(data: InvoiceData): jsPDF {
   doc.setTextColor(150, 150, 150);
   doc.text("This is a computer-generated invoice and does not require a physical signature.", pw / 2, footerY, { align: "center" });
 
-  // Bottom color bar
   doc.setFillColor(brandColor[0], brandColor[1], brandColor[2]);
   doc.rect(0, ph - 4, pw, 4, "F");
 
