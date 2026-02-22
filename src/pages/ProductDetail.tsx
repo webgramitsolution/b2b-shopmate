@@ -39,6 +39,11 @@ interface ProductVariation {
   weight: number | null;
 }
 
+interface ProductAttribute {
+  name: string;
+  value: string;
+}
+
 interface Product {
   id: string;
   name: string;
@@ -130,6 +135,7 @@ export default function ProductDetail() {
   const { id } = useParams();
   const [product, setProduct] = useState<Product | null>(null);
   const [variations, setVariations] = useState<ProductVariation[]>([]);
+  const [productAttributes, setProductAttributes] = useState<ProductAttribute[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedImage, setSelectedImage] = useState<string>("");
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
@@ -169,6 +175,20 @@ export default function ProductDetail() {
     return null;
   };
 
+  const fetchProductAttributes = async (productId: string) => {
+    const { data } = await supabase
+      .from("product_attribute_assignments")
+      .select("*, attribute:product_attributes(name), attribute_value:product_attribute_values(value)")
+      .eq("product_id", productId)
+      .eq("visible_on_product", true);
+    if (data) {
+      setProductAttributes(data.map((a: any) => ({
+        name: a.attribute?.name || "",
+        value: a.attribute_value?.value || "",
+      })));
+    }
+  };
+
   useEffect(() => {
     const fetchProduct = async () => {
       if (!id) return;
@@ -200,6 +220,8 @@ export default function ProductDetail() {
               .eq("is_active", true);
             setVariations(vars || []);
           }
+          // Fetch dynamic attributes
+          await fetchProductAttributes(productById.id);
         }
       } else {
         setProduct(productData as unknown as Product);
@@ -214,6 +236,8 @@ export default function ProductDetail() {
             .eq("is_active", true);
           setVariations(vars || []);
         }
+        // Fetch dynamic attributes
+        await fetchProductAttributes(productData.id);
       }
       setLoading(false);
     };
@@ -371,7 +395,7 @@ export default function ProductDetail() {
       />
       <Header />
       
-      <main className="pt-2">
+      <main className="pt-2 overflow-x-hidden">
         <div className="container mx-auto px-4 py-4">
           {/* Breadcrumb */}
           <nav className="flex items-center gap-2 text-xs text-muted-foreground mb-4">
@@ -565,46 +589,79 @@ export default function ProductDetail() {
               {/* Available Offers - dynamic from DB */}
               <ProductOffers categoryId={product.category_id} />
 
-              {/* Features Table */}
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <p className="text-sm font-semibold text-foreground">FEATURES</p>
+              {/* Features Table - Dynamic Attributes */}
+              {productAttributes.length > 0 && (
+                <div>
+                  <div className="flex items-center justify-between mb-2">
+                    <p className="text-sm font-semibold text-foreground">FEATURES</p>
+                  </div>
+                  <div className="border border-border rounded-lg overflow-hidden text-xs">
+                    {/* Group same attribute names */}
+                    {(() => {
+                      const grouped: Record<string, string[]> = {};
+                      productAttributes.forEach(a => {
+                        if (!grouped[a.name]) grouped[a.name] = [];
+                        grouped[a.name].push(a.value);
+                      });
+                      return Object.entries(grouped).map(([name, values], idx) => (
+                        <div key={name} className={cn("grid grid-cols-2 divide-x divide-border", idx > 0 && "border-t border-border")}>
+                          <div className="p-2.5 bg-secondary/30">
+                            <span className="text-muted-foreground">{name}</span>
+                          </div>
+                          <div className="p-2.5">
+                            <span className="font-medium text-foreground">{values.join(", ")}</span>
+                          </div>
+                        </div>
+                      ));
+                    })()}
+                    {product.category && (
+                      <div className="grid grid-cols-2 divide-x divide-border border-t border-border">
+                        <div className="p-2.5 bg-secondary/30">
+                          <span className="text-muted-foreground">Category</span>
+                        </div>
+                        <div className="p-2.5">
+                          <span className="font-medium text-foreground">{product.category.name}</span>
+                        </div>
+                      </div>
+                    )}
+                    <div className="grid grid-cols-2 divide-x divide-border border-t border-border">
+                      <div className="p-2.5 bg-secondary/30">
+                        <span className="text-muted-foreground">MOQ</span>
+                      </div>
+                      <div className="p-2.5">
+                        <span className="font-medium text-foreground">{currentMoq} units</span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <div className="border border-border rounded-lg overflow-hidden text-xs">
-                  <div className="grid grid-cols-2 divide-x divide-border">
-                    <div className="p-2.5 bg-secondary/30">
-                      <span className="text-muted-foreground">Material</span>
-                    </div>
-                    <div className="p-2.5">
-                      <span className="font-medium text-foreground">Carbon Steel</span>
-                    </div>
+              )}
+              {productAttributes.length === 0 && (
+                <div>
+                  <div className="flex items-center justify-between mb-2">
+                    <p className="text-sm font-semibold text-foreground">FEATURES</p>
                   </div>
-                  <div className="grid grid-cols-2 divide-x divide-border border-t border-border">
-                    <div className="p-2.5 bg-secondary/30">
-                      <span className="text-muted-foreground">Type of Product</span>
-                    </div>
-                    <div className="p-2.5">
-                      <span className="font-medium text-foreground">{product.category?.name || "Industrial Product"}</span>
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-2 divide-x divide-border border-t border-border">
-                    <div className="p-2.5 bg-secondary/30">
-                      <span className="text-muted-foreground">Color</span>
-                    </div>
-                    <div className="p-2.5">
-                      <span className="font-medium text-foreground">{selectedColor || "Standard"}</span>
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-2 divide-x divide-border border-t border-border">
-                    <div className="p-2.5 bg-secondary/30">
-                      <span className="text-muted-foreground">MOQ</span>
-                    </div>
-                    <div className="p-2.5">
-                      <span className="font-medium text-foreground">{currentMoq} units</span>
+                  <div className="border border-border rounded-lg overflow-hidden text-xs">
+                    {product.category && (
+                      <div className="grid grid-cols-2 divide-x divide-border">
+                        <div className="p-2.5 bg-secondary/30">
+                          <span className="text-muted-foreground">Category</span>
+                        </div>
+                        <div className="p-2.5">
+                          <span className="font-medium text-foreground">{product.category.name}</span>
+                        </div>
+                      </div>
+                    )}
+                    <div className="grid grid-cols-2 divide-x divide-border border-t border-border">
+                      <div className="p-2.5 bg-secondary/30">
+                        <span className="text-muted-foreground">MOQ</span>
+                      </div>
+                      <div className="p-2.5">
+                        <span className="font-medium text-foreground">{currentMoq} units</span>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
+              )}
             </div>
 
             {/* Right: Sticky Buy Box */}

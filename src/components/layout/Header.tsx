@@ -32,24 +32,26 @@ export function Header() {
   const [searchOpen, setSearchOpen] = useState(false); // kept for potential future use
   const [location, setLocation] = useState("Select Location");
   const [categories, setCategories] = useState<Category[]>([]);
+  const [logoUrl, setLogoUrl] = useState("");
   const currentPath = useLocation().pathname;
   const navigate = useNavigate();
   const { user, profile, role, signOut, isLoading } = useAuth();
   
 
-  // Fetch categories for mega menu
+  // Fetch categories + logo
   useEffect(() => {
-    const fetchCategories = async () => {
-      const { data } = await supabase
-        .from("categories")
-        .select("id, name, slug")
-        .eq("is_active", true)
-        .is("parent_id", null)
-        .order("sort_order")
-        .limit(20);
-      setCategories(data || []);
+    const fetchData = async () => {
+      const [catRes, logoRes] = await Promise.all([
+        supabase.from("categories").select("id, name, slug").eq("is_active", true).is("parent_id", null).order("sort_order").limit(20),
+        supabase.from("site_settings").select("value").eq("key", "store").maybeSingle(),
+      ]);
+      setCategories(catRes.data || []);
+      if (logoRes.data?.value) {
+        const v = logoRes.data.value as any;
+        if (v.logoUrl) setLogoUrl(v.logoUrl);
+      }
     };
-    fetchCategories();
+    fetchData();
   }, []);
 
   // Auto-detect location on mount
@@ -199,12 +201,18 @@ export function Header() {
 
             {/* Logo */}
             <Link to="/" className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-gradient-accent flex items-center justify-center shadow-sm">
-                <span className="text-base sm:text-xl font-bold text-accent-foreground">V</span>
-              </div>
-              <span className="hidden sm:inline text-base sm:text-xl font-display font-bold text-foreground">
-                Vendor<span className="text-accent">Hub</span>
-              </span>
+              {logoUrl ? (
+                <img src={logoUrl} alt="Logo" className="h-8 sm:h-10 w-auto object-contain" />
+              ) : (
+                <>
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-gradient-accent flex items-center justify-center shadow-sm">
+                    <span className="text-base sm:text-xl font-bold text-accent-foreground">V</span>
+                  </div>
+                  <span className="hidden sm:inline text-base sm:text-xl font-display font-bold text-foreground">
+                    Vendor<span className="text-accent">Hub</span>
+                  </span>
+                </>
+              )}
             </Link>
 
             {/* Mobile Location Picker - next to logo */}
@@ -230,7 +238,7 @@ export function Header() {
               className="flex sm:hidden items-center gap-1 h-8 px-1.5 text-left hover:bg-secondary/50 border border-transparent hover:border-border rounded-md"
             >
               <MapPin className="h-3.5 w-3.5 text-foreground flex-shrink-0" />
-              <span className="text-[10px] font-medium text-foreground truncate max-w-[70px] leading-tight">{location}</span>
+              <span className="text-[10px] font-medium text-foreground truncate max-w-[100px] leading-tight">{location}</span>
             </button>
 
             {/* Location Picker */}

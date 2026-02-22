@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -18,8 +18,20 @@ export default function Login() {
   const [isLoading, setIsLoading] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [logoUrl, setLogoUrl] = useState("");
   const { signIn } = useAuth();
   const { toast } = useToast();
+
+  useEffect(() => {
+    const fetchLogo = async () => {
+      const { data } = await supabase.from("site_settings").select("value").eq("key", "store").maybeSingle();
+      if (data?.value) {
+        const v = data.value as any;
+        if (v.logoUrl) setLogoUrl(v.logoUrl);
+      }
+    };
+    fetchLogo();
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -76,12 +88,18 @@ export default function Login() {
 
           {/* Logo - Clickable */}
           <Link to="/" className="flex items-center gap-2 mb-8">
-            <div className="w-10 h-10 rounded-lg bg-gradient-accent flex items-center justify-center">
-              <span className="text-xl font-bold text-accent-foreground">B</span>
-            </div>
-            <span className="text-xl font-display font-bold text-foreground">
-              B2B<span className="text-accent">Market</span>
-            </span>
+            {logoUrl ? (
+              <img src={logoUrl} alt="Logo" className="h-10 w-auto object-contain" />
+            ) : (
+              <>
+                <div className="w-10 h-10 rounded-lg bg-gradient-accent flex items-center justify-center">
+                  <span className="text-xl font-bold text-accent-foreground">B</span>
+                </div>
+                <span className="text-xl font-display font-bold text-foreground">
+                  B2B<span className="text-accent">Market</span>
+                </span>
+              </>
+            )}
           </Link>
 
           <motion.div

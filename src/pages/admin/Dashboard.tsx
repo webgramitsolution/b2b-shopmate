@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { 
@@ -10,72 +11,135 @@ import {
   Building2,
   Store,
   FileText,
+  Loader2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
 
-const stats = [
-  {
-    title: "Total Revenue",
-    value: "₹12,45,920",
-    change: "+12.5%",
-    trend: "up",
-    icon: IndianRupee,
-    color: "text-success",
-    bgColor: "bg-success/10",
-  },
-  {
-    title: "Total Orders",
-    value: "1,429",
-    change: "+8.2%",
-    trend: "up",
-    icon: ShoppingCart,
-    color: "text-accent",
-    bgColor: "bg-accent/10",
-  },
-  {
-    title: "Active Users",
-    value: "892",
-    change: "+15.3%",
-    trend: "up",
-    icon: Users,
-    color: "text-primary",
-    bgColor: "bg-primary/10",
-  },
-  {
-    title: "Products",
-    value: "245",
-    change: "-2.1%",
-    trend: "down",
-    icon: Package,
-    color: "text-warning",
-    bgColor: "bg-warning/10",
-  },
-];
+interface DashboardStats {
+  totalRevenue: number;
+  totalOrders: number;
+  activeUsers: number;
+  totalProducts: number;
+  shopOrders: number;
+  shopRevenue: number;
+  retailOrders: number;
+  retailRevenue: number;
+}
 
-const recentOrders = [
-  { id: "#1234", buyer: "ABC Store", type: "shop", amount: "₹1,29,900", status: "completed" },
-  { id: "#1233", buyer: "Retail Plus", type: "retail", amount: "₹24,900", status: "processing" },
-  { id: "#1232", buyer: "Metro Mart", type: "shop", amount: "₹3,45,000", status: "completed" },
-  { id: "#1231", buyer: "Quick Shop", type: "retail", amount: "₹18,900", status: "pending" },
-  { id: "#1230", buyer: "Mega Store", type: "shop", amount: "₹5,20,000", status: "completed" },
-];
+interface RecentOrder {
+  id: string;
+  order_number: string;
+  buyer_type: string;
+  total: number;
+  status: string;
+  user_id: string | null;
+  profile?: { full_name: string | null; company_name: string | null } | null;
+}
 
-const pendingRFQs = [
-  { id: "RFQ-001", buyer: "Big Box Store", product: "Cotton T-Shirts", quantity: 5000 },
-  { id: "RFQ-002", buyer: "Fashion Outlet", product: "Denim Jeans", quantity: 2000 },
-  { id: "RFQ-003", buyer: "Sports Direct", product: "Running Shoes", quantity: 1500 },
-];
+interface PendingRFQ {
+  id: string;
+  rfq_number: string;
+  full_name: string;
+  product_name: string;
+  quantity: number;
+}
 
 export default function AdminDashboard() {
+  const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [recentOrders, setRecentOrders] = useState<RecentOrder[]>([]);
+  const [pendingRFQs, setPendingRFQs] = useState<PendingRFQ[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchDashboardData();
+  }, []);
+
+  const fetchDashboardData = async () => {
+    const [ordersRes, productsRes, usersRes, rfqRes, recentRes] = await Promise.all([
+      supabase.from("orders").select("total, buyer_type, status"),
+      supabase.from("products").select("id", { count: "exact", head: true }),
+      supabase.from("profiles").select("id", { count: "exact", head: true }),
+      supabase.from("rfq_requests").select("id, rfq_number, full_name, product_name, quantity").eq("status", "pending").order("created_at", { ascending: false }).limit(5),
+      supabase.from("orders").select("id, order_number, buyer_type, total, status, user_id").order("created_at", { ascending: false }).limit(5),
+    ]);
+
+    const orders = ordersRes.data || [];
+    const totalRevenue = orders.reduce((sum, o) => sum + Number(o.total), 0);
+    const shopOrders = orders.filter(o => o.buyer_type === "shop");
+    const retailOrders = orders.filter(o => o.buyer_type !== "shop");
+
+    setStats({
+      totalRevenue,
+      totalOrders: orders.length,
+      activeUsers: usersRes.count || 0,
+      totalProducts: productsRes.count || 0,
+      shopOrders: shopOrders.length,
+      shopRevenue: shopOrders.reduce((sum, o) => sum + Number(o.total), 0),
+      retailOrders: retailOrders.length,
+      retailRevenue: retailOrders.reduce((sum, o) => sum + Number(o.total), 0),
+    });
+
+    // Fetch profiles for recent orders
+    const recent = recentRes.data || [];
+    if (recent.length > 0) {
+      const userIds = [...new Set(recent.map(o => o.user_id).filter(Boolean))];
+      if (userIds.length > 0) {
+        const { data: profiles } = await supabase.from("profiles").select("user_id, full_name, company_name").in("user_id", userIds as string[]);
+        const profileMap = new Map((profiles || []).map(p => [p.user_id, p]));
+        setRecentOrders(recent.map(o => ({ ...o, profile: o.user_id ? profileMap.get(o.user_id) : null })));
+      } else {
+        setRecentOrders(recent);
+      }
+    }
+
+    setPendingRFQs(rfqRes.data || []);
+    setLoading(false);
+  };
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center py-20">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
+  const statCards = [
+    {
+      title: "Total Revenue",
+      value: `₹${(stats?.totalRevenue || 0).toLocaleString("en-IN")}`,
+      icon: IndianRupee,
+      color: "text-success",
+      bgColor: "bg-success/10",
+    },
+    {
+      title: "Total Orders",
+      value: (stats?.totalOrders || 0).toLocaleString(),
+      icon: ShoppingCart,
+      color: "text-accent",
+      bgColor: "bg-accent/10",
+    },
+    {
+      title: "Active Users",
+      value: (stats?.activeUsers || 0).toLocaleString(),
+      icon: Users,
+      color: "text-primary",
+      bgColor: "bg-primary/10",
+    },
+    {
+      title: "Products",
+      value: (stats?.totalProducts || 0).toLocaleString(),
+      icon: Package,
+      color: "text-warning",
+      bgColor: "bg-warning/10",
+    },
+  ];
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl md:text-3xl font-display font-bold text-foreground">Dashboard</h1>
-        <p className="text-muted-foreground">Welcome back! Here's what's happening with your store.</p>
-      </div>
-
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {stats.map((stat, index) => (
+        {statCards.map((stat, index) => (
           <motion.div
             key={stat.title}
             initial={{ opacity: 0, y: 20 }}
@@ -88,18 +152,6 @@ export default function AdminDashboard() {
                   <div>
                     <p className="text-sm text-muted-foreground">{stat.title}</p>
                     <p className="text-2xl font-bold text-foreground mt-1">{stat.value}</p>
-                    <div className={cn(
-                      "flex items-center gap-1 mt-2 text-sm",
-                      stat.trend === "up" ? "text-success" : "text-destructive"
-                    )}>
-                      {stat.trend === "up" ? (
-                        <ArrowUpRight className="h-4 w-4" />
-                      ) : (
-                        <ArrowDownRight className="h-4 w-4" />
-                      )}
-                      <span>{stat.change}</span>
-                      <span className="text-muted-foreground">vs last month</span>
-                    </div>
                   </div>
                   <div className={cn("p-3 rounded-xl", stat.bgColor)}>
                     <stat.icon className={cn("h-6 w-6", stat.color)} />
@@ -112,11 +164,7 @@ export default function AdminDashboard() {
       </div>
 
       <div className="grid md:grid-cols-2 gap-4">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, delay: 0.4 }}
-        >
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: 0.4 }}>
           <Card className="shadow-card">
             <CardContent className="p-6">
               <div className="flex items-center gap-4">
@@ -125,18 +173,14 @@ export default function AdminDashboard() {
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Shop (Wholesale) Orders</p>
-                  <p className="text-2xl font-bold text-foreground">847</p>
-                  <p className="text-sm text-shop">₹98,42,000 revenue</p>
+                  <p className="text-2xl font-bold text-foreground">{stats?.shopOrders || 0}</p>
+                  <p className="text-sm text-shop">₹{(stats?.shopRevenue || 0).toLocaleString("en-IN")} revenue</p>
                 </div>
               </div>
             </CardContent>
           </Card>
         </motion.div>
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, delay: 0.5 }}
-        >
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: 0.5 }}>
           <Card className="shadow-card">
             <CardContent className="p-6">
               <div className="flex items-center gap-4">
@@ -145,8 +189,8 @@ export default function AdminDashboard() {
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Retailer Orders</p>
-                  <p className="text-2xl font-bold text-foreground">582</p>
-                  <p className="text-sm text-retail">₹26,17,200 revenue</p>
+                  <p className="text-2xl font-bold text-foreground">{stats?.retailOrders || 0}</p>
+                  <p className="text-sm text-retail">₹{(stats?.retailRevenue || 0).toLocaleString("en-IN")} revenue</p>
                 </div>
               </div>
             </CardContent>
@@ -155,11 +199,7 @@ export default function AdminDashboard() {
       </div>
 
       <div className="grid lg:grid-cols-2 gap-6">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, delay: 0.6 }}
-        >
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: 0.6 }}>
           <Card className="shadow-card">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -169,48 +209,50 @@ export default function AdminDashboard() {
               <CardDescription>Latest orders from your buyers</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
-                {recentOrders.map((order) => (
-                  <div key={order.id} className="flex items-center justify-between py-2 border-b border-border last:border-0">
-                    <div className="flex items-center gap-3">
-                      <div className={cn(
-                        "w-8 h-8 rounded-lg flex items-center justify-center",
-                        order.type === "shop" ? "bg-shop-light" : "bg-retail-light"
-                      )}>
-                        {order.type === "shop" ? (
-                          <Building2 className="h-4 w-4 text-shop" />
-                        ) : (
-                          <Store className="h-4 w-4 text-retail" />
-                        )}
+              {recentOrders.length === 0 ? (
+                <p className="text-sm text-muted-foreground text-center py-4">No orders yet</p>
+              ) : (
+                <div className="space-y-4">
+                  {recentOrders.map((order) => (
+                    <div key={order.id} className="flex items-center justify-between py-2 border-b border-border last:border-0">
+                      <div className="flex items-center gap-3">
+                        <div className={cn(
+                          "w-8 h-8 rounded-lg flex items-center justify-center",
+                          order.buyer_type === "shop" ? "bg-shop-light" : "bg-retail-light"
+                        )}>
+                          {order.buyer_type === "shop" ? (
+                            <Building2 className="h-4 w-4 text-shop" />
+                          ) : (
+                            <Store className="h-4 w-4 text-retail" />
+                          )}
+                        </div>
+                        <div>
+                          <p className="font-medium text-sm text-foreground">{order.profile?.company_name || order.profile?.full_name || "Guest"}</p>
+                          <p className="text-xs text-muted-foreground">{order.order_number}</p>
+                        </div>
                       </div>
-                      <div>
-                        <p className="font-medium text-sm text-foreground">{order.buyer}</p>
-                        <p className="text-xs text-muted-foreground">{order.id}</p>
+                      <div className="text-right">
+                        <p className="font-semibold text-foreground">₹{Number(order.total).toLocaleString("en-IN")}</p>
+                        <span className={cn(
+                          "text-xs px-2 py-0.5 rounded-full",
+                          order.status === "delivered" && "bg-success/10 text-success",
+                          order.status === "processing" && "bg-warning/10 text-warning",
+                          order.status === "pending" && "bg-muted text-muted-foreground",
+                          order.status === "confirmed" && "bg-primary/10 text-primary",
+                          order.status === "shipped" && "bg-accent/10 text-accent",
+                        )}>
+                          {order.status}
+                        </span>
                       </div>
                     </div>
-                    <div className="text-right">
-                      <p className="font-semibold text-foreground">{order.amount}</p>
-                      <span className={cn(
-                        "text-xs px-2 py-0.5 rounded-full",
-                        order.status === "completed" && "bg-success/10 text-success",
-                        order.status === "processing" && "bg-warning/10 text-warning",
-                        order.status === "pending" && "bg-muted text-muted-foreground"
-                      )}>
-                        {order.status}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </CardContent>
           </Card>
         </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, delay: 0.7 }}
-        >
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: 0.7 }}>
           <Card className="shadow-card">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -220,20 +262,24 @@ export default function AdminDashboard() {
               <CardDescription>Quotes waiting for your response</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
-                {pendingRFQs.map((rfq) => (
-                  <div key={rfq.id} className="flex items-center justify-between py-2 border-b border-border last:border-0">
-                    <div>
-                      <p className="font-medium text-sm text-foreground">{rfq.buyer}</p>
-                      <p className="text-xs text-muted-foreground">{rfq.product}</p>
+              {pendingRFQs.length === 0 ? (
+                <p className="text-sm text-muted-foreground text-center py-4">No pending RFQs</p>
+              ) : (
+                <div className="space-y-4">
+                  {pendingRFQs.map((rfq) => (
+                    <div key={rfq.id} className="flex items-center justify-between py-2 border-b border-border last:border-0">
+                      <div>
+                        <p className="font-medium text-sm text-foreground">{rfq.full_name}</p>
+                        <p className="text-xs text-muted-foreground">{rfq.product_name}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-semibold text-foreground">{rfq.quantity.toLocaleString()} units</p>
+                        <span className="text-xs text-accent">{rfq.rfq_number}</span>
+                      </div>
                     </div>
-                    <div className="text-right">
-                      <p className="font-semibold text-foreground">{rfq.quantity.toLocaleString()} units</p>
-                      <span className="text-xs text-accent">{rfq.id}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </CardContent>
           </Card>
         </motion.div>
