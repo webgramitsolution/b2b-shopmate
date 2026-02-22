@@ -420,11 +420,11 @@ export default function ProductDetail() {
             <span className="text-foreground truncate">{product.name}</span>
           </nav>
 
-          {/* Main Product Section */}
-          <div className="grid md:grid-cols-12 gap-6">
-            {/* Left: Image Gallery */}
+          {/* Main Product Section - 3 column layout with sticky sides */}
+          <div className="grid md:grid-cols-12 gap-4 lg:gap-6">
+            {/* Left: Image Gallery - sticky */}
             <div className="md:col-span-4">
-              <div className="md:sticky md:top-32 space-y-3">
+              <div className="md:sticky md:top-20 space-y-3">
                 {/* Main Image */}
                 <div className="relative bg-card rounded-lg overflow-hidden border border-border">
                   <img
@@ -432,7 +432,6 @@ export default function ProductDetail() {
                     alt={product.name}
                     className="w-full aspect-square object-contain"
                   />
-                  
                 </div>
 
                 {/* Thumbnail Gallery */}
@@ -455,8 +454,8 @@ export default function ProductDetail() {
               </div>
             </div>
 
-            {/* Middle: Product Info */}
-            <div className="md:col-span-5 space-y-4">
+            {/* Middle: Product Info - scrollable */}
+            <div className="md:col-span-5 space-y-4 md:max-h-[calc(100vh-6rem)] md:overflow-y-auto md:pr-2 scrollbar-thin">
               {/* Title & Meta */}
               <div>
                 <h1 className="text-base sm:text-lg md:text-xl font-bold text-foreground leading-tight mb-2">
@@ -680,7 +679,7 @@ export default function ProductDetail() {
 
             {/* Right: Sticky Buy Box */}
             <div className="md:col-span-3">
-              <div className="md:sticky md:top-32 space-y-3">
+              <div className="md:sticky md:top-20 space-y-3">
                 {/* Price & Buy Box */}
                 <div className="bg-card rounded-lg border border-border p-4 space-y-3">
                   {/* Price Display */}
@@ -838,76 +837,142 @@ export default function ProductDetail() {
           {/* Related Products - 5 cols on tablet, 6 on desktop */}
           <RelatedProducts currentProductId={product.id} categoryId={product.category_id} />
 
-          {/* All Variants Table */}
+          {/* Explore Other Variants - Card style like screenshot */}
           {variations.length > 1 && (
             <div className="mt-8">
-              <h2 className="text-sm font-bold text-foreground mb-3">All Variants</h2>
-              <div className="border border-border rounded-lg overflow-hidden">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-xs">
-                    <thead>
-                      <tr className="bg-secondary/50 text-muted-foreground">
-                        <th className="text-left p-2.5 font-medium">Variant</th>
-                        <th className="text-right p-2.5 font-medium">Price</th>
-                        <th className="text-right p-2.5 font-medium hidden sm:table-cell">MRP</th>
-                        <th className="text-center p-2.5 font-medium hidden sm:table-cell">Stock</th>
-                        <th className="text-center p-2.5 font-medium"></th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-border">
-                      {variations.map((variant) => {
-                        const vPrice = getRolePrice(product, variant);
-                        const vMrp = getMrp(product, variant);
-                        const isSelected = selectedVariationId === variant.id;
-                        return (
-                          <tr key={variant.id} className={cn("transition-colors", isSelected ? "bg-accent/5" : "hover:bg-secondary/30")}>
-                            <td className="p-2.5">
-                              <div className="flex items-center gap-2">
-                                {variant.color_image ? (
-                                  <img src={variant.color_image} alt="" className="w-10 h-10 rounded object-cover flex-shrink-0" />
-                                ) : (
-                                  <div className="w-10 h-10 rounded bg-secondary flex items-center justify-center flex-shrink-0">
-                                    <Package className="h-4 w-4 text-muted-foreground" />
-                                  </div>
-                                )}
-                                <div>
-                                  <p className="font-medium text-foreground">
-                                    {variant.size && variant.size}{variant.size && variant.color && " / "}{variant.color && variant.color}
-                                  </p>
-                                  {variant.sku && <p className="text-[10px] text-muted-foreground">{variant.sku}</p>}
-                                </div>
+              <h2 className="text-base font-extrabold text-foreground mb-4 uppercase tracking-wide">Explore Other Variants</h2>
+              <div className="space-y-3">
+                {variations.map((variant) => {
+                  const vPrice = getRolePrice(product, variant);
+                  const vMrp = getMrp(product, variant);
+                  const savings = vMrp > vPrice ? vMrp - vPrice : 0;
+                  const discountPct = vMrp > vPrice ? Math.round(((vMrp - vPrice) / vMrp) * 100) : 0;
+                  const isSelected = selectedVariationId === variant.id;
+                  const variantName = [variant.size, variant.color].filter(Boolean).join(" / ");
+                  
+                  return (
+                    <div
+                      key={variant.id}
+                      className={cn(
+                        "bg-card rounded-lg border p-4 transition-all",
+                        isSelected ? "border-accent shadow-md" : "border-border hover:border-accent/40 hover:shadow-sm"
+                      )}
+                    >
+                      <div className="flex items-start gap-4">
+                        {/* Variant Image */}
+                        <div className="flex-shrink-0">
+                          {variant.color_image ? (
+                            <img src={variant.color_image} alt={variantName} className="w-16 h-16 sm:w-20 sm:h-20 rounded-lg object-cover border border-border" />
+                          ) : product.images?.[0] ? (
+                            <img src={product.images[0]} alt={variantName} className="w-16 h-16 sm:w-20 sm:h-20 rounded-lg object-cover border border-border" />
+                          ) : (
+                            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-lg bg-secondary flex items-center justify-center border border-border">
+                              <Package className="h-6 w-6 text-muted-foreground" />
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Variant Info */}
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-semibold text-foreground leading-snug line-clamp-2">
+                            {product.name} {variantName && `(${variantName})`}
+                          </p>
+                          
+                          {/* Attributes row */}
+                          <div className="flex items-center gap-4 mt-1.5 text-xs text-muted-foreground">
+                            {variant.size && (
+                              <div>
+                                <span className="text-muted-foreground">Size</span>
+                                <p className="font-medium text-foreground">{variant.size}</p>
                               </div>
-                            </td>
-                            <td className="p-2.5 text-right">
-                              <p className="font-bold text-foreground">₹{vPrice.toLocaleString("en-IN")}</p>
-                              {vMrp > vPrice && (
-                                <p className="text-[10px] text-success font-medium">{Math.round(((vMrp - vPrice) / vMrp) * 100)}% off</p>
-                              )}
-                            </td>
-                            <td className="p-2.5 text-right hidden sm:table-cell">
-                              {vMrp > vPrice && <p className="text-muted-foreground line-through">₹{vMrp.toLocaleString("en-IN")}</p>}
-                            </td>
-                            <td className="p-2.5 text-center hidden sm:table-cell">
-                              <span className={cn("text-xs", (variant.stock_quantity || 0) > 0 ? "text-success" : "text-destructive")}>
-                                {variant.stock_quantity || 0}
-                              </span>
-                            </td>
-                            <td className="p-2.5 text-center">
-                              <Button
-                                variant={isSelected ? "default" : "outline"}
-                                size="sm"
-                                className="text-[10px] h-7 px-3"
-                                onClick={() => handleVariantSelect(variant.id)}
-                              >
-                                {isSelected ? "Selected" : "Select"}
-                              </Button>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                            )}
+                            {variant.color && (
+                              <div>
+                                <span className="text-muted-foreground">Color</span>
+                                <p className="font-medium text-foreground">{variant.color}</p>
+                              </div>
+                            )}
+                            {variant.sku && (
+                              <span className="text-[10px] text-muted-foreground/70">SKU: {variant.sku}</span>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Price section */}
+                        <div className="flex-shrink-0 text-right">
+                          <p className="text-lg sm:text-xl font-bold text-foreground">₹{vPrice.toLocaleString("en-IN")}</p>
+                          {vMrp > vPrice && (
+                            <p className="text-xs text-muted-foreground line-through">₹{vMrp.toLocaleString("en-IN")}</p>
+                          )}
+                          {savings > 0 && (
+                            <p className="text-xs text-success font-semibold mt-0.5">
+                              You save ₹{savings.toLocaleString("en-IN")}!
+                            </p>
+                          )}
+                          {discountPct > 0 && (
+                            <Badge variant="outline" className="text-[10px] border-success/40 text-success mt-1">
+                              {discountPct}% OFF
+                            </Badge>
+                          )}
+                        </div>
+
+                        {/* Action buttons - desktop */}
+                        <div className="hidden sm:flex flex-col gap-2 flex-shrink-0">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="text-xs h-8 px-4 border-accent text-accent hover:bg-accent hover:text-white"
+                            onClick={() => {
+                              handleVariantSelect(variant.id);
+                              addToCart(product.id, currentMoq, variant.id);
+                            }}
+                          >
+                            Add to Cart
+                          </Button>
+                          <Button
+                            size="sm"
+                            className="text-xs h-8 px-4 bg-primary hover:bg-primary/90"
+                            onClick={() => {
+                              handleVariantSelect(variant.id);
+                              addToCart(product.id, currentMoq, variant.id).then(ok => {
+                                if (ok) window.location.href = "/checkout";
+                              });
+                            }}
+                          >
+                            Buy Now
+                          </Button>
+                        </div>
+                      </div>
+
+                      {/* Action buttons - mobile */}
+                      <div className="flex sm:hidden gap-2 mt-3">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="flex-1 text-xs h-8 border-accent text-accent hover:bg-accent hover:text-white"
+                          onClick={() => {
+                            handleVariantSelect(variant.id);
+                            addToCart(product.id, currentMoq, variant.id);
+                          }}
+                        >
+                          Add to Cart
+                        </Button>
+                        <Button
+                          size="sm"
+                          className="flex-1 text-xs h-8 bg-primary hover:bg-primary/90"
+                          onClick={() => {
+                            handleVariantSelect(variant.id);
+                            addToCart(product.id, currentMoq, variant.id).then(ok => {
+                              if (ok) window.location.href = "/checkout";
+                            });
+                          }}
+                        >
+                          Buy Now
+                        </Button>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           )}
