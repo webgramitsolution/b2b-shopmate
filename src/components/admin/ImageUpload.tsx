@@ -145,7 +145,7 @@ export function ImageUpload({ value, onChange, bucket = "product-images", compac
           <img 
             src={value} 
             alt="Product" 
-            className="w-full aspect-square object-cover rounded-lg border"
+            className="w-full max-h-48 object-contain rounded-lg border bg-secondary/20"
           />
           <button
             type="button"

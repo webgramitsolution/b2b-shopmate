@@ -1,8 +1,10 @@
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { 
   Mail, Phone, MapPin, Linkedin, Factory, Award, 
   Globe, FileText, Shield, Clock 
 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 import {
   Accordion,
   AccordionContent,
@@ -27,6 +29,19 @@ const buyerLinks = [
 ];
 
 export function Footer() {
+  const [logoUrl, setLogoUrl] = useState("");
+
+  useEffect(() => {
+    const fetchLogo = async () => {
+      const { data } = await supabase.from("site_settings").select("value").eq("key", "store").maybeSingle();
+      if (data?.value) {
+        const v = data.value as any;
+        if (v.logoUrl) setLogoUrl(v.logoUrl);
+      }
+    };
+    fetchLogo();
+  }, []);
+
   return (
     <footer className="bg-primary text-primary-foreground">
       {/* Main Footer */}
@@ -36,12 +51,18 @@ export function Footer() {
           {/* Company Info */}
           <div className="space-y-4">
             <div className="flex items-center gap-2">
-              <div className="w-10 h-10 rounded-lg bg-accent flex items-center justify-center">
-                <span className="text-xl font-bold text-accent-foreground">V</span>
-              </div>
-              <span className="text-xl font-display font-bold">
-                Vendor<span className="text-accent">Hub</span>
-              </span>
+              {logoUrl ? (
+                <img src={logoUrl} alt="Logo" className="h-10 w-auto object-contain" />
+              ) : (
+                <>
+                  <div className="w-10 h-10 rounded-lg bg-accent flex items-center justify-center">
+                    <span className="text-xl font-bold text-accent-foreground">V</span>
+                  </div>
+                  <span className="text-xl font-display font-bold">
+                    Vendor<span className="text-accent">Hub</span>
+                  </span>
+                </>
+              )}
             </div>
             <p className="text-primary-foreground/70 text-sm leading-relaxed">
               Your trusted B2B industrial supplier. ISO 9001:2015 certified with 15+ years of 
@@ -211,7 +232,7 @@ export function Footer() {
               </AccordionContent>
             </AccordionItem>
 
-            <AccordionItem value="contact" className="border-primary-light">
+            <AccordionItem value="contact" className="border-primary-light border-b-0">
               <AccordionTrigger className="text-primary-foreground hover:text-accent py-3">
                 <span className="font-semibold">Contact Us</span>
               </AccordionTrigger>
@@ -261,11 +282,11 @@ export function Footer() {
       {/* Bottom Bar */}
       <div className="border-t border-primary-light">
         <div className="container mx-auto px-4 py-5">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-2 md:gap-4">
             <p className="text-primary-foreground/60 text-sm text-center md:text-left">
               © {new Date().getFullYear()} VendorHub Industrial Supplies. All rights reserved.
             </p>
-            <div className="flex flex-wrap justify-center gap-4 md:gap-6">
+            <div className="flex flex-wrap justify-center gap-3 md:gap-6">
               <Link to="#" className="text-primary-foreground/60 hover:text-accent text-sm transition-colors">
                 Privacy Policy
               </Link>
