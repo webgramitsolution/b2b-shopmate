@@ -31,8 +31,11 @@ interface ProductVariation {
   size: string | null;
   color: string | null;
   color_image: string | null;
+  gallery_images: string[] | null;
   shop_price: number;
   retail_price: number;
+  guest_price: number;
+  regular_price: number | null;
   shop_moq: number | null;
   retail_moq: number | null;
   stock_quantity: number | null;
@@ -154,7 +157,7 @@ export default function ProductDetail() {
   const getRolePrice = (p: Product | null, v: ProductVariation | null | undefined) => {
     if (buyerType === "shop") return v?.shop_price ?? p?.shop_price ?? 0;
     if (buyerType === "retail") return v?.retail_price ?? p?.retail_price ?? 0;
-    return (v as any)?.guest_price ?? p?.guest_price ?? p?.retail_price ?? 0;
+    return v?.guest_price ?? p?.guest_price ?? p?.retail_price ?? 0;
   };
 
   const getRoleMoq = (p: Product | null, v: ProductVariation | null | undefined) => {
@@ -164,9 +167,10 @@ export default function ProductDetail() {
   };
 
   const getMrp = (p: Product | null, v: ProductVariation | null | undefined) => {
-    // MRP is the regular_price, fallback to guest_price
-    const regularPrice = (p as any)?.regular_price ?? 0;
-    return regularPrice > 0 ? regularPrice : ((v as any)?.guest_price ?? p?.guest_price ?? p?.retail_price ?? 0);
+    const varRegular = v?.regular_price ?? 0;
+    if (varRegular > 0) return varRegular;
+    const regularPrice = p?.regular_price ?? 0;
+    return regularPrice > 0 ? regularPrice : (v?.guest_price ?? p?.guest_price ?? p?.retail_price ?? 0);
   };
 
   const getPriceLabel = () => {
@@ -498,16 +502,16 @@ export default function ProductDetail() {
                 </div>
               </div>
 
-              {/* Variant Selection */}
+              {/* Variant Selection - Amazon Style */}
               {variations.length > 0 && (uniqueSizes.length > 0 || uniqueColors.length > 0) && (
-                <div className="space-y-4">
-                  {/* Size/Pack Selection - Box with price */}
+                <div className="space-y-5">
+                  {/* Size Selection - Boxes with price (Scenario 1 & 3) */}
                   {uniqueSizes.length > 0 && (
                     <div>
-                      <p className="text-sm font-bold text-foreground mb-2">
+                      <p className="text-sm font-bold text-foreground mb-2.5">
                         Size: <span className="font-normal">{selectedSize || "Select"}</span>
                       </p>
-                      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-3 lg:grid-cols-4 gap-2">
+                      <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-4 lg:grid-cols-6 gap-2">
                         {uniqueSizes.map((size) => {
                           const sizeVariation = variations.find(v => v.size === size && (!selectedColor || v.color === selectedColor));
                           const sizePrice = sizeVariation ? getRolePrice(product, sizeVariation) : 0;
@@ -515,18 +519,21 @@ export default function ProductDetail() {
                           return (
                             <button
                               key={size}
-                              onClick={() => setSelectedSize(size)}
+                              onClick={() => {
+                                setSelectedSize(size);
+                                if (sizeVariation) handleVariantSelect(sizeVariation.id);
+                              }}
                               className={cn(
-                                "p-2 rounded-lg border-2 text-left transition-all",
+                                "p-2.5 rounded-lg border-2 text-left transition-all",
                                 selectedSize === size
-                                  ? "border-accent bg-accent/5"
-                                  : "border-border hover:border-accent/50"
+                                  ? "border-[#007185] bg-[#edfdff] shadow-sm"
+                                  : "border-border hover:border-[#007185]/50"
                               )}
                             >
                               <p className="text-xs font-semibold text-foreground">{size}</p>
                               {sizePrice > 0 && (
                                 <>
-                                  <p className="text-sm font-bold text-foreground mt-0.5">₹{sizePrice.toLocaleString("en-IN")}</p>
+                                  <p className="text-sm font-bold text-foreground mt-1">₹{sizePrice.toLocaleString("en-IN")}</p>
                                   {sizeMrp > sizePrice && (
                                     <p className="text-[10px] text-muted-foreground line-through">₹{sizeMrp.toLocaleString("en-IN")}</p>
                                   )}
@@ -539,10 +546,10 @@ export default function ProductDetail() {
                     </div>
                   )}
 
-                  {/* Color Selection - Thumbnail images with price */}
+                  {/* Color Selection - Product images with price (Scenario 1 & 2) */}
                   {uniqueColors.length > 0 && (
                     <div>
-                      <p className="text-sm font-bold text-foreground mb-2">
+                      <p className="text-sm font-bold text-foreground mb-2.5">
                         Colour: <span className="font-normal">{selectedColor || "Select"}</span>
                       </p>
                       <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-4 lg:grid-cols-6 gap-2">
@@ -554,29 +561,34 @@ export default function ProductDetail() {
                           return (
                             <button
                               key={color}
-                              onClick={() => setSelectedColor(color)}
+                              onClick={() => {
+                                setSelectedColor(color);
+                                if (colorVariation) handleVariantSelect(colorVariation.id);
+                              }}
                               className={cn(
                                 "rounded-lg border-2 overflow-hidden transition-all",
                                 selectedColor === color
-                                  ? "border-accent"
-                                  : "border-border hover:border-accent/50"
+                                  ? "border-[#007185] shadow-sm"
+                                  : "border-border hover:border-[#007185]/50"
                               )}
                             >
                               {hasImage ? (
                                 <img src={hasImage} alt={color} className="w-full aspect-square object-cover" />
                               ) : (
                                 <div className="w-full aspect-square bg-secondary flex items-center justify-center">
-                                  <span className="text-[10px] text-muted-foreground">{color}</span>
+                                  <span className="text-[10px] text-muted-foreground font-medium">{color}</span>
                                 </div>
                               )}
-                              {colorPrice > 0 && (
-                                <div className="p-1.5 text-center">
-                                  <p className="text-xs font-bold text-foreground">₹{colorPrice.toLocaleString("en-IN")}</p>
-                                  {colorMrp > colorPrice && (
-                                    <p className="text-[9px] text-muted-foreground line-through">₹{colorMrp.toLocaleString("en-IN")}</p>
-                                  )}
-                                </div>
-                              )}
+                              <div className="p-1.5">
+                                {colorPrice > 0 && (
+                                  <>
+                                    <p className="text-xs font-bold text-foreground">₹{colorPrice.toLocaleString("en-IN")}</p>
+                                    {colorMrp > colorPrice && (
+                                      <p className="text-[9px] text-muted-foreground line-through">₹{colorMrp.toLocaleString("en-IN")}</p>
+                                    )}
+                                  </>
+                                )}
+                              </div>
                             </button>
                           );
                         })}
