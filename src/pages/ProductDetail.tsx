@@ -812,114 +812,96 @@ export default function ProductDetail() {
             </div>
           </div>
 
-          {/* Trust Badges Row - icon top, text bottom on mobile */}
-          <div className="grid grid-cols-3 sm:grid-cols-5 gap-3 bg-card rounded-lg border border-border p-4 mt-6">
-            <div className="flex flex-col items-center text-center gap-1.5">
-              <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center">
-                <Shield className="h-5 w-5 text-foreground" />
+          {/* Trust Badges */}
+          <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 mt-6">
+            {[
+              { icon: Shield, label: "Warranty as per brand" },
+              { icon: CheckCircle2, label: "100% Original" },
+              { icon: Zap, label: "Secure Payments" },
+              { icon: Award, label: "Buyer Protection" },
+              { icon: Star, label: "Top Brands" },
+              { icon: Truck, label: "Fast Delivery" },
+            ].map(({ icon: Icon, label }) => (
+              <div key={label} className="flex items-center gap-2 p-2.5 rounded-lg border border-border bg-card">
+                <Icon className="h-4 w-4 text-accent flex-shrink-0" />
+                <span className="text-[10px] sm:text-xs font-medium text-foreground leading-tight">{label}</span>
               </div>
-              <span className="text-[10px] sm:text-xs font-medium text-foreground leading-tight">Warranty as per brand</span>
-            </div>
-            <div className="flex flex-col items-center text-center gap-1.5">
-              <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center">
-                <CheckCircle2 className="h-5 w-5 text-foreground" />
-              </div>
-              <span className="text-[10px] sm:text-xs font-medium text-foreground leading-tight">100% Original</span>
-            </div>
-            <div className="flex flex-col items-center text-center gap-1.5">
-              <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center">
-                <Zap className="h-5 w-5 text-foreground" />
-              </div>
-              <span className="text-[10px] sm:text-xs font-medium text-foreground leading-tight">Secure payments</span>
-            </div>
-            <div className="flex flex-col items-center text-center gap-1.5">
-              <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center">
-                <Award className="h-5 w-5 text-foreground" />
-              </div>
-              <span className="text-[10px] sm:text-xs font-medium text-foreground leading-tight">Buyer protection</span>
-            </div>
-            <div className="flex flex-col items-center text-center gap-1.5">
-              <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center">
-                <Star className="h-5 w-5 text-foreground" />
-              </div>
-              <span className="text-[10px] sm:text-xs font-medium text-foreground leading-tight">Top Brands</span>
-            </div>
+            ))}
           </div>
 
           {/* Related Products - 5 cols on tablet, 6 on desktop */}
           <RelatedProducts currentProductId={product.id} categoryId={product.category_id} />
 
-          {/* Explore Other Variants Section */}
-          {variations.length > 0 && (
+          {/* All Variants Table */}
+          {variations.length > 1 && (
             <div className="mt-8">
-              <h2 className="text-base font-bold text-foreground mb-4 flex items-center gap-2">
-                <Package className="h-5 w-5 text-accent" />
-                EXPLORE OTHER VARIANTS
-              </h2>
-              <div className="space-y-3">
-                {variations.map((variant, idx) => (
-                  <div
-                    key={variant.id}
-                    className={cn(
-                      "flex items-center gap-4 p-3 rounded-lg border transition-all",
-                      selectedVariationId === variant.id
-                        ? "border-accent bg-accent/5"
-                        : "border-border bg-card hover:border-accent/50"
-                    )}
-                  >
-                    {idx < 3 && (
-                      <Badge className={cn(
-                        "text-[10px] px-2 py-0.5 shrink-0",
-                        idx === 0 ? "bg-success" : idx === 1 ? "bg-warning" : "bg-accent"
-                      )}>
-                        {idx === 0 ? "Best Value" : idx === 1 ? "Most Purchased" : "Popular"}
-                      </Badge>
-                    )}
-                    <div className="w-16 h-16 rounded bg-secondary overflow-hidden flex-shrink-0">
-                      {variant.color_image ? (
-                        <img src={variant.color_image} alt="" className="w-full h-full object-cover" />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center">
-                          <Package className="h-6 w-6 text-muted-foreground" />
-                        </div>
-                      )}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs font-medium text-foreground truncate">
-                        {product.name} {variant.size && `- ${variant.size}`} {variant.color && `(${variant.color})`}
-                      </p>
-                      <div className="flex items-center gap-3 mt-1 text-[10px] text-muted-foreground">
-                        {variant.size && <span>Pack of: {variant.size}</span>}
-                        {variant.color && <span>Size: {variant.color}</span>}
-                      </div>
-                      <p className="text-[10px] text-muted-foreground mt-1">
-                        MOQ: {variant.shop_moq || currentMoq} | Stock: {variant.stock_quantity || 0}
-                      </p>
-                    </div>
-                    <div className="text-right shrink-0">
-                      <p className="text-xs font-bold text-foreground">
-                        ₹{getRolePrice(product, variant).toLocaleString("en-IN")}
-                      </p>
-                      {getMrp(product, variant) > getRolePrice(product, variant) && (
-                        <p className="text-[10px] text-muted-foreground line-through">
-                          ₹{getMrp(product, variant).toLocaleString("en-IN")}
-                        </p>
-                      )}
-                    </div>
-                    <div className="flex gap-2 shrink-0">
-                      <Button variant="outline" size="sm" className="text-xs h-8"
-                        onClick={() => { handleVariantSelect(variant.id); handleAddToCartClick(); }}
-                      >
-                        Add to Cart
-                      </Button>
-                      <Button size="sm" className="text-xs h-8 bg-primary"
-                        onClick={() => { handleVariantSelect(variant.id); handleBuyNow(); }}
-                      >
-                        Buy Now
-                      </Button>
-                    </div>
-                  </div>
-                ))}
+              <h2 className="text-sm font-bold text-foreground mb-3">All Variants</h2>
+              <div className="border border-border rounded-lg overflow-hidden">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs">
+                    <thead>
+                      <tr className="bg-secondary/50 text-muted-foreground">
+                        <th className="text-left p-2.5 font-medium">Variant</th>
+                        <th className="text-right p-2.5 font-medium">Price</th>
+                        <th className="text-right p-2.5 font-medium hidden sm:table-cell">MRP</th>
+                        <th className="text-center p-2.5 font-medium hidden sm:table-cell">Stock</th>
+                        <th className="text-center p-2.5 font-medium"></th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border">
+                      {variations.map((variant) => {
+                        const vPrice = getRolePrice(product, variant);
+                        const vMrp = getMrp(product, variant);
+                        const isSelected = selectedVariationId === variant.id;
+                        return (
+                          <tr key={variant.id} className={cn("transition-colors", isSelected ? "bg-accent/5" : "hover:bg-secondary/30")}>
+                            <td className="p-2.5">
+                              <div className="flex items-center gap-2">
+                                {variant.color_image ? (
+                                  <img src={variant.color_image} alt="" className="w-10 h-10 rounded object-cover flex-shrink-0" />
+                                ) : (
+                                  <div className="w-10 h-10 rounded bg-secondary flex items-center justify-center flex-shrink-0">
+                                    <Package className="h-4 w-4 text-muted-foreground" />
+                                  </div>
+                                )}
+                                <div>
+                                  <p className="font-medium text-foreground">
+                                    {variant.size && variant.size}{variant.size && variant.color && " / "}{variant.color && variant.color}
+                                  </p>
+                                  {variant.sku && <p className="text-[10px] text-muted-foreground">{variant.sku}</p>}
+                                </div>
+                              </div>
+                            </td>
+                            <td className="p-2.5 text-right">
+                              <p className="font-bold text-foreground">₹{vPrice.toLocaleString("en-IN")}</p>
+                              {vMrp > vPrice && (
+                                <p className="text-[10px] text-success font-medium">{Math.round(((vMrp - vPrice) / vMrp) * 100)}% off</p>
+                              )}
+                            </td>
+                            <td className="p-2.5 text-right hidden sm:table-cell">
+                              {vMrp > vPrice && <p className="text-muted-foreground line-through">₹{vMrp.toLocaleString("en-IN")}</p>}
+                            </td>
+                            <td className="p-2.5 text-center hidden sm:table-cell">
+                              <span className={cn("text-xs", (variant.stock_quantity || 0) > 0 ? "text-success" : "text-destructive")}>
+                                {variant.stock_quantity || 0}
+                              </span>
+                            </td>
+                            <td className="p-2.5 text-center">
+                              <Button
+                                variant={isSelected ? "default" : "outline"}
+                                size="sm"
+                                className="text-[10px] h-7 px-3"
+                                onClick={() => handleVariantSelect(variant.id)}
+                              >
+                                {isSelected ? "Selected" : "Select"}
+                              </Button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
           )}
