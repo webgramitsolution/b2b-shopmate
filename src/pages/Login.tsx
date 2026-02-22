@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Building2, ArrowLeft, Mail, Lock, Eye, EyeOff } from "lucide-react";
+import { Building2, ArrowLeft, Mail, Lock, Eye, EyeOff, ShieldCheck, Zap, Package } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
@@ -47,7 +47,6 @@ export default function Login() {
       });
       setIsLoading(false);
     } else {
-      // Get user role and redirect accordingly
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
         const { data: roles } = await supabase
@@ -58,16 +57,10 @@ export default function Login() {
         const userRoles = roles?.map(r => r.role) || [];
         
         if (userRoles.includes("admin")) {
-          toast({
-            title: "Welcome Admin!",
-            description: "Redirecting to admin panel.",
-          });
+          toast({ title: "Welcome Admin!", description: "Redirecting to admin panel." });
           navigate("/admin");
         } else {
-          toast({
-            title: "Welcome back!",
-            description: "You have successfully logged in.",
-          });
+          toast({ title: "Welcome back!", description: "You have successfully logged in." });
           navigate("/dashboard");
         }
       }
@@ -75,27 +68,28 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex">
+    <div className="min-h-[100dvh] flex flex-col lg:flex-row">
       <SEOHead title="Sign In" description="Sign in to your VendorHub B2B account to access wholesale and retail pricing." />
+      
       {/* Left Side - Form */}
-      <div className="flex-1 flex flex-col justify-center px-4 sm:px-6 lg:px-20 xl:px-24 bg-background">
+      <div className="flex-1 flex flex-col justify-center px-5 sm:px-6 lg:px-20 xl:px-24 py-8 lg:py-0 bg-background relative">
         <div className="mx-auto w-full max-w-sm">
           {/* Back Link */}
-          <Link to="/" className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground mb-8 transition-colors">
+          <Link to="/" className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground mb-6 transition-colors text-sm">
             <ArrowLeft className="h-4 w-4" />
             Back to Home
           </Link>
 
-          {/* Logo - Clickable */}
-          <Link to="/" className="flex items-center gap-2 mb-8">
+          {/* Logo */}
+          <Link to="/" className="flex items-center gap-2 mb-6">
             {logoUrl ? (
-              <img src={logoUrl} alt="Logo" className="h-10 w-auto object-contain" />
+              <img src={logoUrl} alt="Logo" className="h-9 w-auto object-contain" />
             ) : (
               <>
-                <div className="w-10 h-10 rounded-lg bg-gradient-accent flex items-center justify-center">
-                  <span className="text-xl font-bold text-accent-foreground">B</span>
+                <div className="w-9 h-9 rounded-lg bg-gradient-accent flex items-center justify-center">
+                  <span className="text-lg font-bold text-accent-foreground">B</span>
                 </div>
-                <span className="text-xl font-display font-bold text-foreground">
+                <span className="text-lg font-display font-bold text-foreground">
                   B2B<span className="text-accent">Market</span>
                 </span>
               </>
@@ -107,24 +101,23 @@ export default function Login() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
           >
-            <h1 className="text-2xl font-display font-bold text-foreground mb-2">
+            <h1 className="text-2xl font-display font-bold text-foreground mb-1">
               Welcome Back
             </h1>
-            <p className="text-muted-foreground mb-6">
+            <p className="text-muted-foreground text-sm mb-6">
               Sign in to access your B2B account
             </p>
 
-            {/* Login Form - No buyer type selector, role is determined from database */}
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="email">Email Address</Label>
+              <div className="space-y-1.5">
+                <Label htmlFor="email" className="text-sm">Email Address</Label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
                     id="email"
                     type="email"
                     placeholder="you@company.com"
-                    className="pl-10"
+                    className="pl-10 h-11"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
@@ -132,10 +125,10 @@ export default function Login() {
                 </div>
               </div>
 
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <Label htmlFor="password">Password</Label>
-                  <Link to="/forgot-password" className="text-sm text-accent hover:underline">
+                  <Label htmlFor="password" className="text-sm">Password</Label>
+                  <Link to="/forgot-password" className="text-xs text-accent hover:underline">
                     Forgot password?
                   </Link>
                 </div>
@@ -145,7 +138,7 @@ export default function Login() {
                     id="password"
                     type={showPassword ? "text" : "password"}
                     placeholder="••••••••"
-                    className="pl-10 pr-10"
+                    className="pl-10 pr-10 h-11"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
@@ -162,23 +155,38 @@ export default function Login() {
 
               <Button
                 type="submit"
-                className="w-full bg-gradient-accent hover:opacity-90"
+                className="w-full bg-gradient-accent hover:opacity-90 h-11 text-sm font-semibold"
                 disabled={isLoading}
               >
                 {isLoading ? "Signing in..." : "Sign In"}
               </Button>
             </form>
 
-            <p className="mt-6 text-center text-sm text-muted-foreground">
+            <p className="mt-5 text-center text-sm text-muted-foreground">
               New to B2BMarket?{" "}
               <Link to="/signup" className="text-accent font-medium hover:underline">Create an Account</Link>
             </p>
 
+            {/* Trust badges - mobile only */}
+            <div className="flex items-center justify-center gap-6 mt-6 lg:hidden">
+              <div className="flex items-center gap-1.5 text-muted-foreground">
+                <ShieldCheck className="h-4 w-4 text-accent" />
+                <span className="text-xs">Secure</span>
+              </div>
+              <div className="flex items-center gap-1.5 text-muted-foreground">
+                <Zap className="h-4 w-4 text-accent" />
+                <span className="text-xs">Fast</span>
+              </div>
+              <div className="flex items-center gap-1.5 text-muted-foreground">
+                <Package className="h-4 w-4 text-accent" />
+                <span className="text-xs">B2B Ready</span>
+              </div>
+            </div>
           </motion.div>
         </div>
       </div>
 
-      {/* Right Side - Visual */}
+      {/* Right Side - Visual (desktop only) */}
       <div className="hidden lg:flex flex-1 bg-gradient-hero items-center justify-center p-12">
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
