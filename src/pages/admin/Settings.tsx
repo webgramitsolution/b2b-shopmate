@@ -40,6 +40,7 @@ export default function AdminSettings() {
     storeEmail: "contact@vendorhub.com",
     storePhone: "+91 7551120242",
     storeAddress: "123 Business Street, City, Country",
+    storeGSTIN: "",
     currency: "INR",
     taxRate: "18",
     logoUrl: "",
@@ -118,6 +119,7 @@ export default function AdminSettings() {
         storeEmail: v.storeEmail || "contact@vendorhub.com",
         storePhone: v.storePhone || "+91 7551120242",
         storeAddress: v.storeAddress || "",
+        storeGSTIN: v.storeGSTIN || "",
         currency: v.currency || "INR",
         taxRate: v.taxRate || "18",
         logoUrl: v.logoUrl || "",
@@ -283,10 +285,17 @@ export default function AdminSettings() {
                 <Label htmlFor="storeAddress">Store Address</Label>
                 <Textarea id="storeAddress" value={storeSettings.storeAddress} onChange={(e) => setStoreSettings(prev => ({ ...prev, storeAddress: e.target.value }))} rows={2} />
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="taxRate">Default Tax Rate (%)</Label>
-                <Input id="taxRate" type="number" value={storeSettings.taxRate} onChange={(e) => setStoreSettings(prev => ({ ...prev, taxRate: e.target.value }))} className="w-32" />
-               </div>
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="taxRate">Default Tax Rate (%)</Label>
+                  <Input id="taxRate" type="number" value={storeSettings.taxRate} onChange={(e) => setStoreSettings(prev => ({ ...prev, taxRate: e.target.value }))} className="w-32" />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="storeGSTIN">GSTIN Number</Label>
+                  <Input id="storeGSTIN" placeholder="e.g. 23AAAAA0000A1Z5" value={storeSettings.storeGSTIN} onChange={(e) => setStoreSettings(prev => ({ ...prev, storeGSTIN: e.target.value }))} />
+                  <p className="text-xs text-muted-foreground">Displayed on invoices and website footer</p>
+                </div>
+              </div>
               <Separator />
               <div>
                 <h3 className="font-semibold text-sm mb-3">Social Media Links</h3>

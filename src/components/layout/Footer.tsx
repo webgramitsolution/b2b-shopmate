@@ -37,8 +37,19 @@ interface SocialLinks {
   whatsapp?: string;
 }
 
+interface StoreInfo {
+  storeName: string;
+  storeEmail: string;
+  storePhone: string;
+  storeAddress: string;
+  storeGSTIN: string;
+  logoUrl: string;
+}
+
 export function Footer() {
-  const [logoUrl, setLogoUrl] = useState("");
+  const [store, setStore] = useState<StoreInfo>({
+    storeName: "", storeEmail: "", storePhone: "", storeAddress: "", storeGSTIN: "", logoUrl: "",
+  });
   const [social, setSocial] = useState<SocialLinks>({});
 
   useEffect(() => {
@@ -46,7 +57,14 @@ export function Footer() {
       const { data } = await supabase.from("site_settings").select("value").eq("key", "store").maybeSingle();
       if (data?.value) {
         const v = data.value as any;
-        if (v.logoUrl) setLogoUrl(v.logoUrl);
+        setStore({
+          storeName: v.storeName || "",
+          storeEmail: v.storeEmail || "",
+          storePhone: v.storePhone || "",
+          storeAddress: v.storeAddress || "",
+          storeGSTIN: v.storeGSTIN || "",
+          logoUrl: v.logoUrl || "",
+        });
         setSocial({
           facebook: v.socialFacebook || "",
           instagram: v.socialInstagram || "",
@@ -69,6 +87,10 @@ export function Footer() {
     { key: "whatsapp", icon: MessageCircle, url: social.whatsapp },
   ].filter(s => s.url);
 
+  const displayPhone = store.storePhone || "+91 755-112-0242";
+  const displayEmail = store.storeEmail || "sales@vendorhub.com";
+  const displayAddress = store.storeAddress || "Industrial Area, Phase-II\nBhopal, MP 462001, India";
+
   return (
     <footer className="bg-primary text-primary-foreground">
       {/* Main Footer */}
@@ -78,8 +100,8 @@ export function Footer() {
           {/* Company Info */}
           <div className="space-y-4">
             <div className="flex items-center gap-2">
-              {logoUrl ? (
-                <img src={logoUrl} alt="Logo" className="h-10 w-auto object-contain" />
+              {store.logoUrl ? (
+                <img src={store.logoUrl} alt="Logo" className="h-10 w-auto object-contain" />
               ) : (
                 <>
                   <div className="w-10 h-10 rounded-lg bg-accent flex items-center justify-center">
@@ -132,21 +154,18 @@ export function Footer() {
             <ul className="space-y-3">
               <li className="flex items-start gap-2 text-sm">
                 <MapPin className="h-4 w-4 mt-0.5 text-accent flex-shrink-0" />
-                <span className="text-primary-foreground/70">
-                  Industrial Area, Phase-II<br />
-                  Bhopal, MP 462001, India
-                </span>
+                <span className="text-primary-foreground/70 whitespace-pre-line">{displayAddress}</span>
               </li>
               <li>
-                <a href="tel:+917551120242" className="flex items-center gap-2 text-sm text-primary-foreground/70 hover:text-accent transition-colors">
+                <a href={`tel:${displayPhone}`} className="flex items-center gap-2 text-sm text-primary-foreground/70 hover:text-accent transition-colors">
                   <Phone className="h-4 w-4 text-accent" />
-                  +91 755-112-0242
+                  {displayPhone}
                 </a>
               </li>
               <li>
-                <a href="mailto:sales@vendorhub.com" className="flex items-center gap-2 text-sm text-primary-foreground/70 hover:text-accent transition-colors">
+                <a href={`mailto:${displayEmail}`} className="flex items-center gap-2 text-sm text-primary-foreground/70 hover:text-accent transition-colors">
                   <Mail className="h-4 w-4 text-accent" />
-                  sales@vendorhub.com
+                  {displayEmail}
                 </a>
               </li>
             </ul>
@@ -157,14 +176,7 @@ export function Footer() {
             <h4 className="font-display font-semibold text-lg mb-5">Connect</h4>
             <div className="flex flex-wrap gap-3">
               {socialIcons.length > 0 ? socialIcons.map(({ key, icon: Icon, url }) => (
-                <a
-                  key={key}
-                  href={url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-9 h-9 rounded-full bg-primary-light flex items-center justify-center hover:bg-accent transition-colors"
-                  aria-label={key}
-                >
+                <a key={key} href={url} target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-full bg-primary-light flex items-center justify-center hover:bg-accent transition-colors" aria-label={key}>
                   <Icon className="h-4 w-4" />
                 </a>
               )) : (
@@ -194,8 +206,8 @@ export function Footer() {
           {/* Company Info */}
           <div className="space-y-4 pb-4 border-b border-primary-light">
             <div className="flex items-center gap-2">
-              {logoUrl ? (
-                <img src={logoUrl} alt="Logo" className="h-10 w-auto object-contain" />
+              {store.logoUrl ? (
+                <img src={store.logoUrl} alt="Logo" className="h-10 w-auto object-contain" />
               ) : (
                 <>
                   <div className="w-10 h-10 rounded-lg bg-accent flex items-center justify-center">
@@ -219,7 +231,6 @@ export function Footer() {
                 <FileText className="h-3 w-3 text-accent" /> GST Compliant
               </div>
             </div>
-            {/* Social icons on mobile */}
             {socialIcons.length > 0 && (
               <div className="flex gap-3 pt-2">
                 {socialIcons.map(({ key, icon: Icon, url }) => (
@@ -272,16 +283,16 @@ export function Footer() {
                 <ul className="space-y-4">
                   <li className="flex items-start gap-3 text-sm">
                     <MapPin className="h-5 w-5 mt-0.5 text-accent flex-shrink-0" />
-                    <span className="text-primary-foreground/70">Industrial Area, Phase-II<br />Bhopal, MP 462001, India</span>
+                    <span className="text-primary-foreground/70 whitespace-pre-line">{displayAddress}</span>
                   </li>
                   <li>
-                    <a href="tel:+917551120242" className="flex items-center gap-3 text-sm text-primary-foreground/70 hover:text-accent transition-colors">
-                      <Phone className="h-5 w-5 text-accent" /> +91 755-112-0242
+                    <a href={`tel:${displayPhone}`} className="flex items-center gap-3 text-sm text-primary-foreground/70 hover:text-accent transition-colors">
+                      <Phone className="h-5 w-5 text-accent" /> {displayPhone}
                     </a>
                   </li>
                   <li>
-                    <a href="mailto:sales@vendorhub.com" className="flex items-center gap-3 text-sm text-primary-foreground/70 hover:text-accent transition-colors">
-                      <Mail className="h-5 w-5 text-accent" /> sales@vendorhub.com
+                    <a href={`mailto:${displayEmail}`} className="flex items-center gap-3 text-sm text-primary-foreground/70 hover:text-accent transition-colors">
+                      <Mail className="h-5 w-5 text-accent" /> {displayEmail}
                     </a>
                   </li>
                 </ul>
@@ -296,12 +307,20 @@ export function Footer() {
         <div className="container mx-auto px-4 py-4">
           <div className="flex flex-col md:flex-row items-center justify-between gap-1.5 md:gap-4">
             <p className="text-primary-foreground/60 text-xs text-center md:text-left">
-              © {new Date().getFullYear()} VendorHub Industrial Supplies. All rights reserved.
+              © {new Date().getFullYear()} {store.storeName || "VendorHub"} Industrial Supplies. All rights reserved.
             </p>
             <div className="flex flex-wrap justify-center gap-2 md:gap-5">
               <Link to="/privacy-policy" className="text-primary-foreground/60 hover:text-accent text-xs transition-colors">Privacy Policy</Link>
               <Link to="/terms-of-service" className="text-primary-foreground/60 hover:text-accent text-xs transition-colors">Terms of Service</Link>
-              <span className="text-primary-foreground/60 text-xs">GSTIN: 23AAAAA0000A1Z5</span>
+              {store.storeGSTIN && (
+                <span className="text-primary-foreground/60 text-xs">GSTIN: {store.storeGSTIN}</span>
+              )}
+              {store.storePhone && (
+                <span className="text-primary-foreground/60 text-xs">Ph: {store.storePhone}</span>
+              )}
+              {store.storeEmail && (
+                <span className="text-primary-foreground/60 text-xs">{store.storeEmail}</span>
+              )}
             </div>
           </div>
         </div>

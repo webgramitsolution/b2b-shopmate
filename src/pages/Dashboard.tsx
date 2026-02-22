@@ -256,62 +256,62 @@ export default function Dashboard() {
         <p className="text-muted-foreground">Manage your orders, invoices, and account settings</p>
       </motion.div>
 
-      {/* Stats */}
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="shadow-card">
-          <CardContent className="pt-6">
+      {/* Stats - clickable */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <Card className="shadow-card cursor-pointer hover:shadow-lg transition-shadow" onClick={() => setActiveTab("orders")}>
+          <CardContent className="p-4 sm:pt-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Total Orders</p>
-                <p className="text-2xl font-bold">{orders.length}</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Total Orders</p>
+                <p className="text-xl sm:text-2xl font-bold">{orders.length}</p>
               </div>
-              <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
-                <ShoppingCart className="h-6 w-6 text-primary" />
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-primary/10 flex items-center justify-center">
+                <ShoppingCart className="h-5 w-5 sm:h-6 sm:w-6 text-primary" />
               </div>
             </div>
           </CardContent>
         </Card>
-        <Card className="shadow-card">
-          <CardContent className="pt-6">
+        <Card className="shadow-card cursor-pointer hover:shadow-lg transition-shadow" onClick={() => setActiveTab("orders")}>
+          <CardContent className="p-4 sm:pt-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Pending</p>
-                <p className="text-2xl font-bold">
+                <p className="text-xs sm:text-sm text-muted-foreground">Pending</p>
+                <p className="text-xl sm:text-2xl font-bold">
                   {orders.filter(o => o.status === "pending" || o.status === "processing").length}
                 </p>
               </div>
-              <div className="w-12 h-12 rounded-xl bg-warning/10 flex items-center justify-center">
-                <Clock className="h-6 w-6 text-warning" />
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-warning/10 flex items-center justify-center">
+                <Clock className="h-5 w-5 sm:h-6 sm:w-6 text-warning" />
               </div>
             </div>
           </CardContent>
         </Card>
-        <Card className="shadow-card">
-          <CardContent className="pt-6">
+        <Card className="shadow-card cursor-pointer hover:shadow-lg transition-shadow" onClick={() => setActiveTab("orders")}>
+          <CardContent className="p-4 sm:pt-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Delivered</p>
-                <p className="text-2xl font-bold">
+                <p className="text-xs sm:text-sm text-muted-foreground">Delivered</p>
+                <p className="text-xl sm:text-2xl font-bold">
                   {orders.filter(o => o.status === "delivered").length}
                 </p>
               </div>
-              <div className="w-12 h-12 rounded-xl bg-success/10 flex items-center justify-center">
-                <CheckCircle className="h-6 w-6 text-success" />
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-success/10 flex items-center justify-center">
+                <CheckCircle className="h-5 w-5 sm:h-6 sm:w-6 text-success" />
               </div>
             </div>
           </CardContent>
         </Card>
-        <Card className="shadow-card">
-          <CardContent className="pt-6">
+        <Card className="shadow-card cursor-pointer hover:shadow-lg transition-shadow" onClick={() => setActiveTab("orders")}>
+          <CardContent className="p-4 sm:pt-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Total Spent</p>
-                <p className="text-2xl font-bold">
+                <p className="text-xs sm:text-sm text-muted-foreground">Total Spent</p>
+                <p className="text-xl sm:text-2xl font-bold">
                   ₹{orders.reduce((sum, o) => sum + Number(o.total), 0).toLocaleString("en-IN")}
                 </p>
               </div>
-              <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center">
-                <FileText className="h-6 w-6 text-accent" />
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-accent/10 flex items-center justify-center">
+                <FileText className="h-5 w-5 sm:h-6 sm:w-6 text-accent" />
               </div>
             </div>
           </CardContent>

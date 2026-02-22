@@ -333,24 +333,24 @@ export default function AdminOrders() {
                 <div className="space-y-4 text-sm">
                   <div>
                     <p className="text-muted-foreground">Name</p>
-                    <p className="font-medium">{selectedOrder.profile?.full_name || "Guest"}</p>
+                    <p className="font-medium">{(selectedOrder.billing_address as any)?.full_name || (selectedOrder.shipping_address as any)?.full_name || selectedOrder.profile?.full_name || "Guest"}</p>
                   </div>
                   <div>
                     <p className="text-muted-foreground">Email</p>
-                    <p className="font-medium">{selectedOrder.profile?.email || "N/A"}</p>
+                    <p className="font-medium">{(selectedOrder.billing_address as any)?.email || selectedOrder.profile?.email || "N/A"}</p>
                   </div>
                   <div>
                     <p className="text-muted-foreground">Phone</p>
-                    <p className="font-medium">{selectedOrder.profile?.phone || (selectedOrder.shipping_address as any)?.phone || "N/A"}</p>
+                    <p className="font-medium">{(selectedOrder.billing_address as any)?.phone || (selectedOrder.shipping_address as any)?.phone || selectedOrder.profile?.phone || "N/A"}</p>
                   </div>
                   <div>
                     <p className="text-muted-foreground">Company</p>
-                    <p className="font-medium">{selectedOrder.profile?.company_name || "N/A"}</p>
+                    <p className="font-medium">{(selectedOrder.billing_address as any)?.company || selectedOrder.profile?.company_name || "N/A"}</p>
                   </div>
-                  {selectedOrder.profile?.gst_number && (
+                  {((selectedOrder.billing_address as any)?.gst_number || selectedOrder.profile?.gst_number) && (
                     <div>
                       <p className="text-muted-foreground">GST Number</p>
-                      <p className="font-medium">{selectedOrder.profile.gst_number}</p>
+                      <p className="font-medium">{(selectedOrder.billing_address as any)?.gst_number || selectedOrder.profile?.gst_number}</p>
                     </div>
                   )}
                   <div>
