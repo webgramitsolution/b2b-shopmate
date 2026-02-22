@@ -109,7 +109,11 @@ export default function Checkout() {
 
       if (invoiceError) throw invoiceError;
 
-      // Clear cart
+      // Set order placed FIRST to prevent empty cart flash
+      setOrderNumber(order.order_number);
+      setOrderPlaced(true);
+
+      // Clear cart after showing success
       await clearCart();
 
       // Send order notification email
@@ -152,9 +156,6 @@ export default function Checkout() {
       } catch (emailError) {
         console.error("Failed to send order notification email:", emailError);
       }
-
-      setOrderNumber(order.order_number);
-      setOrderPlaced(true);
 
       toast({
         title: "Order Placed!",
