@@ -145,11 +145,15 @@ serve(async (req: Request) => {
 
     const { subject, html } = getEmailContent(body);
 
-    // Use fetch-based email sending to avoid denomailer encoding issues
-    const smtpHost = Deno.env.get("SMTP_HOST") || "smtp.hostinger.com";
+    const smtpHost = Deno.env.get("SMTP_HOST");
     const smtpPort = Deno.env.get("SMTP_PORT") || "465";
-    const smtpUser = Deno.env.get("SMTP_USER") || "";
-    const smtpPass = Deno.env.get("SMTP_PASS") || "";
+    const smtpUser = Deno.env.get("SMTP_USER");
+    const smtpPass = Deno.env.get("SMTP_PASS");
+
+    if (!smtpHost || !smtpUser || !smtpPass) {
+      throw new Error("Email configuration missing. Please set SMTP_HOST, SMTP_USER, and SMTP_PASS secrets.");
+    }
+
     const fromEmail = Deno.env.get("SMTP_FROM") || smtpUser;
 
     // Use denomailer but with proper encoding settings

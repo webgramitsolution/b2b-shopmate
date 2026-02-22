@@ -188,24 +188,32 @@ const getEmailContent = (data: {
       throw new Error("Missing required field: rfq_number");
     }
 
-    const { subject, html } = getEmailContent(normalizedData);
+     const { subject, html } = getEmailContent(normalizedData);
 
-    // Get admin email from SMTP_FROM or use default
-    const adminEmail = Deno.env.get("SMTP_FROM") || Deno.env.get("SMTP_USER") || "";
-    const toEmail = body.to_email || adminEmail; // Send to buyer if specified, otherwise to admin
+     const smtpFrom = Deno.env.get("SMTP_FROM");
+     const adminEmail = smtpFrom || Deno.env.get("SMTP_USER") || "";
+     const toEmail = body.to_email || adminEmail;
 
-    // Create SMTP client with Hostinger credentials
-    const client = new SMTPClient({
-      connection: {
-        hostname: Deno.env.get("SMTP_HOST") || "smtp.hostinger.com",
-        port: parseInt(Deno.env.get("SMTP_PORT") || "465"),
-        tls: true,
-        auth: {
-          username: Deno.env.get("SMTP_USER") || "",
-          password: Deno.env.get("SMTP_PASS") || "",
-        },
-        },
-    });
+     const smtpHost = Deno.env.get("SMTP_HOST");
+     const smtpPort = Deno.env.get("SMTP_PORT") || "465";
+     const smtpUser = Deno.env.get("SMTP_USER");
+     const smtpPass = Deno.env.get("SMTP_PASS");
+
+     if (!smtpHost || !smtpUser || !smtpPass) {
+       throw new Error("Email configuration missing. Please set SMTP_HOST, SMTP_USER, and SMTP_PASS secrets.");
+     }
+
+     const client = new SMTPClient({
+       connection: {
+         hostname: smtpHost,
+         port: parseInt(smtpPort),
+         tls: true,
+         auth: {
+           username: smtpUser,
+           password: smtpPass,
+         },
+       },
+     });
  
     await client.send({
       from: adminEmail,
