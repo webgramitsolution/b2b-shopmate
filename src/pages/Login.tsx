@@ -75,10 +75,7 @@ export default function Login() {
       <div className="flex-1 flex flex-col justify-center px-5 sm:px-6 lg:px-20 xl:px-24 py-8 lg:py-0 bg-background relative">
         <div className="mx-auto w-full max-w-sm">
           {/* Back Link */}
-          <Link to="/" className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground mb-6 transition-colors text-sm">
-            <ArrowLeft className="h-4 w-4" />
-            Back to Home
-          </Link>
+          {/* Back link removed */}
 
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2 mb-6">
@@ -168,7 +165,7 @@ export default function Login() {
             </p>
 
             {/* Trust badges - mobile only */}
-            <div className="flex items-center justify-center gap-6 mt-6 lg:hidden">
+            <div className="flex items-center justify-center gap-6 mt-6 md:hidden">
               <div className="flex items-center gap-1.5 text-muted-foreground">
                 <ShieldCheck className="h-4 w-4 text-accent" />
                 <span className="text-xs">Secure</span>
@@ -186,8 +183,8 @@ export default function Login() {
         </div>
       </div>
 
-      {/* Right Side - Visual (desktop only) */}
-      <div className="hidden lg:flex flex-1 bg-gradient-hero items-center justify-center p-12">
+      {/* Right Side - Visual (tablet + desktop) */}
+      <div className="hidden md:flex flex-1 bg-gradient-hero items-center justify-center p-12">
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}

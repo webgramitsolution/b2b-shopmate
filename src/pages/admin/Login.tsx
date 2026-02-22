@@ -70,11 +70,7 @@ export default function AdminLogin() {
         className="w-full max-w-md"
       >
         <div className="bg-card rounded-2xl shadow-xl p-8">
-          {/* Back Link */}
-          <Link to="/" className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground mb-6 transition-colors">
-            <ArrowLeft className="h-4 w-4" />
-            Back to Home
-          </Link>
+          {/* Back link removed */}
 
           {/* Header */}
           <div className="text-center mb-8">

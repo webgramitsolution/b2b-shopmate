@@ -588,12 +588,7 @@ export default function ProductDetail() {
                                   <>
                                     <p className="text-xs font-bold text-foreground">₹{colorPrice.toLocaleString("en-IN")}</p>
                                     {colorMrp > colorPrice && (
-                                      <>
-                                        <p className="text-[9px] text-muted-foreground line-through">₹{colorMrp.toLocaleString("en-IN")}</p>
-                                        <p className="text-[9px] font-semibold text-success">
-                                          {Math.round(((colorMrp - colorPrice) / colorMrp) * 100)}% OFF
-                                        </p>
-                                      </>
+                                      <p className="text-[9px] text-muted-foreground line-through">₹{colorMrp.toLocaleString("en-IN")}</p>
                                     )}
                                   </>
                                 )}

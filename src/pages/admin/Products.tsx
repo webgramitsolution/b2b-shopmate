@@ -246,13 +246,28 @@ export default function AdminProducts() {
             product.slug = product.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
           }
 
+          // Ensure required numeric fields have defaults
+          if (product.shop_price === undefined || product.shop_price === null) product.shop_price = 0;
+          if (product.retail_price === undefined || product.retail_price === null) product.retail_price = 0;
+          if (product.guest_price === undefined || product.guest_price === null) product.guest_price = 0;
+          if (product.regular_price === undefined || product.regular_price === null) product.regular_price = 0;
+
+          // Remove category_id if empty string (will cause FK error)
+          if (product.category_id === "" || product.category_id === "null") {
+            delete product.category_id;
+          }
+
+          // Remove id if empty
+          if (!product.id) delete product.id;
+
           productsToImport.push(product as Partial<Product>);
         } catch (err: any) {
           errors.push(`Row ${i + 1}: ${err.message}`);
         }
       }
 
-      if (errors.length > 0) {
+      // Don't block import for parse errors, continue with what we have
+      if (productsToImport.length === 0 && errors.length > 0) {
         setImportErrors(errors);
         setIsImporting(false);
         return;

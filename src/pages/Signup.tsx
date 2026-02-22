@@ -1,13 +1,44 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ShoppingBag, ArrowLeft, Mail, Lock, Eye, EyeOff, User } from "lucide-react";
+import { ShoppingBag, Mail, Lock, Eye, EyeOff, User } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { SEOHead } from "@/components/SEOHead";
+import { supabase } from "@/integrations/supabase/client";
+
+function SignupLogo() {
+  const [logoUrl, setLogoUrl] = useState("");
+  useEffect(() => {
+    const fetchLogo = async () => {
+      const { data } = await supabase.from("site_settings").select("value").eq("key", "store").maybeSingle();
+      if (data?.value) {
+        const v = data.value as any;
+        if (v.logoUrl) setLogoUrl(v.logoUrl);
+      }
+    };
+    fetchLogo();
+  }, []);
+  return (
+    <Link to="/" className="flex items-center gap-2 mb-8">
+      {logoUrl ? (
+        <img src={logoUrl} alt="Logo" className="h-9 w-auto object-contain" />
+      ) : (
+        <>
+          <div className="w-10 h-10 rounded-lg bg-gradient-accent flex items-center justify-center">
+            <span className="text-xl font-bold text-accent-foreground">B</span>
+          </div>
+          <span className="text-xl font-display font-bold text-foreground">
+            B2B<span className="text-accent">Market</span>
+          </span>
+        </>
+      )}
+    </Link>
+  );
+}
 
 export default function Signup() {
   const navigate = useNavigate();
@@ -51,19 +82,8 @@ export default function Signup() {
       {/* Left Side - Form */}
       <div className="flex-1 flex flex-col justify-center px-4 sm:px-6 lg:px-20 xl:px-24 bg-background">
         <div className="mx-auto w-full max-w-sm">
-          <Link to="/" className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground mb-8 transition-colors">
-            <ArrowLeft className="h-4 w-4" />
-            Back to Home
-          </Link>
-
-          <Link to="/" className="flex items-center gap-2 mb-8">
-            <div className="w-10 h-10 rounded-lg bg-gradient-accent flex items-center justify-center">
-              <span className="text-xl font-bold text-accent-foreground">B</span>
-            </div>
-            <span className="text-xl font-display font-bold text-foreground">
-              B2B<span className="text-accent">Market</span>
-            </span>
-          </Link>
+          {/* Logo - fetched from settings */}
+          <SignupLogo />
 
           <motion.div
             initial={{ opacity: 0, y: 20 }}
