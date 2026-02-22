@@ -166,27 +166,41 @@ const getEmailContent = (data: {
    }
  
    try {
-     const body: RFQNotificationRequest = await req.json();
- 
-    // Normalize the data from different formats
-    const normalizedData = {
-      type: body.type || "new_rfq",
-      rfq_number: body.rfq_number || body.rfqNumber || "",
-      product_name: body.product_name || body.productName || "",
-      quantity: body.quantity || 0,
-      buyer_name: body.buyer_name || body.fullName || "",
-      company_name: body.company_name || body.companyName || "",
-      email: body.email || body.to_email || "",
-      phone: body.phone || "",
-      message: body.message || "",
-      item_count: body.itemCount,
-      quoted_price: body.quoted_price,
-      recipient_name: body.recipient_name || body.fullName || "",
-    };
- 
-    if (!normalizedData.rfq_number) {
-      throw new Error("Missing required field: rfq_number");
-    }
+    const body: RFQNotificationRequest = await req.json();
+
+   // Normalize the data from different formats
+   const normalizedData = {
+     type: body.type || "new_rfq",
+     rfq_number: String(body.rfq_number || body.rfqNumber || "").slice(0, 50),
+     product_name: String(body.product_name || body.productName || "").slice(0, 500),
+     quantity: Math.min(Math.max(Number(body.quantity) || 0, 0), 1000000),
+     buyer_name: String(body.buyer_name || body.fullName || "").slice(0, 200),
+     company_name: String(body.company_name || body.companyName || "").slice(0, 200),
+     email: String(body.email || body.to_email || "").slice(0, 255),
+     phone: String(body.phone || "").slice(0, 20),
+     message: String(body.message || "").slice(0, 2000),
+     item_count: body.itemCount,
+     quoted_price: body.quoted_price,
+     recipient_name: String(body.recipient_name || body.fullName || "").slice(0, 200),
+   };
+
+   if (!normalizedData.rfq_number) {
+     throw new Error("Missing required field: rfq_number");
+   }
+
+   // Validate email format
+   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+   if (normalizedData.email && !emailRegex.test(normalizedData.email)) {
+     throw new Error("Invalid email format");
+   }
+
+   // Sanitize HTML from text fields to prevent XSS in emails
+   const stripHtml = (str: string) => str.replace(/<[^>]*>/g, "");
+   normalizedData.buyer_name = stripHtml(normalizedData.buyer_name);
+   normalizedData.company_name = stripHtml(normalizedData.company_name);
+   normalizedData.product_name = stripHtml(normalizedData.product_name);
+   normalizedData.message = stripHtml(normalizedData.message);
+   normalizedData.recipient_name = stripHtml(normalizedData.recipient_name);
 
      const { subject, html } = getEmailContent(normalizedData);
 

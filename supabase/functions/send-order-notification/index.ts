@@ -46,12 +46,16 @@ interface OrderNotificationRequest {
   billing_address?: { gst_number?: string; company_name?: string };
 }
 
+// Sanitize user-provided strings to prevent XSS in emails
+const stripHtml = (str: string) => str ? str.replace(/<[^>]*>/g, "") : "";
+
 const getEmailContent = (req: OrderNotificationRequest) => {
   const itemRows = req.items?.map(item => {
-    const imgHtml = item.image ? `<img src="${item.image}" alt="${item.name}" width="50" height="50" style="width:50px;height:50px;object-fit:contain;border-radius:4px;border:1px solid #eee;" />` : '';
-    const varHtml = item.variation ? `<br><span style="color:#888;font-size:12px;">${item.variation}</span>` : '';
+    const safeName = stripHtml(item.name);
+    const imgHtml = item.image ? `<img src="${stripHtml(item.image)}" alt="${safeName}" width="50" height="50" style="width:50px;height:50px;object-fit:contain;border-radius:4px;border:1px solid #eee;" />` : '';
+    const varHtml = item.variation ? `<br><span style="color:#888;font-size:12px;">${stripHtml(item.variation)}</span>` : '';
     return `<tr>
-<td style="padding:12px;border-bottom:1px solid #eee;font-size:14px;color:#333;">${imgHtml} <strong>${item.name}</strong>${varHtml}</td>
+<td style="padding:12px;border-bottom:1px solid #eee;font-size:14px;color:#333;">${imgHtml} <strong>${safeName}</strong>${varHtml}</td>
 <td style="padding:12px;border-bottom:1px solid #eee;text-align:center;font-size:14px;color:#333;">${item.quantity}</td>
 <td style="padding:12px;border-bottom:1px solid #eee;text-align:right;font-size:14px;color:#333;">&#x20B9;${item.unit_price.toLocaleString()}</td>
 <td style="padding:12px;border-bottom:1px solid #eee;text-align:right;font-size:14px;font-weight:600;color:#333;">&#x20B9;${item.total_price.toLocaleString()}</td>
@@ -137,6 +141,31 @@ serve(async (req: Request) => {
   }
 
   try {
+    // Verify authentication
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader?.startsWith("Bearer ")) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { "Content-Type": "application/json", ...corsHeaders },
+      });
+    }
+
+    const token = authHeader.replace("Bearer ", "");
+    const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
+    const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY") || "";
+
+    const authClient = createClient(supabaseUrl, supabaseAnonKey, {
+      global: { headers: { Authorization: authHeader } },
+    });
+
+    const { data: { user }, error: authError } = await authClient.auth.getUser(token);
+    if (authError || !user) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { "Content-Type": "application/json", ...corsHeaders },
+      });
+    }
+
     const body: OrderNotificationRequest = await req.json();
     
     if (!body.to_email || !body.order_number || !body.buyer_name) {
