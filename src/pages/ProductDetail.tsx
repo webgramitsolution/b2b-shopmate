@@ -395,7 +395,7 @@ export default function ProductDetail() {
       />
       <Header />
       
-      <main className="pt-0 overflow-x-hidden">
+      <main className="pt-0" style={{ overflowX: 'clip' }}>
         <div className="container mx-auto px-4 py-2">
           {/* Breadcrumb */}
           <nav className="flex items-center gap-1.5 text-xs text-muted-foreground mb-4 overflow-hidden whitespace-nowrap">

@@ -18,6 +18,7 @@ import Chat from "./pages/Chat";
 import Help from "./pages/Help";
 import TrackOrder from "./pages/TrackOrder";
 import NotFound from "./pages/NotFound";
+import PageContent from "./pages/PageContent";
  import Dashboard from "./pages/Dashboard";
 
 // Admin
@@ -65,6 +66,10 @@ const App = () => (
             <Route path="/track-order" element={<TrackOrder />} />
             <Route path="/help" element={<Help />} />
             <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/privacy-policy" element={<PageContent pageKey="privacy_policy" title="Privacy Policy" />} />
+            <Route path="/terms-of-service" element={<PageContent pageKey="terms_of_service" title="Terms of Service" />} />
+            <Route path="/payment-terms" element={<PageContent pageKey="payment_terms" title="Payment Terms" />} />
+            <Route path="/shipping-delivery" element={<PageContent pageKey="shipping_delivery" title="Shipping & Delivery" />} />
 
             {/* Admin Routes */}
             <Route path="/admin/login" element={<AdminLogin />} />

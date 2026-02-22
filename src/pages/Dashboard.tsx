@@ -20,6 +20,7 @@ import {
   Loader2,
   Eye,
   Menu,
+  Camera,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
@@ -641,13 +642,38 @@ export default function Dashboard() {
       <Card className="shadow-card">
         <CardContent className="pt-6">
           <div className="flex flex-col items-center text-center">
-            <div
-              className={cn(
-                "w-20 h-20 rounded-full flex items-center justify-center mb-4",
-                role === "shop" ? "bg-gradient-shop" : role === "retail" ? "bg-gradient-retail" : "bg-gradient-primary"
+            <div className="relative mb-4">
+              {extendedProfile?.avatar_url ? (
+                <img src={extendedProfile.avatar_url} alt="Avatar" className="w-20 h-20 rounded-full object-cover" />
+              ) : (
+                <div
+                  className={cn(
+                    "w-20 h-20 rounded-full flex items-center justify-center",
+                    role === "shop" ? "bg-gradient-shop" : role === "retail" ? "bg-gradient-retail" : "bg-gradient-primary"
+                  )}
+                >
+                  <User className="h-10 w-10 text-white" />
+                </div>
               )}
-            >
-              <User className="h-10 w-10 text-white" />
+              <label className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-accent flex items-center justify-center cursor-pointer hover:bg-accent-hover transition-colors">
+                <Camera className="h-3.5 w-3.5 text-accent-foreground" />
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file || !user) return;
+                    const ext = file.name.split('.').pop();
+                    const path = `avatars/${user.id}.${ext}`;
+                    const { error: uploadError } = await supabase.storage.from('product-images').upload(path, file, { upsert: true });
+                    if (uploadError) { console.error(uploadError); return; }
+                    const { data: urlData } = supabase.storage.from('product-images').getPublicUrl(path);
+                    await supabase.from('profiles').update({ avatar_url: urlData.publicUrl }).eq('user_id', user.id);
+                    await refreshProfile();
+                  }}
+                />
+              </label>
             </div>
             <h3 className="text-xl font-semibold text-foreground">
               {extendedProfile?.full_name || "User"}
