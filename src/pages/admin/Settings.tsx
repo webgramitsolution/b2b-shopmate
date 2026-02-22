@@ -43,6 +43,12 @@ export default function AdminSettings() {
     currency: "INR",
     taxRate: "18",
     logoUrl: "",
+    socialFacebook: "",
+    socialInstagram: "",
+    socialTwitter: "",
+    socialYoutube: "",
+    socialLinkedin: "",
+    socialWhatsapp: "",
   });
 
   // Notification Settings
@@ -103,6 +109,12 @@ export default function AdminSettings() {
         currency: v.currency || "INR",
         taxRate: v.taxRate || "18",
         logoUrl: v.logoUrl || "",
+        socialFacebook: v.socialFacebook || "",
+        socialInstagram: v.socialInstagram || "",
+        socialTwitter: v.socialTwitter || "",
+        socialYoutube: v.socialYoutube || "",
+        socialLinkedin: v.socialLinkedin || "",
+        socialWhatsapp: v.socialWhatsapp || "",
       });
     }
 
@@ -245,6 +257,37 @@ export default function AdminSettings() {
               <div className="space-y-2">
                 <Label htmlFor="taxRate">Default Tax Rate (%)</Label>
                 <Input id="taxRate" type="number" value={storeSettings.taxRate} onChange={(e) => setStoreSettings(prev => ({ ...prev, taxRate: e.target.value }))} className="w-32" />
+               </div>
+              <Separator />
+              <div>
+                <h3 className="font-semibold text-sm mb-3">Social Media Links</h3>
+                <p className="text-sm text-muted-foreground mb-4">Add your social media URLs to display in the footer.</p>
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>Facebook</Label>
+                    <Input placeholder="https://facebook.com/yourpage" value={storeSettings.socialFacebook} onChange={(e) => setStoreSettings(prev => ({ ...prev, socialFacebook: e.target.value }))} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Instagram</Label>
+                    <Input placeholder="https://instagram.com/yourpage" value={storeSettings.socialInstagram} onChange={(e) => setStoreSettings(prev => ({ ...prev, socialInstagram: e.target.value }))} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Twitter / X</Label>
+                    <Input placeholder="https://twitter.com/yourpage" value={storeSettings.socialTwitter} onChange={(e) => setStoreSettings(prev => ({ ...prev, socialTwitter: e.target.value }))} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>YouTube</Label>
+                    <Input placeholder="https://youtube.com/yourchannel" value={storeSettings.socialYoutube} onChange={(e) => setStoreSettings(prev => ({ ...prev, socialYoutube: e.target.value }))} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>LinkedIn</Label>
+                    <Input placeholder="https://linkedin.com/company/yourpage" value={storeSettings.socialLinkedin} onChange={(e) => setStoreSettings(prev => ({ ...prev, socialLinkedin: e.target.value }))} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>WhatsApp</Label>
+                    <Input placeholder="https://wa.me/919999999999" value={storeSettings.socialWhatsapp} onChange={(e) => setStoreSettings(prev => ({ ...prev, socialWhatsapp: e.target.value }))} />
+                  </div>
+                </div>
               </div>
             </CardContent>
           </Card>

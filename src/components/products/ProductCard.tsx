@@ -35,27 +35,33 @@ export function ProductCard({ product, index = 0, className = "" }: ProductCardP
   useEffect(() => {
     if (!product.has_variations) return;
     const fetchMinPrice = async () => {
-      const priceCol = buyerType === "shop" ? "shop_price" : buyerType === "retail" ? "retail_price" : "guest_price";
       const { data } = await supabase
         .from("product_variations")
-        .select(`${priceCol}, guest_price`)
+        .select("shop_price, retail_price, guest_price")
         .eq("product_id", product.id)
-        .eq("is_active", true)
-        .order(priceCol, { ascending: true })
-        .limit(1);
+        .eq("is_active", true);
       if (data && data.length > 0) {
-        setMinPrice(Number((data[0] as any)[priceCol]));
-        setMinMrp(Number(data[0].guest_price));
+        // Pick role-based price, fallback to retail if 0
+        const prices = data.map(d => {
+          if (buyerType === "shop") return d.shop_price || d.retail_price;
+          if (buyerType === "retail") return d.retail_price;
+          return d.guest_price || d.retail_price;
+        }).filter(p => p > 0);
+        if (prices.length > 0) setMinPrice(Math.min(...prices));
+        // MRP: use guest_price or retail_price
+        const mrps = data.map(d => d.guest_price || d.retail_price).filter(p => p > 0);
+        if (mrps.length > 0) setMinMrp(Math.min(...mrps));
       }
     };
     fetchMinPrice();
   }, [product.id, product.has_variations, buyerType]);
 
   const getDisplayPrice = () => {
-    if (product.has_variations && minPrice !== null) return minPrice;
+    if (product.has_variations && minPrice !== null && minPrice > 0) return minPrice;
     if (buyerType === "shop") return product.shop_price;
     if (buyerType === "retail") return product.retail_price;
-    return product.guest_price;
+    // Guest: fallback to retail if guest is 0
+    return product.guest_price > 0 ? product.guest_price : product.retail_price;
   };
 
   const getMrp = () => {

@@ -127,7 +127,7 @@ export function AdminHeader({ onMobileMenuToggle }: AdminHeaderProps) {
               notifications.slice(0, 5).map((n) => (
                 <DropdownMenuItem
                   key={n.id}
-                  className="flex flex-col items-start gap-1 py-3 focus:bg-accent/10"
+                  className="flex flex-col items-start gap-1 py-3 focus:bg-[#F97015]/10 hover:bg-[#F97015]/10"
                   onClick={() => markAsRead(n.id)}
                 >
                   <div className="flex items-center gap-2 w-full">
