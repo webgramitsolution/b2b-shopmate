@@ -52,6 +52,7 @@ export default function AdminHeroSlides() {
   const [editingBanner, setEditingBanner] = useState<PromoBanner | null>(null);
   const [isSavingBanner, setIsSavingBanner] = useState(false);
   const [bannerForm, setBannerForm] = useState({ title: "", offer_text: "", image_url: "", link: "/products", sort_order: "0", is_active: true });
+  const [showPromoBannersOnHomepage, setShowPromoBannersOnHomepage] = useState(true);
   
   const { toast } = useToast();
 
@@ -69,7 +70,28 @@ export default function AdminHeroSlides() {
     setBannersLoading(false);
   };
 
-  useEffect(() => { fetchSlides(); fetchBanners(); }, []);
+  const fetchSettings = async () => {
+    const { data } = await supabase.from("site_settings").select("value").eq("key", "homepage").maybeSingle();
+    if (data?.value) {
+      const v = data.value as any;
+      if (v.show_promo_banners === false) setShowPromoBannersOnHomepage(false);
+    }
+  };
+
+  const togglePromoBanners = async (checked: boolean) => {
+    setShowPromoBannersOnHomepage(checked);
+    const { data: existing } = await supabase.from("site_settings").select("id, value").eq("key", "homepage").maybeSingle();
+    const currentValue = (existing?.value as any) || {};
+    const newValue = { ...currentValue, show_promo_banners: checked };
+    if (existing) {
+      await supabase.from("site_settings").update({ value: newValue }).eq("id", existing.id);
+    } else {
+      await supabase.from("site_settings").insert({ key: "homepage", value: newValue });
+    }
+    toast({ title: checked ? "Promo Banners Enabled" : "Promo Banners Disabled" });
+  };
+
+  useEffect(() => { fetchSlides(); fetchBanners(); fetchSettings(); }, []);
 
   // Hero Slide handlers
   const openForm = (slide?: HeroSlide) => {
@@ -254,7 +276,13 @@ export default function AdminHeroSlides() {
             ) : (
               <motion.div key="blist" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <p className="text-muted-foreground text-sm">Manage homepage promotional banners</p>
+                  <div className="flex items-center gap-4">
+                    <p className="text-muted-foreground text-sm">Manage homepage promotional banners</p>
+                    <div className="flex items-center gap-2">
+                      <Switch checked={showPromoBannersOnHomepage} onCheckedChange={togglePromoBanners} />
+                      <Label className="text-xs text-muted-foreground">Show on Homepage</Label>
+                    </div>
+                  </div>
                   <Button onClick={() => openBannerForm()} className="bg-gradient-accent gap-2"><Plus className="h-4 w-4" />Add Banner</Button>
                 </div>
                 <Card className="shadow-card">

@@ -199,23 +199,29 @@ export default function AdminProducts() {
 
     try {
       const text = await importFile.text();
-      const lines = text.split("\n").filter(line => line.trim());
-      const headers = lines[0].split(",").map(h => h.trim().toLowerCase());
+      const lines = text.split("\n");
+      // Find the actual header line (first non-empty line)
+      const headerLineIndex = lines.findIndex(line => line.trim().length > 0);
+      if (headerLineIndex === -1) {
+        toast({ title: "Import Failed", description: "Empty file", variant: "destructive" });
+        setIsImporting(false);
+        return;
+      }
+      const headers = parseCSVLine(lines[headerLineIndex]).map(h => h.trim().toLowerCase().replace(/^"|"$/g, ""));
 
       const errors: string[] = [];
       const productsToImport: Partial<Product>[] = [];
 
-      for (let i = 1; i < lines.length; i++) {
+      for (let i = headerLineIndex + 1; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) continue; // Skip empty lines
+        
         try {
-          const values = parseCSVLine(lines[i]);
+          const values = parseCSVLine(line);
           const product: Record<string, any> = {};
 
           headers.forEach((header, idx) => {
             const value = values[idx]?.trim().replace(/^"|"$/g, "");
-            
-            if (header === "name" && !value) {
-              throw new Error("Name is required");
-            }
             
             if (header === "images" || header === "features") {
               product[header] = value ? value.split(";").filter(Boolean) : [];
@@ -231,6 +237,9 @@ export default function AdminProducts() {
               product[header] = value || null;
             }
           });
+
+          // Skip rows without a name (e.g. trailing empty lines)
+          if (!product.name) continue;
 
           // Generate slug if not provided
           if (!product.slug && product.name) {

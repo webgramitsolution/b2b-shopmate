@@ -89,8 +89,10 @@ interface VariationData {
   gallery_images: string[];
   stock_quantity: number;
   shop_price: number;
+  shop_regular_price: number;
   shop_moq: number;
   retail_price: number;
+  retail_regular_price: number;
   retail_moq: number;
   guest_price: number;
   regular_price: number;
@@ -274,8 +276,10 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
         gallery_images: (v as any).gallery_images || [],
         stock_quantity: v.stock_quantity || 0,
         shop_price: Number(v.shop_price),
+        shop_regular_price: Number((v as any).shop_regular_price) || 0,
         shop_moq: v.shop_moq || 10,
         retail_price: Number(v.retail_price),
+        retail_regular_price: Number((v as any).retail_regular_price) || 0,
         retail_moq: v.retail_moq || 1,
         guest_price: Number(v.guest_price),
         regular_price: Number((v as any).regular_price) || 0,
@@ -350,8 +354,8 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
       return;
     }
 
-    const sizeAttr = attributes.find(a => a.name === "Size" && a.usedForVariations);
-    const colorAttr = attributes.find(a => a.name === "Color" && a.usedForVariations);
+    const sizeAttr = attributes.find(a => a.name.toLowerCase() === "size" && a.usedForVariations);
+    const colorAttr = attributes.find(a => a.name.toLowerCase() === "color" && a.usedForVariations);
     
     const sizes = sizeAttr?.values.length ? sizeAttr.values : [null];
     const colors = colorAttr?.values.length ? colorAttr.values : [null];
@@ -372,8 +376,10 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
             gallery_images: [],
             stock_quantity: 0,
             shop_price: parseFloat(shopPrice) || 0,
+            shop_regular_price: 0,
             shop_moq: parseInt(shopMoq) || 10,
             retail_price: parseFloat(retailPrice) || 0,
+            retail_regular_price: 0,
             retail_moq: parseInt(retailMoq) || 1,
             guest_price: parseFloat(guestPrice) || 0,
             regular_price: parseFloat(regularPrice) || 0,
@@ -507,8 +513,10 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
             gallery_images: variation.gallery_images || [],
             stock_quantity: variation.stock_quantity,
             shop_price: variation.shop_price,
+            shop_regular_price: variation.shop_regular_price,
             shop_moq: variation.shop_moq,
             retail_price: variation.retail_price,
+            retail_regular_price: variation.retail_regular_price,
             retail_moq: variation.retail_moq,
             guest_price: variation.guest_price,
             regular_price: variation.regular_price,
@@ -1241,6 +1249,15 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
                                               <span className="text-xs font-semibold text-shop">Wholesale</span>
                                               <div className="space-y-2">
                                                 <div className="space-y-1">
+                                                  <Label className="text-xs">Regular Price / MRP (₹)</Label>
+                                                  <Input
+                                                    type="number"
+                                                    value={variation.shop_regular_price}
+                                                    onChange={(e) => updateVariation(index, "shop_regular_price", parseFloat(e.target.value) || 0)}
+                                                    className="h-8 text-sm border-shop/30"
+                                                  />
+                                                </div>
+                                                <div className="space-y-1">
                                                   <Label className="text-xs">Sale Price (₹)</Label>
                                                   <Input
                                                     type="number"
@@ -1265,6 +1282,15 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
                                             <div className="rounded-lg border border-retail/30 bg-retail/5 p-3 space-y-2">
                                               <span className="text-xs font-semibold text-retail">Retail</span>
                                               <div className="space-y-2">
+                                                <div className="space-y-1">
+                                                  <Label className="text-xs">Regular Price / MRP (₹)</Label>
+                                                  <Input
+                                                    type="number"
+                                                    value={variation.retail_regular_price}
+                                                    onChange={(e) => updateVariation(index, "retail_regular_price", parseFloat(e.target.value) || 0)}
+                                                    className="h-8 text-sm border-retail/30"
+                                                  />
+                                                </div>
                                                 <div className="space-y-1">
                                                   <Label className="text-xs">Sale Price (₹)</Label>
                                                   <Input

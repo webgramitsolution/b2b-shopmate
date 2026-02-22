@@ -31,7 +31,9 @@ interface ProductVariation {
   color_image: string | null;
   gallery_images: string[] | null;
   shop_price: number;
+  shop_regular_price: number | null;
   retail_price: number;
+  retail_regular_price: number | null;
   guest_price: number;
   regular_price: number | null;
   shop_moq: number | null;
@@ -165,6 +167,14 @@ export default function ProductDetail() {
   };
 
   const getMrp = (p: Product | null, v: ProductVariation | null | undefined) => {
+    if (buyerType === "shop") {
+      const shopRegular = (v as any)?.shop_regular_price ?? 0;
+      if (shopRegular > 0) return shopRegular;
+    }
+    if (buyerType === "retail") {
+      const retailRegular = (v as any)?.retail_regular_price ?? 0;
+      if (retailRegular > 0) return retailRegular;
+    }
     const varRegular = v?.regular_price ?? 0;
     if (varRegular > 0) return varRegular;
     const regularPrice = p?.regular_price ?? 0;
@@ -577,7 +587,12 @@ export default function ProductDetail() {
                                   <>
                                     <p className="text-xs font-bold text-foreground">₹{colorPrice.toLocaleString("en-IN")}</p>
                                     {colorMrp > colorPrice && (
-                                      <p className="text-[9px] text-muted-foreground line-through">₹{colorMrp.toLocaleString("en-IN")}</p>
+                                      <>
+                                        <p className="text-[9px] text-muted-foreground line-through">₹{colorMrp.toLocaleString("en-IN")}</p>
+                                        <p className="text-[9px] font-semibold text-success">
+                                          {Math.round(((colorMrp - colorPrice) / colorMrp) * 100)}% OFF
+                                        </p>
+                                      </>
                                     )}
                                   </>
                                 )}
