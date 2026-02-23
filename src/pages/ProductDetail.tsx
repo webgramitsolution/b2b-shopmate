@@ -17,8 +17,10 @@ import { useRFQCart } from "@/hooks/useRFQCart";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCart } from "@/hooks/useCart";
 import { RelatedProducts } from "@/components/products/RelatedProducts";
+import { ReviewsSummary } from "@/components/products/ReviewsSummary";
 import { RecentProducts } from "@/components/products/RecentProducts";
 import { ProductOffers } from "@/components/products/ProductOffers";
+import { ProductCoupons } from "@/components/products/ProductCoupons";
 import { ProductTabs } from "@/components/products/ProductTabs";
 import { Input } from "@/components/ui/input";
 import { SEOHead, SchemaGenerators } from "@/components/SEOHead";
@@ -519,14 +521,7 @@ export default function ProductDetail() {
                     </div>
                   </div>
                 </div>
-                <div className="flex items-center gap-1.5 mt-2">
-                  <div className="flex items-center gap-0.5">
-                    {[1,2,3,4,5].map((star) => (
-                      <Star key={star} className="h-3.5 w-3.5 fill-warning text-warning" />
-                    ))}
-                  </div>
-                  <span className="text-xs text-muted-foreground">(32 ratings)</span>
-                </div>
+                <ReviewsSummary productId={product.id} />
               </div>
 
               {/* Variant Selection */}
@@ -626,6 +621,9 @@ export default function ProductDetail() {
 
               {/* Available Offers */}
               <ProductOffers categoryId={product.category_id} />
+
+              {/* Available Coupons */}
+              <ProductCoupons />
 
               {/* Features Table */}
               {productAttributes.length > 0 && (

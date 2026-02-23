@@ -226,6 +226,7 @@ export type Database = {
           is_active: boolean | null
           max_discount_amount: number | null
           min_order_amount: number | null
+          show_on_product: boolean | null
           starts_at: string | null
           updated_at: string
           usage_limit: number | null
@@ -243,6 +244,7 @@ export type Database = {
           is_active?: boolean | null
           max_discount_amount?: number | null
           min_order_amount?: number | null
+          show_on_product?: boolean | null
           starts_at?: string | null
           updated_at?: string
           usage_limit?: number | null
@@ -260,6 +262,7 @@ export type Database = {
           is_active?: boolean | null
           max_discount_amount?: number | null
           min_order_amount?: number | null
+          show_on_product?: boolean | null
           starts_at?: string | null
           updated_at?: string
           usage_limit?: number | null

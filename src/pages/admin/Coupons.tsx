@@ -25,6 +25,7 @@ interface Coupon {
   usage_limit: number | null;
   used_count: number | null;
   auto_apply: boolean | null;
+  show_on_product: boolean | null;
   is_active: boolean | null;
   starts_at: string | null;
   expires_at: string | null;
@@ -33,7 +34,7 @@ interface Coupon {
 const defaultForm = {
   code: "", description: "", discount_type: "percentage", discount_value: "0",
   min_order_amount: "0", max_discount_amount: "", usage_limit: "",
-  auto_apply: false, is_active: true, starts_at: "", expires_at: "",
+  auto_apply: false, show_on_product: false, is_active: true, starts_at: "", expires_at: "",
 };
 
 export default function AdminCoupons() {
@@ -62,7 +63,7 @@ export default function AdminCoupons() {
         discount_value: String(c.discount_value), min_order_amount: String(c.min_order_amount || 0),
         max_discount_amount: c.max_discount_amount ? String(c.max_discount_amount) : "",
         usage_limit: c.usage_limit ? String(c.usage_limit) : "",
-        auto_apply: c.auto_apply ?? false, is_active: c.is_active ?? true,
+        auto_apply: c.auto_apply ?? false, show_on_product: c.show_on_product ?? false, is_active: c.is_active ?? true,
         starts_at: c.starts_at ? c.starts_at.slice(0, 16) : "", expires_at: c.expires_at ? c.expires_at.slice(0, 16) : "",
       });
     } else {
@@ -81,7 +82,7 @@ export default function AdminCoupons() {
       min_order_amount: parseFloat(form.min_order_amount) || 0,
       max_discount_amount: form.max_discount_amount ? parseFloat(form.max_discount_amount) : null,
       usage_limit: form.usage_limit ? parseInt(form.usage_limit) : null,
-      auto_apply: form.auto_apply, is_active: form.is_active,
+      auto_apply: form.auto_apply, show_on_product: form.show_on_product, is_active: form.is_active,
       starts_at: form.starts_at || null, expires_at: form.expires_at || null,
     };
     if (editing) {
@@ -141,6 +142,10 @@ export default function AdminCoupons() {
                 <div className="flex items-center justify-between border-t pt-4">
                   <div><Label>Auto Apply</Label><p className="text-xs text-muted-foreground">Automatically apply at checkout</p></div>
                   <Switch checked={form.auto_apply} onCheckedChange={c => setForm(p => ({...p, auto_apply: c}))} />
+                </div>
+                <div className="flex items-center justify-between">
+                  <div><Label>Show on Product Page</Label><p className="text-xs text-muted-foreground">Display coupon on product detail pages</p></div>
+                  <Switch checked={form.show_on_product} onCheckedChange={c => setForm(p => ({...p, show_on_product: c}))} />
                 </div>
                 <div className="flex items-center justify-between">
                   <Label>Active</Label>
