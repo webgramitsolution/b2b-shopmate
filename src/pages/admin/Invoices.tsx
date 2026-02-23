@@ -113,7 +113,7 @@ export default function AdminInvoices() {
         ...storeSettings,
       });
 
-      doc.save(`invoice-${invoice.invoice_number}.pdf`);
+      (await doc).save(`invoice-${invoice.invoice_number}.pdf`);
       toast({ title: "Invoice Downloaded", description: `PDF saved as invoice-${invoice.invoice_number}.pdf` });
     } catch (error) {
       console.error("Error downloading invoice:", error);
