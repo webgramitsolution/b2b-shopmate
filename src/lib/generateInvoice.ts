@@ -98,7 +98,7 @@ export function generateGSTInvoice(data: InvoiceData): jsPDF {
   doc.setFontSize(14);
   doc.setFont("helvetica", "bold");
   doc.setTextColor(brandColor[0], brandColor[1], brandColor[2]);
-  doc.text("BILL OF SUPPLY", pw / 2, y + 18, { align: "center" });
+  doc.text("TAX INVOICE", pw / 2, y + 18, { align: "center" });
 
   y = 32;
 
@@ -125,13 +125,13 @@ export function generateGSTInvoice(data: InvoiceData): jsPDF {
   const boxY = 28;
   doc.setFillColor(brandColor[0], brandColor[1], brandColor[2]);
   doc.roundedRect(boxX, boxY, 70, 14, 2, 2, "F");
-  doc.setFontSize(8);
-  doc.setFont("helvetica", "normal");
-  doc.setTextColor(255, 255, 255);
-  doc.text("Amount Due:", boxX + 4, boxY + 5);
-  doc.setFontSize(12);
+  doc.setFontSize(9);
   doc.setFont("helvetica", "bold");
-  doc.text(`Rs. ${data.total.toLocaleString("en-IN")}`, boxX + 66, boxY + 11, { align: "right" });
+  doc.setTextColor(255, 255, 255);
+  doc.text("Amount Due:", boxX + 35, boxY + 5, { align: "center" });
+  doc.setFontSize(13);
+  doc.setFont("helvetica", "bold");
+  doc.text(`Rs. ${data.total.toLocaleString("en-IN")}`, boxX + 35, boxY + 11, { align: "center" });
 
   // Invoice details below amount box
   let ry = boxY + 18;

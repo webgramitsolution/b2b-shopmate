@@ -665,12 +665,18 @@ export default function Dashboard() {
                     const file = e.target.files?.[0];
                     if (!file || !user) return;
                     const ext = file.name.split('.').pop();
-                    const path = `avatars/${user.id}.${ext}`;
+                    const path = `avatars/${user.id}_${Date.now()}.${ext}`;
                     const { error: uploadError } = await supabase.storage.from('product-images').upload(path, file, { upsert: true });
-                    if (uploadError) { console.error(uploadError); return; }
+                    if (uploadError) { 
+                      console.error(uploadError); 
+                      toast({ title: "Upload Failed", description: uploadError.message, variant: "destructive" });
+                      return; 
+                    }
                     const { data: urlData } = supabase.storage.from('product-images').getPublicUrl(path);
-                    await supabase.from('profiles').update({ avatar_url: urlData.publicUrl }).eq('user_id', user.id);
+                    const avatarUrl = urlData.publicUrl;
+                    await supabase.from('profiles').update({ avatar_url: avatarUrl }).eq('user_id', user.id);
                     await refreshProfile();
+                    toast({ title: "Avatar Updated", description: "Your profile image has been updated." });
                   }}
                 />
               </label>
@@ -678,7 +684,9 @@ export default function Dashboard() {
             <h3 className="text-xl font-semibold text-foreground">
               {extendedProfile?.full_name || "User"}
             </h3>
-            <p className="text-muted-foreground">{extendedProfile?.company_name || "No company"}</p>
+            {extendedProfile?.company_name && (
+              <p className="text-muted-foreground">{extendedProfile.company_name}</p>
+            )}
             <Badge className={cn("mt-2", role === "shop" ? "bg-shop" : "bg-retail")}>
               {role === "shop" ? "Shop Buyer" : "Retail Buyer"}
             </Badge>
