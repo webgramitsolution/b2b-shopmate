@@ -177,7 +177,7 @@ export default function AdminOrders() {
         ...storeSettings,
       });
 
-      doc.save(`Invoice-${order.order_number}.pdf`);
+      (await doc).save(`Invoice-${order.order_number}.pdf`);
       toast({ title: "Invoice Downloaded", description: `PDF saved as Invoice-${order.order_number}.pdf` });
     } catch (error) {
       console.error("Error downloading invoice:", error);

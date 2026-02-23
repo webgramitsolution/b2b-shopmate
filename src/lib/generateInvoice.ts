@@ -51,7 +51,22 @@ function formatINR(amount: number): string {
   return `Rs. ${amount.toLocaleString("en-IN", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
 }
 
-export function generateGSTInvoice(data: InvoiceData): jsPDF {
+async function loadImageAsBase64(url: string): Promise<string | null> {
+  try {
+    const response = await fetch(url);
+    const blob = await response.blob();
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(reader.result as string);
+      reader.onerror = () => resolve(null);
+      reader.readAsDataURL(blob);
+    });
+  } catch {
+    return null;
+  }
+}
+
+export async function generateGSTInvoice(data: InvoiceData): Promise<jsPDF> {
   const doc = new jsPDF();
   const pw = doc.internal.pageSize.getWidth();
   const ph = doc.internal.pageSize.getHeight();
@@ -59,29 +74,42 @@ export function generateGSTInvoice(data: InvoiceData): jsPDF {
   const contentW = pw - 2 * m;
   let y = 0;
 
-  const gstRate = data.gst_percentage || 18;
-  const brandColor = [30, 82, 130]; // Dark teal/blue
+  const brandColor: [number, number, number] = [30, 82, 130];
 
-  const storeName = data.store_name || "VendorHub";
+  const storeName = data.store_name || "Store";
   const storeGSTIN = data.store_gstin || "";
   const storeAddress = data.store_address || "";
   const storePhone = data.store_phone || "";
   const storeEmail = data.store_email || "";
 
   // ─── HEADER BAR ───
-  y = 10;
   doc.setFillColor(brandColor[0], brandColor[1], brandColor[2]);
-  doc.rect(0, 0, pw, 8, "F");
+  doc.rect(0, 0, pw, 6, "F");
 
-  // Logo / Company Name
-  doc.setFontSize(16);
+  y = 10;
+
+  // Logo
+  let logoWidth = 0;
+  if (data.store_logo_url) {
+    const logoBase64 = await loadImageAsBase64(data.store_logo_url);
+    if (logoBase64) {
+      try {
+        doc.addImage(logoBase64, "PNG", m, y, 18, 18);
+        logoWidth = 22;
+      } catch { /* skip logo */ }
+    }
+  }
+
+  // Company Name next to logo
+  const nameX = m + logoWidth;
+  doc.setFontSize(14);
   doc.setFont("helvetica", "bold");
   doc.setTextColor(brandColor[0], brandColor[1], brandColor[2]);
-  doc.text(storeName, m, y + 8);
+  doc.text(storeName, nameX, y + 6);
   doc.setFontSize(7);
   doc.setFont("helvetica", "normal");
   doc.setTextColor(100, 100, 100);
-  doc.text("B2B Industrial Marketplace", m, y + 13);
+  doc.text("B2B Industrial Marketplace", nameX, y + 11);
 
   // "Original Copy" right side
   doc.setFontSize(7);
@@ -89,25 +117,25 @@ export function generateGSTInvoice(data: InvoiceData): jsPDF {
   doc.setTextColor(100, 100, 100);
   doc.text("Original Copy", pw - m, y + 4, { align: "right" });
 
-  // Invoice number on the right
+  // Invoice number
   doc.setFontSize(10);
   doc.setFont("helvetica", "bold");
   doc.setTextColor(0, 0, 0);
   doc.text(`#${data.invoice_number}`, pw - m, y + 10, { align: "right" });
 
-  // TAX INVOICE below, centered
-  doc.setFontSize(14);
+  // TAX INVOICE centered
+  doc.setFontSize(13);
   doc.setFont("helvetica", "bold");
   doc.setTextColor(brandColor[0], brandColor[1], brandColor[2]);
   doc.text("TAX INVOICE", pw / 2, y + 18, { align: "center" });
 
   y = 32;
 
-  // ─── COMPANY INFO (left) + AMOUNT DUE (right) ───
+  // ─── STORE INFO (left) ───
   doc.setFontSize(8);
   doc.setFont("helvetica", "bold");
   doc.setTextColor(0, 0, 0);
-  doc.text(`${storeName}`, m, y);
+  doc.text(storeName, m, y);
   y += 4;
   doc.setFont("helvetica", "normal");
   doc.setFontSize(7);
@@ -122,36 +150,39 @@ export function generateGSTInvoice(data: InvoiceData): jsPDF {
   if (storePhone) { doc.text(`Phone: ${storePhone}`, m, y); y += 3.5; }
   if (storeEmail) { doc.text(`Email: ${storeEmail}`, m, y); }
 
-  // Amount Due box (right top) - single line, compact
-  const boxX = pw - m - 74;
-  const boxY = 28;
+  // ─── AMOUNT DUE (right, compact, single line) ───
+  const boxW = 68;
+  const boxH = 8;
+  const boxX = pw - m - boxW;
+  const boxY = 30;
   doc.setFillColor(brandColor[0], brandColor[1], brandColor[2]);
-  doc.roundedRect(boxX, boxY, 74, 10, 2, 2, "F");
-  doc.setFontSize(10);
+  doc.roundedRect(boxX, boxY, boxW, boxH, 1.5, 1.5, "F");
+  doc.setFontSize(9);
   doc.setFont("helvetica", "bold");
   doc.setTextColor(255, 255, 255);
-  doc.text(`Amount Due:  Rs. ${data.total.toLocaleString("en-IN")}`, boxX + 37, boxY + 7, { align: "center" });
+  doc.text(`Amount Due: ${formatINR(data.total)}`, boxX + boxW / 2, boxY + 5.5, { align: "center" });
 
-  // Invoice details below amount box
-  let ry = boxY + 14;
+  // Invoice details below
+  let ry = boxY + 12;
   doc.setFontSize(7);
-  doc.setFont("helvetica", "normal");
   doc.setTextColor(80, 80, 80);
-  const detailsX = boxX + 14;
+  const detailsX = boxX + 6;
+  const detailsValX = boxX + boxW - 4;
+  
   doc.setFont("helvetica", "bold");
   doc.text("Invoice Date:", detailsX, ry);
   doc.setFont("helvetica", "normal");
-  doc.text(data.date, boxX + 70, ry, { align: "right" });
+  doc.text(data.date, detailsValX, ry, { align: "right" });
   ry += 4;
   doc.setFont("helvetica", "bold");
   doc.text("Due Date:", detailsX, ry);
   doc.setFont("helvetica", "normal");
-  doc.text(data.date, boxX + 70, ry, { align: "right" });
+  doc.text(data.date, detailsValX, ry, { align: "right" });
   ry += 4;
   doc.setFont("helvetica", "bold");
   doc.text("PO Number:", detailsX, ry);
   doc.setFont("helvetica", "normal");
-  doc.text(data.order_number, boxX + 70, ry, { align: "right" });
+  doc.text(data.order_number, detailsValX, ry, { align: "right" });
 
   y += 6;
 
@@ -163,7 +194,8 @@ export function generateGSTInvoice(data: InvoiceData): jsPDF {
   doc.line(m, y, pw - m, y);
   y += 5;
 
-  // Bill To (left)
+  // Bill To (left) — buyer/wholesaler/retailer details
+  const billing = data.billing_address || data.shipping_address;
   doc.setFontSize(8);
   doc.setFont("helvetica", "bold");
   doc.setTextColor(brandColor[0], brandColor[1], brandColor[2]);
@@ -177,7 +209,6 @@ export function generateGSTInvoice(data: InvoiceData): jsPDF {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(7);
   doc.setTextColor(60, 60, 60);
-  const billing = data.billing_address || data.shipping_address;
   if (billing) {
     if (billing.address) { doc.text(billing.address, m, y); y += 3.5; }
     const cityLine = [billing.city, billing.state].filter(Boolean).join(", ");
@@ -189,12 +220,17 @@ export function generateGSTInvoice(data: InvoiceData): jsPDF {
   if (data.gst_number) {
     doc.setFont("helvetica", "bold");
     doc.text(`GSTIN: ${data.gst_number}`, m, y);
+    doc.setFont("helvetica", "normal");
     y += 3.5;
   }
 
-  // Ship To (right)
+  // Ship To (right) — if shipping is blank, use billing address
   let sy = billShipY + 5;
   const shipX = pw / 2 + 10;
+  const shipping = data.shipping_address;
+  const hasShipping = shipping && (shipping.address || shipping.city || shipping.state);
+  const shipAddr = hasShipping ? shipping : billing;
+
   doc.setFontSize(8);
   doc.setFont("helvetica", "bold");
   doc.setTextColor(brandColor[0], brandColor[1], brandColor[2]);
@@ -208,12 +244,11 @@ export function generateGSTInvoice(data: InvoiceData): jsPDF {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(7);
   doc.setTextColor(60, 60, 60);
-  if (data.shipping_address) {
-    const addr = data.shipping_address;
-    if (addr.address) { doc.text(addr.address, shipX, sy); sy += 3.5; }
-    const cityLine2 = [addr.city, addr.state].filter(Boolean).join(", ");
-    if (cityLine2) { doc.text(cityLine2 + (addr.postal_code ? `, PIN Code ${addr.postal_code}` : ""), shipX, sy); sy += 3.5; }
-    if (addr.country) { doc.text(addr.country, shipX, sy); sy += 3.5; }
+  if (shipAddr) {
+    if (shipAddr.address) { doc.text(shipAddr.address, shipX, sy); sy += 3.5; }
+    const cityLine2 = [shipAddr.city, shipAddr.state].filter(Boolean).join(", ");
+    if (cityLine2) { doc.text(cityLine2 + (shipAddr.postal_code ? `, PIN Code ${shipAddr.postal_code}` : ""), shipX, sy); sy += 3.5; }
+    if (shipAddr.country) { doc.text(shipAddr.country, shipX, sy); sy += 3.5; }
   }
 
   y = Math.max(y, sy) + 4;
@@ -230,7 +265,6 @@ export function generateGSTInvoice(data: InvoiceData): jsPDF {
   const scaledW = cols.map(w => w * scale);
   const headers = ["S.No", "Item\nDescription", "HSN", "Qty.", "Unit", "Rate per\nItem", "Total", "Discount", "Taxable\nValue"];
 
-  // Header row
   const headerH = 12;
   doc.setFillColor(brandColor[0], brandColor[1], brandColor[2]);
   doc.rect(tableX, y, tableW, headerH, "F");
@@ -261,8 +295,7 @@ export function generateGSTInvoice(data: InvoiceData): jsPDF {
     if (y > 250) { doc.addPage(); y = 20; }
 
     const rowH = item.variation ? 14 : 10;
-    const isEven = idx % 2 === 0;
-    if (isEven) {
+    if (idx % 2 === 0) {
       doc.setFillColor(248, 248, 248);
       doc.rect(tableX, y, tableW, rowH, "F");
     }
@@ -272,19 +305,11 @@ export function generateGSTInvoice(data: InvoiceData): jsPDF {
     doc.line(tableX, y, tableX + tableW, y);
 
     cx = tableX;
-    const discount = 0;
     const taxableValue = item.total_price;
 
     const values = [
-      String(idx + 1),
-      "",
-      item.hsn || "-",
-      String(item.quantity),
-      "units",
-      formatINR(item.unit_price),
-      formatINR(item.total_price),
-      discount > 0 ? formatINR(discount) : "-",
-      formatINR(taxableValue),
+      String(idx + 1), "", item.hsn || "-", String(item.quantity), "units",
+      formatINR(item.unit_price), formatINR(item.total_price), "-", formatINR(taxableValue),
     ];
 
     for (let i = 0; i < values.length; i++) {
@@ -327,15 +352,9 @@ export function generateGSTInvoice(data: InvoiceData): jsPDF {
 
   cx = tableX;
   for (let i = 0; i < scaledW.length; i++) {
-    if (i === scaledW.length - 3) {
-      doc.text(formatINR(data.subtotal), cx + scaledW[i] / 2, y + 6, { align: "center" });
-    }
-    if (i === scaledW.length - 2) {
-      doc.text(formatINR(data.tax > 0 ? data.tax : 0), cx + scaledW[i] / 2, y + 6, { align: "center" });
-    }
-    if (i === scaledW.length - 1) {
-      doc.text(formatINR(data.total), cx + scaledW[i] / 2, y + 6, { align: "center" });
-    }
+    if (i === scaledW.length - 3) doc.text(formatINR(data.subtotal), cx + scaledW[i] / 2, y + 6, { align: "center" });
+    if (i === scaledW.length - 2) doc.text(formatINR(data.tax > 0 ? data.tax : 0), cx + scaledW[i] / 2, y + 6, { align: "center" });
+    if (i === scaledW.length - 1) doc.text(formatINR(data.total), cx + scaledW[i] / 2, y + 6, { align: "center" });
     cx += scaledW[i];
   }
   y += totalRowH;
@@ -346,10 +365,9 @@ export function generateGSTInvoice(data: InvoiceData): jsPDF {
   doc.setFontSize(8);
   doc.setTextColor(0, 0, 0);
   doc.text("Total invoice value (in figure)", m, y);
-  doc.setFont("helvetica", "bold");
   doc.setFontSize(10);
   doc.setTextColor(brandColor[0], brandColor[1], brandColor[2]);
-  doc.text(`Rs. ${data.total.toLocaleString("en-IN")}`, pw / 2 + 10, y);
+  doc.text(formatINR(data.total), pw / 2 + 10, y);
 
   y += 6;
   doc.setFont("helvetica", "bold");
@@ -380,10 +398,7 @@ export function generateGSTInvoice(data: InvoiceData): jsPDF {
     "indicated represents actually charged and that there is no flow",
     "additional consideration directly or indirectly from the buyer."
   ];
-  terms.forEach(line => {
-    doc.text(line, m, y);
-    y += 3;
-  });
+  terms.forEach(line => { doc.text(line, m, y); y += 3; });
 
   const notesY = y - 14;
   doc.setFont("helvetica", "bold");

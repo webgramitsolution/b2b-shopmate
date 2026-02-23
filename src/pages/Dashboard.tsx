@@ -217,7 +217,7 @@ export default function Dashboard() {
         ...storeSettings,
       });
       
-      doc.save(`${invoice.invoice_number}.pdf`);
+      (await doc).save(`${invoice.invoice_number}.pdf`);
 
       toast({
         title: "Invoice Downloaded",
@@ -441,7 +441,7 @@ export default function Dashboard() {
         ...storeSettings,
       });
       
-      doc.save(`Invoice-${order.order_number}.pdf`);
+      (await doc).save(`Invoice-${order.order_number}.pdf`);
       toast({ title: "Invoice Downloaded" });
     } catch {
       toast({ title: "Error", description: "Failed to download invoice", variant: "destructive" });
