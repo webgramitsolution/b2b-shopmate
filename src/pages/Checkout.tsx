@@ -15,6 +15,7 @@ import { useToast } from "@/hooks/use-toast";
 import { CreditCard, Truck, FileText, AlertTriangle, CheckCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SEOHead } from "@/components/SEOHead";
+import { CouponInput } from "@/components/checkout/CouponInput";
 import type { Database } from "@/integrations/supabase/types";
 
 type OrderInsert = Database["public"]["Tables"]["orders"]["Insert"];
@@ -28,10 +29,17 @@ export default function Checkout() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [orderPlaced, setOrderPlaced] = useState(false);
   const [orderNumber, setOrderNumber] = useState("");
+  const [couponDiscount, setCouponDiscount] = useState(0);
+  const [appliedCoupon, setAppliedCoupon] = useState<any>(null);
 
   const tax = subtotal * 0.1; // 10% tax
   const shipping = subtotal > 500 ? 0 : 25;
-  const total = subtotal + tax + shipping;
+  const total = subtotal + tax + shipping - couponDiscount;
+
+  const handleCouponApply = (discount: number, coupon: any) => {
+    setCouponDiscount(discount);
+    setAppliedCoupon(coupon);
+  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -422,11 +430,20 @@ export default function Checkout() {
                         <span className="text-muted-foreground">Shipping</span>
                         <span>{shipping === 0 ? "Free" : `₹${shipping.toLocaleString("en-IN")}`}</span>
                       </div>
+                      {couponDiscount > 0 && (
+                        <div className="flex justify-between text-sm text-success">
+                          <span>Coupon Discount</span>
+                          <span>-₹{couponDiscount.toLocaleString("en-IN")}</span>
+                        </div>
+                      )}
                       <div className="flex justify-between text-lg font-bold pt-2 border-t">
                         <span>Total</span>
                         <span className="text-accent">₹{total.toLocaleString("en-IN")}</span>
                       </div>
                     </div>
+
+                    {/* Coupon Code Input */}
+                    <CouponInput subtotal={subtotal} onApply={handleCouponApply} />
 
                     <Button
                       type="submit"
