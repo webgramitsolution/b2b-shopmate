@@ -46,6 +46,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Tables } from "@/integrations/supabase/types";
 import { generateGSTInvoice } from "@/lib/generateInvoice";
+import { fetchStoreSettings } from "@/lib/storeSettings";
 import { format } from "date-fns";
 
 type Order = Tables<"orders">;
@@ -135,12 +136,12 @@ export default function AdminOrders() {
 
   const handleDownloadInvoice = async (order: OrderWithProfile) => {
     try {
-      const { data: invoice } = await supabase
-        .from("invoices")
-        .select("*")
-        .eq("order_id", order.id)
-        .maybeSingle();
+      const [invoiceResult, storeSettings] = await Promise.all([
+        supabase.from("invoices").select("*").eq("order_id", order.id).maybeSingle(),
+        fetchStoreSettings(),
+      ]);
 
+      const invoice = invoiceResult.data;
       const invoiceNumber = invoice?.invoice_number || `INV-${order.order_number.replace("ORD-", "")}`;
       const shipping = order.shipping_address as any;
       const billing = order.billing_address as any;
@@ -173,6 +174,7 @@ export default function AdminOrders() {
         gst_percentage: 18,
         shipping: Number(order.shipping || 0),
         total: Number(order.total),
+        ...storeSettings,
       });
 
       doc.save(`Invoice-${order.order_number}.pdf`);
