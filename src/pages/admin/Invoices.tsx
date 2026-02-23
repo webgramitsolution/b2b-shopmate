@@ -17,6 +17,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 import { generateGSTInvoice } from "@/lib/generateInvoice";
+import { fetchStoreSettings } from "@/lib/storeSettings";
 
 interface Invoice {
   id: string;
@@ -61,12 +62,12 @@ export default function AdminInvoices() {
 
   const handleDownloadInvoice = async (invoice: Invoice) => {
     try {
-      const { data: order } = await supabase
-        .from("orders")
-        .select("*, order_items(*)")
-        .eq("id", invoice.order_id)
-        .single();
+      const [orderResult, storeSettings] = await Promise.all([
+        supabase.from("orders").select("*, order_items(*)").eq("id", invoice.order_id).single(),
+        fetchStoreSettings(),
+      ]);
 
+      const order = orderResult.data;
       if (!order) {
         toast({ title: "Error", description: "Order not found", variant: "destructive" });
         return;
@@ -109,6 +110,7 @@ export default function AdminInvoices() {
         gst_percentage: 18,
         shipping: Number(order.shipping || 0),
         total: Number(invoice.total),
+        ...storeSettings,
       });
 
       doc.save(`invoice-${invoice.invoice_number}.pdf`);

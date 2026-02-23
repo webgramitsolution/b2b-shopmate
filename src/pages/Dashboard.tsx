@@ -178,12 +178,15 @@ export default function Dashboard() {
 
   const handleDownloadInvoice = async (invoice: Invoice) => {
     try {
-      const { generateGSTInvoice } = await import("@/lib/generateInvoice");
+      const [{ generateGSTInvoice }, { fetchStoreSettings }] = await Promise.all([
+        import("@/lib/generateInvoice"),
+        import("@/lib/storeSettings"),
+      ]);
       
-      // Fetch order and items
-      const [orderRes, itemsRes] = await Promise.all([
+      const [orderRes, itemsRes, storeSettings] = await Promise.all([
         supabase.from("orders").select("*").eq("id", invoice.order_id).single(),
         supabase.from("order_items").select("*").eq("order_id", invoice.order_id),
+        fetchStoreSettings(),
       ]);
       
       if (orderRes.error || !orderRes.data) throw new Error("Order not found");
@@ -211,6 +214,7 @@ export default function Dashboard() {
         tax: Number(order.tax || 0),
         shipping: Number(order.shipping || 0),
         total: Number(order.total),
+        ...storeSettings,
       });
       
       doc.save(`${invoice.invoice_number}.pdf`);
@@ -403,12 +407,15 @@ export default function Dashboard() {
 
   const downloadOrderInvoice = async (order: Order) => {
     try {
-      const { generateGSTInvoice } = await import("@/lib/generateInvoice");
+      const [{ generateGSTInvoice }, { fetchStoreSettings }] = await Promise.all([
+        import("@/lib/generateInvoice"),
+        import("@/lib/storeSettings"),
+      ]);
       
-      const { data: items } = await supabase
-        .from("order_items")
-        .select("*")
-        .eq("order_id", order.id);
+      const [{ data: items }, storeSettings] = await Promise.all([
+        supabase.from("order_items").select("*").eq("order_id", order.id),
+        fetchStoreSettings(),
+      ]);
 
       const doc = generateGSTInvoice({
         invoice_number: `INV-${order.order_number}`,
@@ -431,6 +438,7 @@ export default function Dashboard() {
         tax: Number(order.tax || 0),
         shipping: Number(order.shipping || 0),
         total: Number(order.total),
+        ...storeSettings,
       });
       
       doc.save(`Invoice-${order.order_number}.pdf`);

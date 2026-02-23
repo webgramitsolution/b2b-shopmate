@@ -44,6 +44,7 @@ interface InvoiceData {
   store_phone?: string;
   store_email?: string;
   store_gstin?: string;
+  store_logo_url?: string;
 }
 
 function formatINR(amount: number): string {
@@ -62,10 +63,10 @@ export function generateGSTInvoice(data: InvoiceData): jsPDF {
   const brandColor = [30, 82, 130]; // Dark teal/blue
 
   const storeName = data.store_name || "VendorHub";
-  const storeGSTIN = data.store_gstin || "07AXXXX1234X1Z5";
-  const storeAddress = data.store_address || "123 Business Street, Industrial Area\nNew Delhi, India - 110001";
-  const storePhone = data.store_phone || "+91 7551120242";
-  const storeEmail = data.store_email || "support@vendorhub.com";
+  const storeGSTIN = data.store_gstin || "";
+  const storeAddress = data.store_address || "";
+  const storePhone = data.store_phone || "";
+  const storeEmail = data.store_email || "";
 
   // ─── HEADER BAR ───
   y = 10;
@@ -94,7 +95,7 @@ export function generateGSTInvoice(data: InvoiceData): jsPDF {
   doc.setTextColor(0, 0, 0);
   doc.text(`#${data.invoice_number}`, pw - m, y + 10, { align: "right" });
 
-  // BILL OF SUPPLY below, centered
+  // TAX INVOICE below, centered
   doc.setFontSize(14);
   doc.setFont("helvetica", "bold");
   doc.setTextColor(brandColor[0], brandColor[1], brandColor[2]);
@@ -102,39 +103,37 @@ export function generateGSTInvoice(data: InvoiceData): jsPDF {
 
   y = 32;
 
-  // ─── COMPANY INFO (left) + AMOUNT DUE BOX (right) ───
-  // Company details
+  // ─── COMPANY INFO (left) + AMOUNT DUE (right) ───
   doc.setFontSize(8);
   doc.setFont("helvetica", "bold");
   doc.setTextColor(0, 0, 0);
-  doc.text(`${storeName} Private Limited`, m, y);
+  doc.text(`${storeName}`, m, y);
   y += 4;
   doc.setFont("helvetica", "normal");
   doc.setFontSize(7);
   doc.setTextColor(60, 60, 60);
-  doc.text(`GSTIN: ${storeGSTIN}`, m, y); y += 3.5;
-  const addressLines = storeAddress.split("\n");
-  addressLines.forEach(line => {
-    doc.text(line, m, y); y += 3.5;
-  });
-  doc.text(`Phone: ${storePhone}`, m, y); y += 3.5;
-  doc.text(`Email: ${storeEmail}`, m, y);
+  if (storeGSTIN) { doc.text(`GSTIN: ${storeGSTIN}`, m, y); y += 3.5; }
+  if (storeAddress) {
+    const addressLines = storeAddress.split("\n");
+    addressLines.forEach(line => {
+      doc.text(line, m, y); y += 3.5;
+    });
+  }
+  if (storePhone) { doc.text(`Phone: ${storePhone}`, m, y); y += 3.5; }
+  if (storeEmail) { doc.text(`Email: ${storeEmail}`, m, y); }
 
-  // Amount Due box (right top)
-  const boxX = pw - m - 70;
+  // Amount Due box (right top) - single line, compact
+  const boxX = pw - m - 74;
   const boxY = 28;
   doc.setFillColor(brandColor[0], brandColor[1], brandColor[2]);
-  doc.roundedRect(boxX, boxY, 70, 14, 2, 2, "F");
-  doc.setFontSize(9);
+  doc.roundedRect(boxX, boxY, 74, 10, 2, 2, "F");
+  doc.setFontSize(10);
   doc.setFont("helvetica", "bold");
   doc.setTextColor(255, 255, 255);
-  doc.text("Amount Due:", boxX + 35, boxY + 5, { align: "center" });
-  doc.setFontSize(13);
-  doc.setFont("helvetica", "bold");
-  doc.text(`Rs. ${data.total.toLocaleString("en-IN")}`, boxX + 35, boxY + 11, { align: "center" });
+  doc.text(`Amount Due:  Rs. ${data.total.toLocaleString("en-IN")}`, boxX + 37, boxY + 7, { align: "center" });
 
   // Invoice details below amount box
-  let ry = boxY + 18;
+  let ry = boxY + 14;
   doc.setFontSize(7);
   doc.setFont("helvetica", "normal");
   doc.setTextColor(80, 80, 80);
@@ -142,17 +141,17 @@ export function generateGSTInvoice(data: InvoiceData): jsPDF {
   doc.setFont("helvetica", "bold");
   doc.text("Invoice Date:", detailsX, ry);
   doc.setFont("helvetica", "normal");
-  doc.text(data.date, boxX + 66, ry, { align: "right" });
+  doc.text(data.date, boxX + 70, ry, { align: "right" });
   ry += 4;
   doc.setFont("helvetica", "bold");
   doc.text("Due Date:", detailsX, ry);
   doc.setFont("helvetica", "normal");
-  doc.text(data.date, boxX + 66, ry, { align: "right" });
+  doc.text(data.date, boxX + 70, ry, { align: "right" });
   ry += 4;
   doc.setFont("helvetica", "bold");
   doc.text("PO Number:", detailsX, ry);
   doc.setFont("helvetica", "normal");
-  doc.text(data.order_number, boxX + 66, ry, { align: "right" });
+  doc.text(data.order_number, boxX + 70, ry, { align: "right" });
 
   y += 6;
 
@@ -186,9 +185,10 @@ export function generateGSTInvoice(data: InvoiceData): jsPDF {
     if (billing.country) { doc.text(billing.country, m, y); y += 3.5; }
   }
   if (data.buyer_phone) { doc.text(`Phone: ${data.buyer_phone}`, m, y); y += 3.5; }
+  if (data.buyer_email) { doc.text(`Email: ${data.buyer_email}`, m, y); y += 3.5; }
   if (data.gst_number) {
     doc.setFont("helvetica", "bold");
-    doc.text(`VAT: ${data.gst_number}`, m, y);
+    doc.text(`GSTIN: ${data.gst_number}`, m, y);
     y += 3.5;
   }
 
