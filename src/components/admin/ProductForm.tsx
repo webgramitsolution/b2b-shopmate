@@ -462,7 +462,31 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
     try {
       const allImages = featureImage ? [featureImage, ...galleryImages] : galleryImages;
       const isVariable = productType === "variable";
-      
+
+      const getMinPositive = (values: number[]) => {
+        const valid = values.filter((v) => Number.isFinite(v) && v > 0);
+        return valid.length > 0 ? Math.min(...valid) : 0;
+      };
+
+      const variableShopPrice = isVariable
+        ? getMinPositive(variations.map((v) => Number(v.shop_price)))
+        : 0;
+      const variableRetailPrice = isVariable
+        ? getMinPositive(variations.map((v) => Number(v.retail_price)))
+        : 0;
+      const variableGuestPrice = isVariable
+        ? getMinPositive(variations.map((v) => Number(v.guest_price)))
+        : 0;
+      const variableRegularPrice = isVariable
+        ? getMinPositive(variations.map((v) => Number(v.regular_price)))
+        : 0;
+      const variableShopMoq = isVariable
+        ? getMinPositive(variations.map((v) => Number(v.shop_moq)))
+        : 0;
+      const variableRetailMoq = isVariable
+        ? getMinPositive(variations.map((v) => Number(v.retail_moq)))
+        : 0;
+
       const productData = {
         name,
         slug: slug || generateSlug(name),
@@ -476,12 +500,16 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
         images: allImages,
         features: selectedLabels,
         tags,
-        shop_price: isVariable ? 0 : parseFloat(shopPrice) || 0,
-        retail_price: isVariable ? 0 : parseFloat(retailPrice) || 0,
-        guest_price: isVariable ? 0 : parseFloat(guestPrice) || 0,
-        regular_price: isVariable ? 0 : parseFloat(regularPrice) || 0,
-        shop_moq: isVariable ? 1 : parseInt(shopMoq) || 10,
-        retail_moq: isVariable ? 1 : parseInt(retailMoq) || 1,
+        shop_price: isVariable ? variableShopPrice : parseFloat(shopPrice) || 0,
+        retail_price: isVariable ? variableRetailPrice : parseFloat(retailPrice) || 0,
+        guest_price: isVariable
+          ? (variableGuestPrice > 0 ? variableGuestPrice : variableRetailPrice)
+          : parseFloat(guestPrice) || 0,
+        regular_price: isVariable
+          ? (variableRegularPrice > 0 ? variableRegularPrice : (variableGuestPrice > 0 ? variableGuestPrice : variableRetailPrice))
+          : parseFloat(regularPrice) || 0,
+        shop_moq: isVariable ? (variableShopMoq > 0 ? variableShopMoq : 1) : parseInt(shopMoq) || 10,
+        retail_moq: isVariable ? (variableRetailMoq > 0 ? variableRetailMoq : 1) : parseInt(retailMoq) || 1,
         stock_quantity: isVariable ? 0 : parseInt(stockQuantity) || 0,
         weight: parseFloat(weight) || 0,
         length: parseFloat(length) || 0,
