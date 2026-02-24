@@ -353,7 +353,12 @@ export default function ProductDetail() {
     if (variant) {
       if (variant.size) setSelectedSize(variant.size);
       if (variant.color) setSelectedColor(variant.color);
-      if (variant.color_image) setSelectedImage(variant.color_image);
+      // Show variation's feature image, or first gallery image, or keep current
+      if (variant.color_image) {
+        setSelectedImage(variant.color_image);
+      } else if (variant.gallery_images?.length) {
+        setSelectedImage(variant.gallery_images[0]);
+      }
     }
   };
 
@@ -397,7 +402,15 @@ export default function ProductDetail() {
     );
   }
 
-  const productImages = product.images?.length ? product.images : ["/placeholder.svg"];
+  // Merge product images with selected variation's gallery images
+  const baseImages = product.images?.length ? product.images : ["/placeholder.svg"];
+  const variationGallery = selectedVariation?.gallery_images?.length ? selectedVariation.gallery_images : [];
+  const variationFeatureImage = selectedVariation?.color_image ? [selectedVariation.color_image] : [];
+  const productImages = [
+    ...variationFeatureImage,
+    ...variationGallery.filter(img => !variationFeatureImage.includes(img)),
+    ...baseImages.filter(img => !variationFeatureImage.includes(img) && !variationGallery.includes(img)),
+  ];
 
   return (
     <div className="min-h-screen bg-background">
