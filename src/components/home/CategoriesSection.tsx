@@ -40,30 +40,67 @@ export function CategoriesSection() {
   const [showSection, setShowSection] = useState(true);
 
   useEffect(() => {
+    let isMounted = true;
+
     const fetchData = async () => {
-      const { data: settings } = await supabase.from("site_settings").select("value").eq("key", "homepage").maybeSingle();
-      if (settings?.value) {
-        const v = settings.value as any;
-        if (v.show_categories === false) {
-          setShowSection(false);
-          setLoading(false);
-          return;
+      for (let attempt = 1; attempt <= 3; attempt += 1) {
+        try {
+          const { data: settings, error: settingsError } = await supabase
+            .from("site_settings")
+            .select("value")
+            .eq("key", "homepage")
+            .maybeSingle();
+
+          if (!isMounted) return;
+
+          if (!settingsError && settings?.value) {
+            const v = settings.value as any;
+            if (v.show_categories === false) {
+              setShowSection(false);
+              setLoading(false);
+              return;
+            }
+          }
+
+          const { data, error } = await supabase
+            .from("categories")
+            .select("*")
+            .eq("is_active", true)
+            .eq("show_on_homepage", true)
+            .is("parent_id", null)
+            .order("sort_order")
+            .limit(22);
+
+          if (!isMounted) return;
+
+          setCategories(data || []);
+
+          if (!error) {
+            setLoading(false);
+            return;
+          }
+
+          if (attempt < 3) {
+            await new Promise((resolve) => setTimeout(resolve, attempt * 500));
+          }
+        } catch (error) {
+          console.error("Categories fetch failed:", error);
+          if (attempt < 3) {
+            await new Promise((resolve) => setTimeout(resolve, attempt * 500));
+          }
         }
       }
 
-      const { data } = await supabase
-        .from("categories")
-        .select("*")
-        .eq("is_active", true)
-        .eq("show_on_homepage", true)
-        .is("parent_id", null)
-        .order("sort_order")
-        .limit(22);
-      
-      setCategories(data || []);
-      setLoading(false);
+      if (isMounted) {
+        setLoading(false);
+      }
     };
+
     fetchData();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   if (!showSection && !loading) return null;

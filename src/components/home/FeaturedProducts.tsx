@@ -23,18 +23,45 @@ export function FeaturedProducts() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let isMounted = true;
+
     const fetchProducts = async () => {
-      const { data } = await supabase
-        .from("products")
-        .select("id, name, slug, images, guest_price, retail_price, shop_price, regular_price, has_variations")
-        .eq("is_active", true)
-        .order("created_at", { ascending: false })
-        .limit(6);
-      
-      setProducts(data as unknown as Product[] || []);
-      setLoading(false);
+      for (let attempt = 1; attempt <= 3; attempt += 1) {
+        try {
+          const { data, error } = await supabase
+            .from("products")
+            .select("id, name, slug, images, guest_price, retail_price, shop_price, regular_price, has_variations")
+            .eq("is_active", true)
+            .order("created_at", { ascending: false })
+            .limit(6);
+
+          if (!isMounted) return;
+
+          setProducts(((data as unknown as Product[]) || []));
+
+          if (!error) break;
+
+          if (attempt < 3) {
+            await new Promise((resolve) => setTimeout(resolve, attempt * 500));
+          }
+        } catch (error) {
+          console.error("Featured products fetch failed:", error);
+          if (attempt < 3) {
+            await new Promise((resolve) => setTimeout(resolve, attempt * 500));
+          }
+        }
+      }
+
+      if (isMounted) {
+        setLoading(false);
+      }
     };
+
     fetchProducts();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   return (
