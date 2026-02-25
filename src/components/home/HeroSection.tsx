@@ -38,7 +38,11 @@ const fallbackBanners: PromoBanner[] = [
   { id: "5", title: "Packaging", offer_text: "UPTO 45% OFF", image_url: "https://images.unsplash.com/photo-1565793298595-6a879b1d9492?w=600&auto=format&fit=crop", link: "/products" },
 ];
 
-export function HeroSection() {
+interface HeroSectionProps {
+  onFetchStatus?: (section: string, failed: boolean) => void;
+}
+
+export function HeroSection({ onFetchStatus }: HeroSectionProps) {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [heroSlides, setHeroSlides] = useState<HeroSlide[]>(fallbackSlides);
   const [promoBanners, setPromoBanners] = useState<PromoBanner[]>(fallbackBanners);
@@ -70,6 +74,7 @@ export function HeroSection() {
           }
 
           const hasErrors = !!(slidesRes.error || bannersRes.error || settingsRes.error);
+          onFetchStatus?.("hero", hasErrors);
           if (!hasErrors) break;
 
           if (attempt < 3) {
@@ -77,6 +82,7 @@ export function HeroSection() {
           }
         } catch (error) {
           console.error("Hero section fetch failed:", error);
+          onFetchStatus?.("hero", true);
           if (attempt < 3) {
             await new Promise((resolve) => setTimeout(resolve, attempt * 500));
           }

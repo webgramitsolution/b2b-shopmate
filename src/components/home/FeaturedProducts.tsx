@@ -18,7 +18,11 @@ interface Product {
   has_variations: boolean | null;
 }
 
-export function FeaturedProducts() {
+interface FeaturedProductsProps {
+  onFetchStatus?: (section: string, failed: boolean) => void;
+}
+
+export function FeaturedProducts({ onFetchStatus }: FeaturedProductsProps) {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -39,13 +43,14 @@ export function FeaturedProducts() {
 
           setProducts(((data as unknown as Product[]) || []));
 
-          if (!error) break;
+          if (!error) { onFetchStatus?.("featured", false); break; }
 
           if (attempt < 3) {
             await new Promise((resolve) => setTimeout(resolve, attempt * 500));
           }
         } catch (error) {
           console.error("Featured products fetch failed:", error);
+          onFetchStatus?.("featured", true);
           if (attempt < 3) {
             await new Promise((resolve) => setTimeout(resolve, attempt * 500));
           }
