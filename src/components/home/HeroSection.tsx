@@ -45,20 +45,50 @@ export function HeroSection() {
   const [showPromoBanners, setShowPromoBanners] = useState(true);
 
   useEffect(() => {
+    let isMounted = true;
+
     const fetchData = async () => {
-      const [slidesRes, bannersRes, settingsRes] = await Promise.all([
-        supabase.from("hero_slides").select("*").eq("is_active", true).order("sort_order"),
-        supabase.from("promo_banners").select("*").eq("is_active", true).order("sort_order"),
-        supabase.from("site_settings").select("value").eq("key", "homepage").maybeSingle(),
-      ]);
-      if (slidesRes.data && slidesRes.data.length > 0) setHeroSlides(slidesRes.data as HeroSlide[]);
-      if (bannersRes.data && bannersRes.data.length > 0) setPromoBanners(bannersRes.data as PromoBanner[]);
-      if (settingsRes.data?.value) {
-        const v = settingsRes.data.value as any;
-        if (v.show_promo_banners === false) setShowPromoBanners(false);
+      for (let attempt = 1; attempt <= 3; attempt += 1) {
+        try {
+          const [slidesRes, bannersRes, settingsRes] = await Promise.all([
+            supabase.from("hero_slides").select("*").eq("is_active", true).order("sort_order"),
+            supabase.from("promo_banners").select("*").eq("is_active", true).order("sort_order"),
+            supabase.from("site_settings").select("value").eq("key", "homepage").maybeSingle(),
+          ]);
+
+          if (!isMounted) return;
+
+          if (slidesRes.data && slidesRes.data.length > 0) {
+            setHeroSlides(slidesRes.data as HeroSlide[]);
+          }
+          if (bannersRes.data && bannersRes.data.length > 0) {
+            setPromoBanners(bannersRes.data as PromoBanner[]);
+          }
+          if (settingsRes.data?.value) {
+            const v = settingsRes.data.value as any;
+            if (v.show_promo_banners === false) setShowPromoBanners(false);
+          }
+
+          const hasErrors = !!(slidesRes.error || bannersRes.error || settingsRes.error);
+          if (!hasErrors) break;
+
+          if (attempt < 3) {
+            await new Promise((resolve) => setTimeout(resolve, attempt * 500));
+          }
+        } catch (error) {
+          console.error("Hero section fetch failed:", error);
+          if (attempt < 3) {
+            await new Promise((resolve) => setTimeout(resolve, attempt * 500));
+          }
+        }
       }
     };
+
     fetchData();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   useEffect(() => {

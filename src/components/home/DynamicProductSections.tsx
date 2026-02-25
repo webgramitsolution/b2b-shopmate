@@ -32,40 +32,69 @@ export function DynamicProductSections() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let isMounted = true;
+
     const fetchSections = async () => {
-      const { data } = await supabase
-        .from("homepage_sections")
-        .select("id, title, category_id, background_image, product_limit")
-        .eq("is_active", true)
-        .order("sort_order");
+      for (let attempt = 1; attempt <= 3; attempt += 1) {
+        try {
+          const { data, error } = await supabase
+            .from("homepage_sections")
+            .select("id, title, category_id, background_image, product_limit")
+            .eq("is_active", true)
+            .order("sort_order");
 
-      if (data && data.length > 0) {
-        setSections(data);
+          if (!isMounted) return;
 
-        // Fetch products for each section
-        const productMap: Record<string, Product[]> = {};
-        await Promise.all(
-          data.map(async (section) => {
-            let query = supabase
-              .from("products")
-              .select("id, name, slug, images, guest_price, retail_price, shop_price, regular_price, has_variations")
-              .eq("is_active", true)
-              .order("created_at", { ascending: false })
-              .limit(section.product_limit || 12);
+          if (data && data.length > 0) {
+            setSections(data);
 
-            if (section.category_id) {
-              query = query.eq("category_id", section.category_id);
+            const productMap: Record<string, Product[]> = {};
+            await Promise.all(
+              data.map(async (section) => {
+                let query = supabase
+                  .from("products")
+                  .select("id, name, slug, images, guest_price, retail_price, shop_price, regular_price, has_variations")
+                  .eq("is_active", true)
+                  .order("created_at", { ascending: false })
+                  .limit(section.product_limit || 12);
+
+                if (section.category_id) {
+                  query = query.eq("category_id", section.category_id);
+                }
+
+                const { data: products } = await query;
+                productMap[section.id] = (products as unknown as Product[]) || [];
+              })
+            );
+
+            if (isMounted) {
+              setSectionProducts(productMap);
             }
+          }
 
-            const { data: products } = await query;
-            productMap[section.id] = (products as unknown as Product[]) || [];
-          })
-        );
-        setSectionProducts(productMap);
+          if (!error) break;
+
+          if (attempt < 3) {
+            await new Promise((resolve) => setTimeout(resolve, attempt * 500));
+          }
+        } catch (error) {
+          console.error("Dynamic sections fetch failed:", error);
+          if (attempt < 3) {
+            await new Promise((resolve) => setTimeout(resolve, attempt * 500));
+          }
+        }
       }
-      setLoading(false);
+
+      if (isMounted) {
+        setLoading(false);
+      }
     };
+
     fetchSections();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   if (loading) {
