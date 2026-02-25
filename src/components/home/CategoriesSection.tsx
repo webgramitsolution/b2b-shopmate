@@ -34,7 +34,11 @@ const defaultCategories = [
   "Bathroom Fittings", "Solar & Renewables",
 ];
 
-export function CategoriesSection() {
+interface CategoriesSectionProps {
+  onFetchStatus?: (section: string, failed: boolean) => void;
+}
+
+export function CategoriesSection({ onFetchStatus }: CategoriesSectionProps) {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [showSection, setShowSection] = useState(true);
@@ -76,6 +80,7 @@ export function CategoriesSection() {
           setCategories(data || []);
 
           if (!error) {
+            onFetchStatus?.("categories", false);
             setLoading(false);
             return;
           }
@@ -85,6 +90,7 @@ export function CategoriesSection() {
           }
         } catch (error) {
           console.error("Categories fetch failed:", error);
+          onFetchStatus?.("categories", true);
           if (attempt < 3) {
             await new Promise((resolve) => setTimeout(resolve, attempt * 500));
           }

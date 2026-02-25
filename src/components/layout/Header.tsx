@@ -38,20 +38,32 @@ export function Header() {
   const { user, profile, role, signOut, isLoading } = useAuth();
   
 
-  // Fetch categories + logo
+  // Fetch categories + logo with retry
   useEffect(() => {
+    let isMounted = true;
     const fetchData = async () => {
-      const [catRes, logoRes] = await Promise.all([
-        supabase.from("categories").select("id, name, slug").eq("is_active", true).is("parent_id", null).order("sort_order").limit(20),
-        supabase.from("site_settings").select("value").eq("key", "store").maybeSingle(),
-      ]);
-      setCategories(catRes.data || []);
-      if (logoRes.data?.value) {
-        const v = logoRes.data.value as any;
-        if (v.logoUrl) setLogoUrl(v.logoUrl);
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+          const [catRes, logoRes] = await Promise.all([
+            supabase.from("categories").select("id, name, slug").eq("is_active", true).is("parent_id", null).order("sort_order").limit(20),
+            supabase.from("site_settings").select("value").eq("key", "store").maybeSingle(),
+          ]);
+          if (!isMounted) return;
+          setCategories(catRes.data || []);
+          if (logoRes.data?.value) {
+            const v = logoRes.data.value as any;
+            if (v.logoUrl) setLogoUrl(v.logoUrl);
+          }
+          if (!catRes.error && !logoRes.error) break;
+          if (attempt < 3) await new Promise(r => setTimeout(r, attempt * 500));
+        } catch (err) {
+          console.error("Header fetch failed:", err);
+          if (attempt < 3) await new Promise(r => setTimeout(r, attempt * 500));
+        }
       }
     };
     fetchData();
+    return () => { isMounted = false; };
   }, []);
 
   // Auto-detect location on mount

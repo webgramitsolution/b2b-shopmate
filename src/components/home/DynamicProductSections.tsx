@@ -26,7 +26,11 @@ interface Section {
   product_limit: number;
 }
 
-export function DynamicProductSections() {
+interface DynamicProductSectionsProps {
+  onFetchStatus?: (section: string, failed: boolean) => void;
+}
+
+export function DynamicProductSections({ onFetchStatus }: DynamicProductSectionsProps) {
   const [sections, setSections] = useState<Section[]>([]);
   const [sectionProducts, setSectionProducts] = useState<Record<string, Product[]>>({});
   const [loading, setLoading] = useState(true);
@@ -72,13 +76,14 @@ export function DynamicProductSections() {
             }
           }
 
-          if (!error) break;
+          if (!error) { onFetchStatus?.("dynamic", false); break; }
 
           if (attempt < 3) {
             await new Promise((resolve) => setTimeout(resolve, attempt * 500));
           }
         } catch (error) {
           console.error("Dynamic sections fetch failed:", error);
+          onFetchStatus?.("dynamic", true);
           if (attempt < 3) {
             await new Promise((resolve) => setTimeout(resolve, attempt * 500));
           }
