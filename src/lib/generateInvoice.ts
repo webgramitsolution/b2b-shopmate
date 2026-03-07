@@ -7,6 +7,7 @@ interface InvoiceItem {
   total_price: number;
   variation?: string;
   hsn?: string;
+  discount?: number;
 }
 
 interface InvoiceData {
@@ -14,23 +15,33 @@ interface InvoiceData {
   order_number: string;
   date: string;
   buyer_name: string;
+  bill_to_name?: string;
+  ship_to_name?: string;
   buyer_email?: string;
   buyer_phone?: string;
   company_name?: string;
   gst_number?: string;
   shipping_address?: {
+    full_name?: string;
     address?: string;
     city?: string;
     state?: string;
     postal_code?: string;
     country?: string;
+    phone?: string;
+    email?: string;
   };
   billing_address?: {
+    full_name?: string;
+    company_name?: string;
     address?: string;
     city?: string;
     state?: string;
     postal_code?: string;
     country?: string;
+    phone?: string;
+    email?: string;
+    gst_number?: string;
   };
   items: InvoiceItem[];
   subtotal: number;
@@ -38,6 +49,7 @@ interface InvoiceData {
   gst_percentage?: number;
   shipping: number;
   total: number;
+  discount_total?: number;
   // Store info from settings
   store_name?: string;
   store_address?: string;
