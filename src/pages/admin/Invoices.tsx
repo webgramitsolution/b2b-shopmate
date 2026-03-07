@@ -95,7 +95,6 @@ export default function AdminInvoices() {
       const shipping = order.shipping_address as any;
       const billing = order.billing_address as any;
 
-      const { getInvoicePartyData, calculateOrderDiscount, buildInvoiceItems } = await import("@/lib/invoiceHelpers");
       const partyData = getInvoicePartyData({
         shippingAddress: shipping,
         billingAddress: billing,
