@@ -147,7 +147,7 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
   const [description, setDescription] = useState(product?.description || "");
   const [shortDescription, setShortDescription] = useState(product?.short_description || "");
   const [sku, setSku] = useState(product?.sku || "");
-  const [hsnCode, setHsnCode] = useState((product as any)?.hsn_code || "");
+  const [hsnCode, setHsnCode] = useState(product?.hsn_code || "");
   const [categoryId, setCategoryId] = useState(product?.category_id || "");
   const [brandId, setBrandId] = useState(product?.brand_id || "");
   const [isActive, setIsActive] = useState(product?.is_active ?? true);
