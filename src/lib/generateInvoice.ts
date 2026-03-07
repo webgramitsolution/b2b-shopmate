@@ -209,6 +209,11 @@ export async function generateGSTInvoice(data: InvoiceData): Promise<jsPDF> {
 
   // Bill To (left) — buyer/wholesaler/retailer details
   const billing = data.billing_address || data.shipping_address;
+  const billToName = data.bill_to_name || data.company_name || data.buyer_name || "Customer";
+  const billToPhone = billing?.phone || data.buyer_phone;
+  const billToEmail = billing?.email || data.buyer_email;
+  const billToGstin = data.gst_number || billing?.gst_number;
+
   doc.setFontSize(8);
   doc.setFont("helvetica", "bold");
   doc.setTextColor(brandColor[0], brandColor[1], brandColor[2]);
@@ -217,7 +222,7 @@ export async function generateGSTInvoice(data: InvoiceData): Promise<jsPDF> {
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8);
   doc.setTextColor(0, 0, 0);
-  doc.text(data.company_name || data.buyer_name, m, y);
+  doc.text(billToName, m, y);
   y += 4;
   doc.setFont("helvetica", "normal");
   doc.setFontSize(7);
@@ -228,11 +233,11 @@ export async function generateGSTInvoice(data: InvoiceData): Promise<jsPDF> {
     if (cityLine) { doc.text(cityLine + (billing.postal_code ? `, PIN Code ${billing.postal_code}` : ""), m, y); y += 3.5; }
     if (billing.country) { doc.text(billing.country, m, y); y += 3.5; }
   }
-  if (data.buyer_phone) { doc.text(`Phone: ${data.buyer_phone}`, m, y); y += 3.5; }
-  if (data.buyer_email) { doc.text(`Email: ${data.buyer_email}`, m, y); y += 3.5; }
-  if (data.gst_number) {
+  if (billToPhone) { doc.text(`Phone: ${billToPhone}`, m, y); y += 3.5; }
+  if (billToEmail) { doc.text(`Email: ${billToEmail}`, m, y); y += 3.5; }
+  if (billToGstin) {
     doc.setFont("helvetica", "bold");
-    doc.text(`GSTIN: ${data.gst_number}`, m, y);
+    doc.text(`GSTIN: ${billToGstin}`, m, y);
     doc.setFont("helvetica", "normal");
     y += 3.5;
   }
@@ -243,6 +248,7 @@ export async function generateGSTInvoice(data: InvoiceData): Promise<jsPDF> {
   const shipping = data.shipping_address;
   const hasShipping = shipping && (shipping.address || shipping.city || shipping.state);
   const shipAddr = hasShipping ? shipping : billing;
+  const shipToName = data.ship_to_name || shipping?.full_name || data.buyer_name || billToName;
 
   doc.setFontSize(8);
   doc.setFont("helvetica", "bold");
@@ -252,7 +258,7 @@ export async function generateGSTInvoice(data: InvoiceData): Promise<jsPDF> {
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8);
   doc.setTextColor(0, 0, 0);
-  doc.text(data.company_name || data.buyer_name, shipX, sy);
+  doc.text(shipToName, shipX, sy);
   sy += 4;
   doc.setFont("helvetica", "normal");
   doc.setFontSize(7);
