@@ -488,12 +488,13 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
         ? getMinPositive(variations.map((v) => Number(v.retail_moq)))
         : 0;
 
-      const productData = {
+      const productData: Record<string, any> = {
         name,
         slug: slug || generateSlug(name),
         description: description || null,
         short_description: shortDescription || null,
         sku: sku || null,
+        hsn_code: hsnCode.trim() || null,
         category_id: categoryId || null,
         brand_id: brandId || null,
         is_active: asDraft ? false : isActive,
