@@ -47,6 +47,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Tables } from "@/integrations/supabase/types";
 import { generateGSTInvoice } from "@/lib/generateInvoice";
 import { fetchStoreSettings } from "@/lib/storeSettings";
+import { buildInvoiceItems, calculateOrderDiscount, getInvoicePartyData } from "@/lib/invoiceHelpers";
 import { format } from "date-fns";
 
 type Order = Tables<"orders">;
