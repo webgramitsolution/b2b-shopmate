@@ -488,7 +488,7 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
         ? getMinPositive(variations.map((v) => Number(v.retail_moq)))
         : 0;
 
-      const productData: Record<string, any> = {
+      const productData = {
         name,
         slug: slug || generateSlug(name),
         description: description || null,
