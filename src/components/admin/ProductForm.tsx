@@ -147,6 +147,7 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
   const [description, setDescription] = useState(product?.description || "");
   const [shortDescription, setShortDescription] = useState(product?.short_description || "");
   const [sku, setSku] = useState(product?.sku || "");
+  const [hsnCode, setHsnCode] = useState(product?.hsn_code || "");
   const [categoryId, setCategoryId] = useState(product?.category_id || "");
   const [brandId, setBrandId] = useState(product?.brand_id || "");
   const [isActive, setIsActive] = useState(product?.is_active ?? true);
@@ -493,6 +494,7 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
         description: description || null,
         short_description: shortDescription || null,
         sku: sku || null,
+        hsn_code: hsnCode.trim() || null,
         category_id: categoryId || null,
         brand_id: brandId || null,
         is_active: asDraft ? false : isActive,
@@ -964,6 +966,17 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
                               placeholder="SKU-001"
                               className="w-64"
                             />
+                          </div>
+
+                          <div className="space-y-2">
+                            <Label>HSN Code</Label>
+                            <Input
+                              value={hsnCode}
+                              onChange={(e) => setHsnCode(e.target.value)}
+                              placeholder="e.g. 850440"
+                              className="w-64"
+                            />
+                            <p className="text-xs text-muted-foreground">Shown in invoice for GST-compliant billing.</p>
                           </div>
                           
                           {productType === "simple" && (

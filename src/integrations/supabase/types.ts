@@ -930,6 +930,7 @@ export type Database = {
           guest_price: number
           has_variations: boolean | null
           height: number | null
+          hsn_code: string | null
           id: string
           images: string[] | null
           is_active: boolean | null
@@ -963,6 +964,7 @@ export type Database = {
           guest_price?: number
           has_variations?: boolean | null
           height?: number | null
+          hsn_code?: string | null
           id?: string
           images?: string[] | null
           is_active?: boolean | null
@@ -996,6 +998,7 @@ export type Database = {
           guest_price?: number
           has_variations?: boolean | null
           height?: number | null
+          hsn_code?: string | null
           id?: string
           images?: string[] | null
           is_active?: boolean | null

@@ -17,6 +17,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 import { generateGSTInvoice } from "@/lib/generateInvoice";
+import { buildInvoiceItems, calculateOrderDiscount, getInvoicePartyData } from "@/lib/invoiceHelpers";
 import { fetchStoreSettings } from "@/lib/storeSettings";
 
 interface Invoice {
@@ -73,43 +74,61 @@ export default function AdminInvoices() {
         return;
       }
 
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("*")
-        .eq("user_id", order.user_id)
-        .maybeSingle();
+      const orderItems = (order.order_items || []) as any[];
+      const productIds = [...new Set(orderItems.map((item: any) => item.product_id).filter(Boolean))] as string[];
 
-      const billing = order.billing_address as any;
+      const [profileResult, productsResult] = await Promise.all([
+        supabase.from("profiles").select("*").eq("user_id", order.user_id).maybeSingle(),
+        productIds.length > 0
+          ? supabase.from("products").select("id, hsn_code").in("id", productIds)
+          : Promise.resolve({ data: [], error: null } as any),
+      ]);
+
+      const profile = profileResult.data;
+      const productHsnMap = new Map<string, string>();
+      (productsResult.data || []).forEach((product: any) => {
+        if (product?.id && product?.hsn_code) {
+          productHsnMap.set(product.id, product.hsn_code);
+        }
+      });
+
       const shipping = order.shipping_address as any;
+      const billing = order.billing_address as any;
+
+      const partyData = getInvoicePartyData({
+        shippingAddress: shipping,
+        billingAddress: billing,
+        profile,
+        userEmail: profile?.email,
+      });
+
+      const discountTotal = calculateOrderDiscount({
+        subtotal: order.subtotal,
+        tax: order.tax,
+        shipping: order.shipping,
+        total: invoice.total,
+      });
 
       const doc = generateGSTInvoice({
         invoice_number: invoice.invoice_number,
         order_number: order.order_number,
         date: format(new Date(invoice.created_at), "dd MMM yyyy"),
-        buyer_name: shipping?.full_name || profile?.full_name || "Customer",
-        buyer_email: profile?.email,
-        buyer_phone: shipping?.phone || profile?.phone,
-        company_name: billing?.company_name || profile?.company_name,
-        gst_number: billing?.gst_number || profile?.gst_number,
-        shipping_address: shipping ? {
-          address: shipping.address,
-          city: shipping.city,
-          state: shipping.state,
-          postal_code: shipping.postal_code,
-          country: shipping.country,
-        } : undefined,
-        items: (order.order_items || []).map((item: any) => ({
-          name: item.product_name,
-          quantity: item.quantity,
-          unit_price: Number(item.unit_price),
-          total_price: Number(item.total_price),
-          variation: item.variation_details,
-        })),
+        buyer_name: partyData.buyerName,
+        bill_to_name: partyData.billToName,
+        ship_to_name: partyData.shipToName,
+        buyer_email: partyData.buyerEmail,
+        buyer_phone: partyData.buyerPhone,
+        company_name: partyData.companyName,
+        gst_number: partyData.gstNumber,
+        billing_address: partyData.billingAddress,
+        shipping_address: partyData.shippingAddress,
+        items: buildInvoiceItems(orderItems, productHsnMap, Number(order.subtotal), discountTotal),
         subtotal: Number(invoice.amount),
         tax: Number(invoice.tax || 0),
         gst_percentage: 18,
         shipping: Number(order.shipping || 0),
         total: Number(invoice.total),
+        discount_total: discountTotal,
         ...storeSettings,
       });
 

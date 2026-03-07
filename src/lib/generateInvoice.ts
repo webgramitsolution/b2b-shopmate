@@ -7,6 +7,7 @@ interface InvoiceItem {
   total_price: number;
   variation?: string;
   hsn?: string;
+  discount?: number;
 }
 
 interface InvoiceData {
@@ -14,23 +15,33 @@ interface InvoiceData {
   order_number: string;
   date: string;
   buyer_name: string;
+  bill_to_name?: string;
+  ship_to_name?: string;
   buyer_email?: string;
   buyer_phone?: string;
   company_name?: string;
   gst_number?: string;
   shipping_address?: {
+    full_name?: string;
     address?: string;
     city?: string;
     state?: string;
     postal_code?: string;
     country?: string;
+    phone?: string;
+    email?: string;
   };
   billing_address?: {
+    full_name?: string;
+    company_name?: string;
     address?: string;
     city?: string;
     state?: string;
     postal_code?: string;
     country?: string;
+    phone?: string;
+    email?: string;
+    gst_number?: string;
   };
   items: InvoiceItem[];
   subtotal: number;
@@ -38,6 +49,7 @@ interface InvoiceData {
   gst_percentage?: number;
   shipping: number;
   total: number;
+  discount_total?: number;
   // Store info from settings
   store_name?: string;
   store_address?: string;
@@ -81,6 +93,7 @@ export async function generateGSTInvoice(data: InvoiceData): Promise<jsPDF> {
   const storeAddress = data.store_address || "";
   const storePhone = data.store_phone || "";
   const storeEmail = data.store_email || "";
+  const discountTotal = Math.max(Number(data.discount_total || 0), 0);
 
   // ─── HEADER BAR ───
   doc.setFillColor(brandColor[0], brandColor[1], brandColor[2]);
@@ -196,6 +209,11 @@ export async function generateGSTInvoice(data: InvoiceData): Promise<jsPDF> {
 
   // Bill To (left) — buyer/wholesaler/retailer details
   const billing = data.billing_address || data.shipping_address;
+  const billToName = data.bill_to_name || data.company_name || data.buyer_name || "Customer";
+  const billToPhone = billing?.phone || data.buyer_phone;
+  const billToEmail = billing?.email || data.buyer_email;
+  const billToGstin = data.gst_number || data.billing_address?.gst_number;
+
   doc.setFontSize(8);
   doc.setFont("helvetica", "bold");
   doc.setTextColor(brandColor[0], brandColor[1], brandColor[2]);
@@ -204,7 +222,7 @@ export async function generateGSTInvoice(data: InvoiceData): Promise<jsPDF> {
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8);
   doc.setTextColor(0, 0, 0);
-  doc.text(data.company_name || data.buyer_name, m, y);
+  doc.text(billToName, m, y);
   y += 4;
   doc.setFont("helvetica", "normal");
   doc.setFontSize(7);
@@ -215,11 +233,11 @@ export async function generateGSTInvoice(data: InvoiceData): Promise<jsPDF> {
     if (cityLine) { doc.text(cityLine + (billing.postal_code ? `, PIN Code ${billing.postal_code}` : ""), m, y); y += 3.5; }
     if (billing.country) { doc.text(billing.country, m, y); y += 3.5; }
   }
-  if (data.buyer_phone) { doc.text(`Phone: ${data.buyer_phone}`, m, y); y += 3.5; }
-  if (data.buyer_email) { doc.text(`Email: ${data.buyer_email}`, m, y); y += 3.5; }
-  if (data.gst_number) {
+  if (billToPhone) { doc.text(`Phone: ${billToPhone}`, m, y); y += 3.5; }
+  if (billToEmail) { doc.text(`Email: ${billToEmail}`, m, y); y += 3.5; }
+  if (billToGstin) {
     doc.setFont("helvetica", "bold");
-    doc.text(`GSTIN: ${data.gst_number}`, m, y);
+    doc.text(`GSTIN: ${billToGstin}`, m, y);
     doc.setFont("helvetica", "normal");
     y += 3.5;
   }
@@ -230,6 +248,7 @@ export async function generateGSTInvoice(data: InvoiceData): Promise<jsPDF> {
   const shipping = data.shipping_address;
   const hasShipping = shipping && (shipping.address || shipping.city || shipping.state);
   const shipAddr = hasShipping ? shipping : billing;
+  const shipToName = data.ship_to_name || shipping?.full_name || data.buyer_name || billToName;
 
   doc.setFontSize(8);
   doc.setFont("helvetica", "bold");
@@ -239,7 +258,7 @@ export async function generateGSTInvoice(data: InvoiceData): Promise<jsPDF> {
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8);
   doc.setTextColor(0, 0, 0);
-  doc.text(data.company_name || data.buyer_name, shipX, sy);
+  doc.text(shipToName, shipX, sy);
   sy += 4;
   doc.setFont("helvetica", "normal");
   doc.setFontSize(7);
@@ -305,11 +324,12 @@ export async function generateGSTInvoice(data: InvoiceData): Promise<jsPDF> {
     doc.line(tableX, y, tableX + tableW, y);
 
     cx = tableX;
-    const taxableValue = item.total_price;
+    const itemDiscount = Math.max(Number(item.discount || 0), 0);
+    const taxableValue = Math.max(item.total_price - itemDiscount, 0);
 
     const values = [
       String(idx + 1), "", item.hsn || "-", String(item.quantity), "units",
-      formatINR(item.unit_price), formatINR(item.total_price), "-", formatINR(taxableValue),
+      formatINR(item.unit_price), formatINR(item.total_price), formatINR(itemDiscount), formatINR(taxableValue),
     ];
 
     for (let i = 0; i < values.length; i++) {
@@ -350,11 +370,12 @@ export async function generateGSTInvoice(data: InvoiceData): Promise<jsPDF> {
   doc.setTextColor(255, 255, 255);
   doc.text("TOTAL", tableX + scaledW[0] / 2 + scaledW[1] / 2, y + 6, { align: "center" });
 
+  const taxableSubtotal = Math.max(data.subtotal - discountTotal, 0);
   cx = tableX;
   for (let i = 0; i < scaledW.length; i++) {
     if (i === scaledW.length - 3) doc.text(formatINR(data.subtotal), cx + scaledW[i] / 2, y + 6, { align: "center" });
-    if (i === scaledW.length - 2) doc.text(formatINR(data.tax > 0 ? data.tax : 0), cx + scaledW[i] / 2, y + 6, { align: "center" });
-    if (i === scaledW.length - 1) doc.text(formatINR(data.total), cx + scaledW[i] / 2, y + 6, { align: "center" });
+    if (i === scaledW.length - 2) doc.text(formatINR(discountTotal), cx + scaledW[i] / 2, y + 6, { align: "center" });
+    if (i === scaledW.length - 1) doc.text(formatINR(taxableSubtotal), cx + scaledW[i] / 2, y + 6, { align: "center" });
     cx += scaledW[i];
   }
   y += totalRowH;

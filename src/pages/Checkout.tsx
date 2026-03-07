@@ -50,6 +50,18 @@ export default function Checkout() {
 
     try {
       // Create order
+      const billingCompany = (formData.get("billingCompany") as string)?.trim();
+      const shippingCompany = (formData.get("company") as string)?.trim();
+      const fullName = (formData.get("fullName") as string)?.trim();
+      const phone = (formData.get("phone") as string)?.trim();
+      const email = (user.email || profile?.email || "").trim();
+      const address = (formData.get("address") as string)?.trim();
+      const city = (formData.get("city") as string)?.trim();
+      const state = (formData.get("state") as string)?.trim();
+      const postalCode = (formData.get("postalCode") as string)?.trim();
+      const country = (formData.get("country") as string)?.trim();
+      const gstNumber = (formData.get("gstNumber") as string)?.trim();
+
       const orderData: Omit<OrderInsert, "order_number"> = {
         user_id: user.id,
         buyer_type: (role === "shop" ? "shop" : "retail") as "admin" | "shop" | "retail",
@@ -58,18 +70,27 @@ export default function Checkout() {
         shipping,
         total,
         shipping_address: {
-          full_name: formData.get("fullName") as string,
-          company: formData.get("company") as string,
-          address: formData.get("address") as string,
-          city: formData.get("city") as string,
-          state: formData.get("state") as string,
-          postal_code: formData.get("postalCode") as string,
-          country: formData.get("country") as string,
-          phone: formData.get("phone") as string,
+          full_name: fullName,
+          company: shippingCompany,
+          address,
+          city,
+          state,
+          postal_code: postalCode,
+          country,
+          phone,
         } as unknown as Database["public"]["Tables"]["orders"]["Row"]["shipping_address"],
         billing_address: {
-          gst_number: formData.get("gstNumber") as string,
-          company_name: formData.get("billingCompany") as string,
+          full_name: fullName,
+          email,
+          phone,
+          address,
+          city,
+          state,
+          postal_code: postalCode,
+          country,
+          company_name: billingCompany || shippingCompany,
+          company: billingCompany || shippingCompany,
+          gst_number: gstNumber,
         } as unknown as Database["public"]["Tables"]["orders"]["Row"]["billing_address"],
         notes: formData.get("notes") as string || null,
       };

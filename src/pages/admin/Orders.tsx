@@ -47,6 +47,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Tables } from "@/integrations/supabase/types";
 import { generateGSTInvoice } from "@/lib/generateInvoice";
 import { fetchStoreSettings } from "@/lib/storeSettings";
+import { buildInvoiceItems, calculateOrderDiscount, getInvoicePartyData } from "@/lib/invoiceHelpers";
 import { format } from "date-fns";
 
 type Order = Tables<"orders">;
@@ -136,44 +137,66 @@ export default function AdminOrders() {
 
   const handleDownloadInvoice = async (order: OrderWithProfile) => {
     try {
-      const [invoiceResult, storeSettings] = await Promise.all([
+      const [invoiceResult, storeSettings, fallbackItemsResult] = await Promise.all([
         supabase.from("invoices").select("*").eq("order_id", order.id).maybeSingle(),
         fetchStoreSettings(),
+        orderItems.length === 0
+          ? supabase.from("order_items").select("*").eq("order_id", order.id)
+          : Promise.resolve({ data: orderItems, error: null } as any),
       ]);
 
       const invoice = invoiceResult.data;
       const invoiceNumber = invoice?.invoice_number || `INV-${order.order_number.replace("ORD-", "")}`;
       const shipping = order.shipping_address as any;
       const billing = order.billing_address as any;
+      const itemsForInvoice = (fallbackItemsResult.data || orderItems) as any[];
+
+      const productIds = [...new Set(itemsForInvoice.map((item: any) => item.product_id).filter(Boolean))] as string[];
+      const { data: productsData } = productIds.length > 0
+        ? await supabase.from("products").select("id, hsn_code").in("id", productIds)
+        : { data: [] as any[] };
+
+      const productHsnMap = new Map<string, string>();
+      (productsData || []).forEach((product: any) => {
+        if (product?.id && product?.hsn_code) {
+          productHsnMap.set(product.id, product.hsn_code);
+        }
+      });
+
+      const partyData = getInvoicePartyData({
+        shippingAddress: shipping,
+        billingAddress: billing,
+        profile: order.profile,
+        userEmail: order.profile?.email,
+      });
+
+      const discountTotal = calculateOrderDiscount({
+        subtotal: order.subtotal,
+        tax: order.tax,
+        shipping: order.shipping,
+        total: order.total,
+      });
 
       const doc = generateGSTInvoice({
         invoice_number: invoiceNumber,
         order_number: order.order_number,
         date: format(new Date(order.created_at), "dd MMM yyyy"),
-        buyer_name: shipping?.full_name || order.profile?.full_name || "Customer",
-        buyer_email: order.profile?.email,
-        buyer_phone: shipping?.phone || order.profile?.phone,
-        company_name: billing?.company_name || order.profile?.company_name,
-        gst_number: billing?.gst_number || order.profile?.gst_number,
-        shipping_address: shipping ? {
-          address: shipping.address,
-          city: shipping.city,
-          state: shipping.state,
-          postal_code: shipping.postal_code,
-          country: shipping.country,
-        } : undefined,
-        items: orderItems.map((item) => ({
-          name: item.product_name,
-          quantity: item.quantity,
-          unit_price: Number(item.unit_price),
-          total_price: Number(item.total_price),
-          variation: item.variation_details,
-        })),
+        buyer_name: partyData.buyerName,
+        bill_to_name: partyData.billToName,
+        ship_to_name: partyData.shipToName,
+        buyer_email: partyData.buyerEmail,
+        buyer_phone: partyData.buyerPhone,
+        company_name: partyData.companyName,
+        gst_number: partyData.gstNumber,
+        billing_address: partyData.billingAddress,
+        shipping_address: partyData.shippingAddress,
+        items: buildInvoiceItems(itemsForInvoice, productHsnMap, Number(order.subtotal), discountTotal),
         subtotal: Number(order.subtotal),
         tax: Number(order.tax || 0),
         gst_percentage: 18,
         shipping: Number(order.shipping || 0),
         total: Number(order.total),
+        discount_total: discountTotal,
         ...storeSettings,
       });
 
