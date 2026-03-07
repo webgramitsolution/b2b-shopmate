@@ -93,6 +93,7 @@ export async function generateGSTInvoice(data: InvoiceData): Promise<jsPDF> {
   const storeAddress = data.store_address || "";
   const storePhone = data.store_phone || "";
   const storeEmail = data.store_email || "";
+  const discountTotal = Math.max(Number(data.discount_total || 0), 0);
 
   // ─── HEADER BAR ───
   doc.setFillColor(brandColor[0], brandColor[1], brandColor[2]);
