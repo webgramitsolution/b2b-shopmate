@@ -370,11 +370,12 @@ export async function generateGSTInvoice(data: InvoiceData): Promise<jsPDF> {
   doc.setTextColor(255, 255, 255);
   doc.text("TOTAL", tableX + scaledW[0] / 2 + scaledW[1] / 2, y + 6, { align: "center" });
 
+  const taxableSubtotal = Math.max(data.subtotal - discountTotal, 0);
   cx = tableX;
   for (let i = 0; i < scaledW.length; i++) {
     if (i === scaledW.length - 3) doc.text(formatINR(data.subtotal), cx + scaledW[i] / 2, y + 6, { align: "center" });
-    if (i === scaledW.length - 2) doc.text(formatINR(data.tax > 0 ? data.tax : 0), cx + scaledW[i] / 2, y + 6, { align: "center" });
-    if (i === scaledW.length - 1) doc.text(formatINR(data.total), cx + scaledW[i] / 2, y + 6, { align: "center" });
+    if (i === scaledW.length - 2) doc.text(formatINR(discountTotal), cx + scaledW[i] / 2, y + 6, { align: "center" });
+    if (i === scaledW.length - 1) doc.text(formatINR(taxableSubtotal), cx + scaledW[i] / 2, y + 6, { align: "center" });
     cx += scaledW[i];
   }
   y += totalRowH;
