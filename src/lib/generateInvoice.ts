@@ -324,11 +324,12 @@ export async function generateGSTInvoice(data: InvoiceData): Promise<jsPDF> {
     doc.line(tableX, y, tableX + tableW, y);
 
     cx = tableX;
-    const taxableValue = item.total_price;
+    const itemDiscount = Math.max(Number(item.discount || 0), 0);
+    const taxableValue = Math.max(item.total_price - itemDiscount, 0);
 
     const values = [
       String(idx + 1), "", item.hsn || "-", String(item.quantity), "units",
-      formatINR(item.unit_price), formatINR(item.total_price), "-", formatINR(taxableValue),
+      formatINR(item.unit_price), formatINR(item.total_price), formatINR(itemDiscount), formatINR(taxableValue),
     ];
 
     for (let i = 0; i < values.length; i++) {
