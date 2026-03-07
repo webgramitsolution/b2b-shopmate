@@ -212,7 +212,7 @@ export async function generateGSTInvoice(data: InvoiceData): Promise<jsPDF> {
   const billToName = data.bill_to_name || data.company_name || data.buyer_name || "Customer";
   const billToPhone = billing?.phone || data.buyer_phone;
   const billToEmail = billing?.email || data.buyer_email;
-  const billToGstin = data.gst_number || billing?.gst_number;
+  const billToGstin = data.gst_number || data.billing_address?.gst_number;
 
   doc.setFontSize(8);
   doc.setFont("helvetica", "bold");
