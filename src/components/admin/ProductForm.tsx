@@ -527,13 +527,13 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
       if (product) {
         const { error } = await supabase
           .from("products")
-          .update(productData as any)
+          .update(productData)
           .eq("id", product.id);
         if (error) throw error;
       } else {
         const { data, error } = await supabase
           .from("products")
-          .insert(productData as any)
+          .insert(productData)
           .select()
           .single();
         if (error) throw error;
