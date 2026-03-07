@@ -967,6 +967,17 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
                               className="w-64"
                             />
                           </div>
+
+                          <div className="space-y-2">
+                            <Label>HSN Code</Label>
+                            <Input
+                              value={hsnCode}
+                              onChange={(e) => setHsnCode(e.target.value)}
+                              placeholder="e.g. 850440"
+                              className="w-64"
+                            />
+                            <p className="text-xs text-muted-foreground">Shown in invoice for GST-compliant billing.</p>
+                          </div>
                           
                           {productType === "simple" && (
                             <div className="space-y-2">
