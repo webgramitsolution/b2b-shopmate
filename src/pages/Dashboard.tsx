@@ -178,9 +178,10 @@ export default function Dashboard() {
 
   const handleDownloadInvoice = async (invoice: Invoice) => {
     try {
-      const [{ generateGSTInvoice }, { fetchStoreSettings }] = await Promise.all([
+      const [{ generateGSTInvoice }, { fetchStoreSettings }, invoiceHelpers] = await Promise.all([
         import("@/lib/generateInvoice"),
         import("@/lib/storeSettings"),
+        import("@/lib/invoiceHelpers"),
       ]);
       
       const [orderRes, itemsRes, storeSettings] = await Promise.all([
@@ -191,29 +192,55 @@ export default function Dashboard() {
       
       if (orderRes.error || !orderRes.data) throw new Error("Order not found");
       const order = orderRes.data;
-      const items = itemsRes.data || [];
+      const items = (itemsRes.data || []) as any[];
+
+      const productIds = [...new Set(items.map((item: any) => item.product_id).filter(Boolean))] as string[];
+      const { data: productsData } = productIds.length > 0
+        ? await supabase.from("products").select("id, hsn_code").in("id", productIds)
+        : { data: [] as any[] };
+
+      const productHsnMap = new Map<string, string>();
+      (productsData || []).forEach((product: any) => {
+        if (product?.id && product?.hsn_code) {
+          productHsnMap.set(product.id, product.hsn_code);
+        }
+      });
+
+      const shipping = order.shipping_address as any;
+      const billing = order.billing_address as any;
+      const partyData = invoiceHelpers.getInvoicePartyData({
+        shippingAddress: shipping,
+        billingAddress: billing,
+        profile: extendedProfile,
+        userEmail: extendedProfile?.email,
+      });
+
+      const discountTotal = invoiceHelpers.calculateOrderDiscount({
+        subtotal: order.subtotal,
+        tax: order.tax,
+        shipping: order.shipping,
+        total: order.total,
+      });
 
       const doc = generateGSTInvoice({
         invoice_number: invoice.invoice_number,
         order_number: order.order_number,
         date: new Date(invoice.created_at).toLocaleDateString("en-IN"),
-        buyer_name: extendedProfile?.full_name || "Customer",
-        buyer_email: extendedProfile?.email,
-        buyer_phone: extendedProfile?.phone || undefined,
-        company_name: extendedProfile?.company_name || undefined,
-        gst_number: extendedProfile?.gst_number || undefined,
-        shipping_address: order.shipping_address as any,
-        items: items.map(item => ({
-          name: item.product_name,
-          quantity: item.quantity,
-          unit_price: Number(item.unit_price),
-          total_price: Number(item.total_price),
-          variation: item.variation_details || undefined,
-        })),
+        buyer_name: partyData.buyerName,
+        bill_to_name: partyData.billToName,
+        ship_to_name: partyData.shipToName,
+        buyer_email: partyData.buyerEmail,
+        buyer_phone: partyData.buyerPhone,
+        company_name: partyData.companyName,
+        gst_number: partyData.gstNumber,
+        billing_address: partyData.billingAddress,
+        shipping_address: partyData.shippingAddress,
+        items: invoiceHelpers.buildInvoiceItems(items, productHsnMap, Number(order.subtotal), discountTotal),
         subtotal: Number(order.subtotal),
         tax: Number(order.tax || 0),
         shipping: Number(order.shipping || 0),
         total: Number(order.total),
+        discount_total: discountTotal,
         ...storeSettings,
       });
       
