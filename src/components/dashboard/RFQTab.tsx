@@ -62,16 +62,15 @@ export function RFQTab() {
     try {
       // Fetch RFQ requests
       const { data: rfqData, error } = await supabase
-        .from("rfq_requests")
+        .from("rfq_requests_user" as any)
         .select("*")
-        .eq("user_id", user.id)
         .order("created_at", { ascending: false });
 
       if (error) throw error;
 
       // Fetch items for each RFQ
       const rfqsWithItems = await Promise.all(
-        (rfqData || []).map(async (rfq) => {
+        ((rfqData as any[]) || []).map(async (rfq: any) => {
           const { data: items } = await supabase
             .from("rfq_items")
             .select("*")
