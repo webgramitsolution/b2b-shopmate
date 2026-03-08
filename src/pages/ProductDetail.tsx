@@ -416,7 +416,7 @@ export default function ProductDetail() {
     <div className="min-h-screen bg-background">
       <SEOHead
         title={`${product.name} - Buy Online`}
-        description={product.short_description || product.description?.substring(0, 160) || `Buy ${product.name} at best prices on VendorHub.`}
+        description={product.short_description || product.description?.substring(0, 160) || `Buy ${product.name} at best prices on Fitting Cart.`}
         keywords={`${product.name}, buy ${product.name}, ${product.category?.name || ""}, B2B, wholesale, retail`}
         ogType="product"
         ogImage={productImages[0] !== "/placeholder.svg" ? productImages[0] : undefined}

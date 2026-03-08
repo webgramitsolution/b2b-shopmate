@@ -263,7 +263,7 @@ export default function RFQ() {
 
   return (
     <div className="min-h-screen bg-background">
-      <SEOHead title="Request for Quotation (RFQ)" description="Submit bulk order requests and get competitive pricing on VendorHub industrial products." />
+      <SEOHead title="Request for Quotation (RFQ)" description="Submit bulk order requests and get competitive pricing on Fitting Cart industrial products." />
       <Header />
       
       <main className="pt-4 pb-20">

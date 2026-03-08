@@ -262,8 +262,8 @@ export default function Products() {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title={categoryBanner?.name ? `${categoryBanner.name} - Industrial Products` : "All Products - Industrial B2B Marketplace"}
-        description={`Browse ${categoryBanner?.name || 'industrial'} products at wholesale and retail prices on VendorHub.`}
+        title={categoryBanner?.name ? `${categoryBanner.name} - Industrial Products` : "All Products - Industrial Hardware"}
+        description={`Browse ${categoryBanner?.name || 'industrial'} products at wholesale and retail prices on Fitting Cart.`}
         keywords={`${categoryBanner?.name || "industrial"} products, B2B marketplace, wholesale, retail, buy online India`}
         jsonLd={SchemaGenerators.collectionPage(
           categoryBanner?.name ? `${categoryBanner.name} Products` : "All Products",

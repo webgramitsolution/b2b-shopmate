@@ -157,7 +157,7 @@ export default function Help() {
     <div className="min-h-screen bg-background">
       <SEOHead
         title="Help & FAQ"
-        description="Find answers to common questions about ordering, shipping, payments, and returns on VendorHub."
+        description="Find answers to common questions about ordering, shipping, payments, and returns on Fitting Cart."
         keywords="VendorHub help, FAQ, B2B marketplace support, shipping, returns, payment"
         jsonLd={SchemaGenerators.faqPage(
           faqCategories.flatMap(s => s.faqs)

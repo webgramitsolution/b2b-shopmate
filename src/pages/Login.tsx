@@ -97,7 +97,7 @@ export default function Login() {
 
   return (
     <div className="min-h-[100dvh] flex flex-col lg:flex-row">
-      <SEOHead title="Sign In" description="Sign in to your VendorHub B2B account to access wholesale and retail pricing." />
+      <SEOHead title="Sign In" description="Sign in to your Fitting Cart account to access wholesale and retail pricing." />
       
       {/* Left Side - Form */}
       <div className="flex-1 flex flex-col justify-center px-5 sm:px-6 lg:px-20 xl:px-24 py-8 lg:py-0 bg-background relative">

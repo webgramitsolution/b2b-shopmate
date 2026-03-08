@@ -6,7 +6,7 @@ import { SEOHead } from "@/components/SEOHead";
 export default function Chat() {
   return (
     <div className="min-h-screen bg-background">
-      <SEOHead title="Chat Support" description="Get instant support from VendorHub team. Ask about products, pricing, and orders." />
+      <SEOHead title="Chat Support" description="Get instant support from Fitting Cart team. Ask about products, pricing, and orders." />
       <Header />
       
       <main className="pt-0 pb-0">
