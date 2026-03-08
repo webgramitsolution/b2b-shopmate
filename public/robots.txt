@@ -14,5 +14,9 @@ User-agent: *
 Allow: /
 Disallow: /admin/
 Disallow: /admin
+Disallow: /dashboard
+Disallow: /checkout
+Disallow: /reset-password
+Disallow: /forgot-password
 
-Sitemap: https://b2b-shopmate.lovable.app/sitemap.xml
+Sitemap: https://b2b-shopmate.lovable.app/functions/v1/sitemap
