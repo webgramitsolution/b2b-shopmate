@@ -47,7 +47,7 @@ export function ProductTabs({ product, selectedSize, selectedColor, currentMoq }
   const [reviews, setReviews] = useState<Review[]>([]);
   const [customTabs, setCustomTabs] = useState<CustomTab[]>([]);
   const [showReviewForm, setShowReviewForm] = useState(false);
-  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewRating, setReviewRating] = useState(0);
   const [reviewText, setReviewText] = useState("");
   const [reviewerName, setReviewerName] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -241,7 +241,7 @@ export function ProductTabs({ product, selectedSize, selectedColor, currentMoq }
                   className="text-sm"
                 />
                 <div className="flex gap-2">
-                  <Button size="sm" onClick={handleSubmitReview} disabled={submitting}>
+                  <Button size="sm" onClick={handleSubmitReview} disabled={submitting || reviewRating === 0}>
                     {submitting ? "Submitting..." : "Submit Review"}
                   </Button>
                   <Button size="sm" variant="ghost" onClick={() => setShowReviewForm(false)}>
