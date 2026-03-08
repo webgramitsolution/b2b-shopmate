@@ -555,6 +555,112 @@ export default function AdminSettings() {
           </Card>
         </TabsContent>
 
+        {/* Bottom Menu Settings */}
+        <TabsContent value="bottom-menu">
+          <div className="space-y-6">
+            <Card className="shadow-card">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Smartphone className="h-5 w-5" />
+                  Bottom Navigation Menu (Mobile)
+                </CardTitle>
+                <CardDescription>Select which pages to show in the mobile bottom navigation bar. Maximum 5 items recommended.</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <h3 className="font-semibold text-sm mb-3">Pages</h3>
+                  <div className="space-y-3">
+                    {bottomMenuSettings.items
+                      .filter(item => item.type === "page")
+                      .map((item) => (
+                        <div key={item.id} className="flex items-center gap-3 p-2 rounded-lg border border-border hover:bg-secondary/30 transition-colors">
+                          <Checkbox
+                            checked={item.enabled}
+                            onCheckedChange={(checked) => {
+                              setBottomMenuSettings(prev => ({
+                                items: prev.items.map(i => i.id === item.id ? { ...i, enabled: !!checked } : i),
+                              }));
+                            }}
+                          />
+                          <div className="flex-1">
+                            <p className="text-sm font-medium">{item.label}</p>
+                            <p className="text-xs text-muted-foreground">{item.path}</p>
+                          </div>
+                          <Input
+                            value={item.label}
+                            onChange={(e) => {
+                              setBottomMenuSettings(prev => ({
+                                items: prev.items.map(i => i.id === item.id ? { ...i, label: e.target.value } : i),
+                              }));
+                            }}
+                            className="w-28 h-8 text-xs"
+                            placeholder="Label"
+                          />
+                        </div>
+                      ))}
+                  </div>
+                </div>
+
+                <Separator />
+
+                <div>
+                  <h3 className="font-semibold text-sm mb-3">Categories</h3>
+                  <p className="text-xs text-muted-foreground mb-3">Check categories to add them as bottom menu items. They will link to <code>/products?category=slug</code></p>
+                  <div className="space-y-3 max-h-64 overflow-y-auto">
+                    {categories.map((cat) => {
+                      const catItem = bottomMenuSettings.items.find(i => i.id === `cat-${cat.id}`);
+                      const isEnabled = !!catItem?.enabled;
+                      return (
+                        <div key={cat.id} className="flex items-center gap-3 p-2 rounded-lg border border-border hover:bg-secondary/30 transition-colors">
+                          <Checkbox
+                            checked={isEnabled}
+                            onCheckedChange={(checked) => {
+                              setBottomMenuSettings(prev => {
+                                const existing = prev.items.find(i => i.id === `cat-${cat.id}`);
+                                if (existing) {
+                                  return {
+                                    items: prev.items.map(i => i.id === `cat-${cat.id}` ? { ...i, enabled: !!checked } : i),
+                                  };
+                                }
+                                return {
+                                  items: [
+                                    ...prev.items,
+                                    {
+                                      type: "category" as const,
+                                      id: `cat-${cat.id}`,
+                                      label: cat.name,
+                                      icon: "Grid3X3",
+                                      path: `/products?category=${(cat as any).slug || cat.id}`,
+                                      enabled: true,
+                                    },
+                                  ],
+                                };
+                              });
+                            }}
+                          />
+                          <div className="flex-1">
+                            <p className="text-sm font-medium">{cat.name}</p>
+                            <p className="text-xs text-muted-foreground">/products?category={(cat as any).slug || cat.id}</p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <Separator />
+
+                <div className="bg-secondary/30 rounded-lg p-3">
+                  <p className="text-xs text-muted-foreground">
+                    <strong>Active items ({bottomMenuSettings.items.filter(i => i.enabled).length}):</strong>{" "}
+                    {bottomMenuSettings.items.filter(i => i.enabled).map(i => i.label).join(", ") || "None"}
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+
         {/* Pages / CMS */}
         <TabsContent value="pages">
           <Card className="shadow-card">
