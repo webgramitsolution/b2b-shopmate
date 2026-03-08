@@ -380,7 +380,7 @@ export default function AdminProducts() {
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div>
                 <h1 className="text-2xl md:text-3xl font-display font-bold text-foreground">Products</h1>
-                <p className="text-muted-foreground">Manage your product catalog</p>
+                
               </div>
               <div className="flex flex-wrap gap-2">
                 {/* Import Button */}

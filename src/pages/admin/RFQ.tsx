@@ -211,7 +211,7 @@ interface RFQItem {
        {/* Page Header */}
        <div>
          <h1 className="text-2xl md:text-3xl font-display font-bold text-foreground">RFQ Requests</h1>
-         <p className="text-muted-foreground">Manage quote requests from buyers</p>
+         
        </div>
  
        {/* Stats */}
