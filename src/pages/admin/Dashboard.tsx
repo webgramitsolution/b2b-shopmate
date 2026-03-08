@@ -207,7 +207,7 @@ export default function AdminDashboard() {
                 <ShoppingCart className="h-5 w-5" />
                 Recent Orders
               </CardTitle>
-              <CardDescription>Latest orders from your buyers</CardDescription>
+              
             </CardHeader>
             <CardContent>
               {recentOrders.length === 0 ? (
