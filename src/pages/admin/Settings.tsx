@@ -252,7 +252,7 @@ export default function AdminSettings() {
                 <Store className="h-5 w-5" />
                 Store Information
               </CardTitle>
-              <CardDescription>Basic information about your store</CardDescription>
+              
             </CardHeader>
             <CardContent className="space-y-6">
               {/* Logo Upload */}
@@ -347,7 +347,7 @@ export default function AdminSettings() {
                   <LayoutDashboard className="h-5 w-5" />
                   Homepage Options
                 </CardTitle>
-                <CardDescription>Control which sections appear on your homepage</CardDescription>
+                
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="flex items-center justify-between">
@@ -387,7 +387,7 @@ export default function AdminSettings() {
                 <div className="flex items-center justify-between">
                   <div>
                     <CardTitle>Product Sections</CardTitle>
-                    <CardDescription>Add custom product sections to the homepage (like "Featured Products")</CardDescription>
+                    
                   </div>
                   <Button onClick={addSection} size="sm" className="bg-accent hover:bg-accent-hover">
                     <Plus className="h-4 w-4 mr-1" /> Add Section
@@ -473,7 +473,7 @@ export default function AdminSettings() {
           <Card className="shadow-card">
             <CardHeader>
               <CardTitle className="flex items-center gap-2"><Bell className="h-5 w-5" /> Notification Preferences</CardTitle>
-              <CardDescription>Configure how you receive notifications</CardDescription>
+              
             </CardHeader>
             <CardContent className="space-y-6">
               {[
@@ -506,7 +506,7 @@ export default function AdminSettings() {
           <Card className="shadow-card">
             <CardHeader>
               <CardTitle className="flex items-center gap-2"><Truck className="h-5 w-5" /> Shipping Configuration</CardTitle>
-              <CardDescription>Configure shipping rates and options</CardDescription>
+              
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="flex items-center justify-between">
@@ -533,7 +533,7 @@ export default function AdminSettings() {
           <Card className="shadow-card">
             <CardHeader>
               <CardTitle className="flex items-center gap-2"><Palette className="h-5 w-5" /> Appearance Settings</CardTitle>
-              <CardDescription>Customize the look and feel of your store</CardDescription>
+              
             </CardHeader>
             <CardContent>
               <div className="text-center py-8 text-muted-foreground">
@@ -549,7 +549,7 @@ export default function AdminSettings() {
           <Card className="shadow-card">
             <CardHeader>
               <CardTitle className="flex items-center gap-2"><FileText className="h-5 w-5" /> Content Pages</CardTitle>
-              <CardDescription>Manage content for legal and informational pages (supports HTML)</CardDescription>
+              
             </CardHeader>
             <CardContent className="space-y-6">
               {[
