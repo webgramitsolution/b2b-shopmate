@@ -165,7 +165,7 @@ export default function AdminInvoices() {
       {/* Page Header */}
       <div>
         <h1 className="text-2xl md:text-3xl font-display font-bold text-foreground">Invoices</h1>
-        <p className="text-muted-foreground">Manage and download invoices</p>
+        
       </div>
 
       {/* Stats */}

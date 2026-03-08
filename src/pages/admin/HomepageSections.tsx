@@ -91,7 +91,7 @@ export default function HomepageSections() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">Homepage Sections</h1>
-          <p className="text-sm text-muted-foreground">Manage featured product sections on the homepage</p>
+          
         </div>
         <Button onClick={addSection} className="bg-accent hover:bg-accent-hover">
           <Plus className="h-4 w-4 mr-2" /> Add Section

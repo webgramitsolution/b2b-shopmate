@@ -414,7 +414,7 @@ export default function AdminCategories() {
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div>
                 <h1 className="text-2xl md:text-3xl font-display font-bold text-foreground">Categories</h1>
-                <p className="text-muted-foreground">Organize your product catalog</p>
+                
               </div>
               <Button onClick={() => handleOpenForm()} className="bg-gradient-accent gap-2">
                 <Plus className="h-4 w-4" />

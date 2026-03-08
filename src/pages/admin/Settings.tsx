@@ -208,7 +208,7 @@ export default function AdminSettings() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl md:text-3xl font-display font-bold text-foreground">Settings</h1>
-          <p className="text-muted-foreground">Manage your store configuration</p>
+          
         </div>
         <Button onClick={handleSaveSettings} className="bg-gradient-accent gap-2" disabled={isSaving}>
           {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
