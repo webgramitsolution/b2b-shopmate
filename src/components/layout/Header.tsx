@@ -49,26 +49,48 @@ export function Header() {
     const fetchData = async () => {
       for (let attempt = 1; attempt <= 3; attempt++) {
         try {
-          const [catRes, logoRes] = await Promise.all([
+          const [catRes, logoRes, bottomMenuRes] = await Promise.all([
             supabase.from("categories").select("id, name, slug").eq("is_active", true).is("parent_id", null).order("sort_order").limit(20),
             supabase.from("site_settings").select("value").eq("key", "store").maybeSingle(),
+            supabase.from("site_settings").select("value").eq("key", "bottom_menu").maybeSingle(),
           ]);
+
           if (!isMounted) return;
-          setCategories(catRes.data || []);
+
+          const allParentCategories = catRes.data || [];
+          const bottomMenuItems = (bottomMenuRes.data?.value as { items?: BottomMenuItem[] } | null)?.items;
+
+          if (Array.isArray(bottomMenuItems)) {
+            const selectedCategoryIds = bottomMenuItems
+              .filter((item) => item.enabled && item.type === "category" && item.id.startsWith("cat-"))
+              .map((item) => item.id.replace("cat-", ""));
+
+            const selectedCategories = selectedCategoryIds
+              .map((catId) => allParentCategories.find((cat) => cat.id === catId))
+              .filter((cat): cat is Category => Boolean(cat));
+
+            setCategories(selectedCategories.length > 0 ? selectedCategories : allParentCategories);
+          } else {
+            setCategories(allParentCategories);
+          }
+
           if (logoRes.data?.value) {
             const v = logoRes.data.value as any;
             if (v.logoUrl) setLogoUrl(v.logoUrl);
           }
-          if (!catRes.error && !logoRes.error) break;
-          if (attempt < 3) await new Promise(r => setTimeout(r, attempt * 500));
+
+          if (!catRes.error && !logoRes.error && !bottomMenuRes.error) break;
+          if (attempt < 3) await new Promise((r) => setTimeout(r, attempt * 500));
         } catch (err) {
           console.error("Header fetch failed:", err);
-          if (attempt < 3) await new Promise(r => setTimeout(r, attempt * 500));
+          if (attempt < 3) await new Promise((r) => setTimeout(r, attempt * 500));
         }
       }
     };
     fetchData();
-    return () => { isMounted = false; };
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   // Auto-detect location on mount
