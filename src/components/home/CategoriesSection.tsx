@@ -147,8 +147,7 @@ export function CategoriesSection({ onFetchStatus }: CategoriesSectionProps) {
     );
   };
 
-  // On mobile, merge all and show max 20
-  const mobileCategories = displayCategories.slice(0, 20);
+  const mobileCategories = displayCategories.slice(0, 8);
 
   return (
     <section className="py-6 sm:py-8 bg-background">
