@@ -196,11 +196,10 @@ export function BottomNavigation() {
             const IconComp = iconMap[item.icon] || Grid3X3;
             const to = item.id === "account" ? (user ? "/dashboard" : "/login") : item.path;
             const active = isActive(to);
-            const subCats = item.type === "category" ? getSubCatsForItem(item.id) : [];
-            const canOpenCategoryPanel = item.type === "category" && subCats.length > 0;
+            const isCategory = item.type === "category";
             const isOpen = openPanel?.type === "category" && openPanel.id === item.id;
 
-            return canOpenCategoryPanel ? (
+            return isCategory ? (
               <button
                 key={item.id}
                 onClick={() => setOpenPanel(isOpen ? null : { type: "category", id: item.id })}
