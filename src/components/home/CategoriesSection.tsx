@@ -172,16 +172,11 @@ export function CategoriesSection({ onFetchStatus }: CategoriesSectionProps) {
           </div>
         ) : (
           <>
-            {/* Desktop: 11 + 11 rows */}
-            <div className="hidden md:block space-y-3">
-              <div className="grid grid-cols-11 gap-2">
+            {/* Desktop: 8 in single row */}
+            <div className="hidden md:block">
+              <div className="grid grid-cols-8 gap-2">
                 {topRow.map((cat, idx) => renderCard(cat as Category, idx))}
               </div>
-              {bottomRow.length > 0 && (
-                <div className="grid grid-cols-11 gap-2">
-                  {bottomRow.map((cat, idx) => renderCard(cat as Category, idx + 11))}
-                </div>
-              )}
             </div>
             {/* Mobile: 4 cols, show 20 */}
             <div className="md:hidden grid grid-cols-4 gap-2">
