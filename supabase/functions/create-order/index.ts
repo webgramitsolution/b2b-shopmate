@@ -2,124 +2,163 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
+
+class HttpError extends Error {
+  status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+    this.name = "HttpError";
+  }
+}
+
+const json = (payload: Record<string, unknown>, status = 200) =>
+  new Response(JSON.stringify(payload), {
+    status,
+    headers: { "Content-Type": "application/json", ...corsHeaders },
+  });
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
+  if (req.method !== "POST") {
+    return json({ error: "Method not allowed" }, 405);
+  }
+
   try {
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader?.startsWith("Bearer ")) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { "Content-Type": "application/json", ...corsHeaders },
-      });
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+
+    if (!supabaseUrl || !supabaseServiceKey) {
+      throw new HttpError(500, "Server configuration error");
     }
 
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
-
-    // Verify user
-    const userClient = createClient(supabaseUrl, supabaseAnonKey, {
-      global: { headers: { Authorization: authHeader } },
-    });
-    const { data: userData, error: authError } = await userClient.auth.getUser();
-    if (authError || !userData.user) {
-      return new Response(JSON.stringify({ error: "Invalid authentication" }), {
-        status: 401,
-        headers: { "Content-Type": "application/json", ...corsHeaders },
-      });
+    const authHeader = req.headers.get("Authorization") || "";
+    if (!authHeader.startsWith("Bearer ")) {
+      throw new HttpError(401, "Unauthorized");
     }
 
-    const userId = userData.user.id;
+    const accessToken = authHeader.replace("Bearer ", "").trim();
+    if (!accessToken) {
+      throw new HttpError(401, "Unauthorized");
+    }
+
     const adminClient = createClient(supabaseUrl, supabaseServiceKey, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
 
-    const body = await req.json();
-    const { items, shipping_address, billing_address, notes, buyer_type } = body;
+    const {
+      data: { user },
+      error: authError,
+    } = await adminClient.auth.getUser(accessToken);
 
-    if (!items || !Array.isArray(items) || items.length === 0) {
-      return new Response(JSON.stringify({ error: "No items provided" }), {
-        status: 400,
-        headers: { "Content-Type": "application/json", ...corsHeaders },
-      });
+    if (authError || !user) {
+      throw new HttpError(401, "Invalid authentication");
     }
 
-    // Get user's role to determine pricing
-    const { data: roleData } = await adminClient
+    let body: any;
+    try {
+      body = await req.json();
+    } catch {
+      throw new HttpError(400, "Invalid request body");
+    }
+
+    const { items, shipping_address, billing_address, notes, buyer_type } = body;
+
+    if (!Array.isArray(items) || items.length === 0) {
+      throw new HttpError(400, "No items provided");
+    }
+
+    const invalidItem = items.find(
+      (item: any) => !item?.product_id || !Number.isFinite(Number(item?.quantity)) || Number(item.quantity) <= 0,
+    );
+
+    if (invalidItem) {
+      throw new HttpError(400, "Invalid cart items in request");
+    }
+
+    // Get user's role to determine pricing securely server-side
+    const { data: roleData, error: roleError } = await adminClient
       .from("user_roles")
       .select("role")
-      .eq("user_id", userId);
+      .eq("user_id", user.id);
+
+    if (roleError) {
+      console.error("Role fetch error:", roleError);
+      throw new HttpError(500, "Failed to verify buyer role");
+    }
 
     const userRole = roleData?.find((r: any) => r.role === "shop" || r.role === "retail")?.role || "retail";
     const effectiveBuyerType = buyer_type === "shop" && userRole === "shop" ? "shop" : "retail";
 
-    // Fetch all products and variations server-side
-    const productIds = [...new Set(items.map((i: any) => i.product_id))];
-    const variationIds = items.filter((i: any) => i.variation_id).map((i: any) => i.variation_id);
+    const productIds = [...new Set(items.map((item: any) => item.product_id))];
+    const variationIds = [...new Set(items.filter((item: any) => item.variation_id).map((item: any) => item.variation_id))];
 
-    const { data: products, error: prodError } = await adminClient
+    const { data: products, error: productsError } = await adminClient
       .from("products")
       .select("id, name, shop_price, retail_price, guest_price, shop_moq, retail_moq, is_active")
       .in("id", productIds);
 
-    if (prodError) throw prodError;
+    if (productsError) {
+      console.error("Product fetch error:", productsError);
+      throw new HttpError(500, "Failed to fetch product data");
+    }
 
     let variations: any[] = [];
     if (variationIds.length > 0) {
-      const { data: varData, error: varError } = await adminClient
+      const { data: variationData, error: variationError } = await adminClient
         .from("product_variations")
         .select("id, product_id, shop_price, retail_price, guest_price, shop_moq, retail_moq, size, color, is_active")
         .in("id", variationIds);
-      if (varError) throw varError;
-      variations = varData || [];
+
+      if (variationError) {
+        console.error("Variation fetch error:", variationError);
+        throw new HttpError(500, "Failed to fetch variation data");
+      }
+
+      variations = variationData || [];
     }
 
-    // Calculate prices server-side
     let subtotal = 0;
     const orderItems: any[] = [];
 
     for (const item of items) {
       const product = products?.find((p: any) => p.id === item.product_id);
       if (!product || !product.is_active) {
-        return new Response(JSON.stringify({ error: `Product not found or inactive: ${item.product_id}` }), {
-          status: 400,
-          headers: { "Content-Type": "application/json", ...corsHeaders },
-        });
+        throw new HttpError(400, "One or more products are unavailable");
       }
 
       let unitPrice: number;
       let variationDetails: string | null = null;
-      let moq: number;
+      let moq = effectiveBuyerType === "shop" ? Number(product.shop_moq || 1) : Number(product.retail_moq || 1);
 
       if (item.variation_id) {
         const variation = variations.find((v: any) => v.id === item.variation_id);
-        if (!variation || !variation.is_active) {
-          return new Response(JSON.stringify({ error: `Variation not found or inactive: ${item.variation_id}` }), {
-            status: 400,
-            headers: { "Content-Type": "application/json", ...corsHeaders },
-          });
+        if (!variation || !variation.is_active || variation.product_id !== item.product_id) {
+          throw new HttpError(400, "One or more selected variants are unavailable");
         }
-        unitPrice = effectiveBuyerType === "shop" ? variation.shop_price : variation.retail_price;
-        moq = effectiveBuyerType === "shop" ? (variation.shop_moq || 10) : (variation.retail_moq || 1);
+
+        unitPrice = Number(effectiveBuyerType === "shop" ? variation.shop_price : variation.retail_price);
+
+        const variationMoq = effectiveBuyerType === "shop" ? variation.shop_moq : variation.retail_moq;
+        if (typeof variationMoq === "number" && variationMoq > 0) {
+          moq = variationMoq;
+        }
+
         variationDetails = [variation.size, variation.color].filter(Boolean).join(" / ") || null;
       } else {
-        unitPrice = effectiveBuyerType === "shop" ? product.shop_price : product.retail_price;
-        moq = effectiveBuyerType === "shop" ? (product.shop_moq || 1) : (product.retail_moq || 1);
+        unitPrice = Number(effectiveBuyerType === "shop" ? product.shop_price : product.retail_price);
       }
 
       const quantity = Math.max(1, Math.floor(Number(item.quantity)));
       if (quantity < moq) {
-        return new Response(JSON.stringify({ error: `Minimum order quantity for ${product.name} is ${moq}` }), {
-          status: 400,
-          headers: { "Content-Type": "application/json", ...corsHeaders },
-        });
+        throw new HttpError(400, `Minimum order quantity for ${product.name} is ${moq}`);
       }
 
       const totalPrice = unitPrice * quantity;
@@ -140,11 +179,10 @@ Deno.serve(async (req: Request) => {
     const shippingCost = subtotal > 500 ? 0 : 25;
     const total = subtotal + tax + shippingCost;
 
-    // Create order with server-calculated values
     const { data: order, error: orderError } = await adminClient
       .from("orders")
       .insert({
-        user_id: userId,
+        user_id: user.id,
         buyer_type: effectiveBuyerType,
         subtotal,
         tax,
@@ -155,62 +193,59 @@ Deno.serve(async (req: Request) => {
         billing_address: billing_address || null,
         notes: notes || null,
       })
-      .select()
+      .select("id, order_number")
       .single();
 
-    if (orderError) throw orderError;
+    if (orderError || !order) {
+      console.error("Order insert error:", orderError);
+      throw new HttpError(500, "Failed to create order");
+    }
 
-    // Insert order items
-    const itemsToInsert = orderItems.map((oi: any) => ({
-      ...oi,
-      order_id: order.id,
-    }));
-
-    const { error: itemsError } = await adminClient
-      .from("order_items")
-      .insert(itemsToInsert);
-
-    if (itemsError) throw itemsError;
-
-    // Create invoice
-    const { error: invoiceError } = await adminClient
-      .from("invoices")
-      .insert({
+    const { error: itemsError } = await adminClient.from("order_items").insert(
+      orderItems.map((orderItem: any) => ({
+        ...orderItem,
         order_id: order.id,
-        user_id: userId,
-        amount: subtotal,
-        tax,
-        total,
-      });
+      })),
+    );
+
+    if (itemsError) {
+      console.error("Order items insert error:", itemsError);
+      throw new HttpError(500, "Failed to create order items");
+    }
+
+    const { error: invoiceError } = await adminClient.from("invoices").insert({
+      order_id: order.id,
+      user_id: user.id,
+      amount: subtotal,
+      tax,
+      total,
+    });
 
     if (invoiceError) {
       console.error("Invoice creation failed:", invoiceError);
     }
 
-    // Update coupon usage if provided
     if (body.coupon_id) {
-      await adminClient.rpc("increment_coupon_usage" as any, { _coupon_id: body.coupon_id }).catch(() => {});
+      await adminClient.rpc("increment_coupon_usage" as any, { _coupon_id: body.coupon_id }).catch(() => null);
     }
 
-    return new Response(
-      JSON.stringify({
-        success: true,
-        order: {
-          id: order.id,
-          order_number: order.order_number,
-          total,
-          subtotal,
-          tax,
-          shipping: shippingCost,
-        },
-      }),
-      { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
-    );
-  } catch (error: any) {
+    return json({
+      success: true,
+      order: {
+        id: order.id,
+        order_number: order.order_number,
+        total,
+        subtotal,
+        tax,
+        shipping: shippingCost,
+      },
+    });
+  } catch (error: unknown) {
+    if (error instanceof HttpError) {
+      return json({ error: error.message }, error.status);
+    }
+
     console.error("Create order error:", error);
-    return new Response(
-      JSON.stringify({ error: error.message || "Failed to create order" }),
-      { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } }
-    );
+    return json({ error: "Failed to place order. Please try again." }, 500);
   }
 });

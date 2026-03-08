@@ -259,7 +259,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
 
     if (item.product) {
-      return buyerType === "shop" ? item.product.shop_moq : item.product.retail_moq;
+      return buyerType === "shop"
+        ? Math.max(1, item.product.shop_moq)
+        : Math.max(1, item.product.retail_moq);
     }
 
     return 1;

@@ -72,29 +72,29 @@ export default function Checkout() {
       const gstNumber = (formData.get("gstNumber") as string)?.trim();
 
       const shippingAddr = {
-          full_name: fullName,
-          company: shippingCompany,
-          address,
-          city,
-          state,
-          postal_code: postalCode,
-          country,
-          phone,
-        };
+        full_name: fullName,
+        company: shippingCompany,
+        address,
+        city,
+        state,
+        postal_code: postalCode,
+        country,
+        phone,
+      };
 
       const billingAddr = {
-          full_name: billingFullName,
-          email: billingEmail,
-          phone: billingPhone,
-          address: billingAddress,
-          city: billingCity,
-          state: billingState,
-          postal_code: billingPostalCode,
-          country: billingCountry,
-          company_name: billingCompany || shippingCompany,
-          company: billingCompany || shippingCompany,
-          gst_number: gstNumber,
-        };
+        full_name: billingFullName,
+        email: billingEmail,
+        phone: billingPhone,
+        address: billingAddress,
+        city: billingCity,
+        state: billingState,
+        postal_code: billingPostalCode,
+        country: billingCountry,
+        company_name: billingCompany || shippingCompany,
+        company: billingCompany || shippingCompany,
+        gst_number: gstNumber,
+      };
 
       // Use server-side order creation for price integrity
       const { data: orderResult, error: orderError } = await supabase.functions.invoke("create-order", {
@@ -107,13 +107,24 @@ export default function Checkout() {
           buyer_type: role === "shop" ? "shop" : "retail",
           shipping_address: shippingAddr,
           billing_address: billingAddr,
-          notes: formData.get("notes") as string || null,
+          notes: (formData.get("notes") as string) || null,
           coupon_id: appliedCoupon?.id || null,
         },
       });
 
-      if (orderError) throw orderError;
-      if (!orderResult?.success) throw new Error(orderResult?.error || "Order creation failed");
+      if (orderError) {
+        const errorContext = (orderError as any).context;
+        if (errorContext && typeof errorContext.json === "function") {
+          const serverError = await errorContext.json();
+          throw new Error(serverError?.error || "Failed to place order");
+        }
+
+        throw new Error(orderError.message || "Failed to place order");
+      }
+
+      if (!orderResult?.success) {
+        throw new Error(orderResult?.error || "Order creation failed");
+      }
 
       const order = orderResult.order;
 
@@ -130,15 +141,15 @@ export default function Checkout() {
           body: {
             type: "new_order",
             to_email: user.email,
-            buyer_name: formData.get("fullName") as string || profile?.full_name || "Customer",
+            buyer_name: (formData.get("fullName") as string) || profile?.full_name || "Customer",
             order_number: order.order_number,
             order_total: order.total,
             subtotal: order.subtotal,
             tax: order.tax,
             shipping: order.shipping,
             items_count: items.length,
-            gst_number: formData.get("gstNumber") as string || undefined,
-            company_name: formData.get("billingCompany") as string || undefined,
+            gst_number: (formData.get("gstNumber") as string) || undefined,
+            company_name: (formData.get("billingCompany") as string) || undefined,
             shipping_address: {
               full_name: formData.get("fullName") as string,
               company: formData.get("company") as string,
@@ -170,10 +181,11 @@ export default function Checkout() {
         description: `Your order ${order.order_number} has been placed successfully.`,
       });
     } catch (error) {
+      const message = error instanceof Error ? error.message : "Failed to place order. Please try again.";
       console.error("Error placing order:", error);
       toast({
         title: "Error",
-        description: "Failed to place order. Please try again.",
+        description: message,
         variant: "destructive",
       });
     } finally {
