@@ -637,7 +637,7 @@ export default function ProductDetail() {
               <ProductOffers categoryId={product.category_id} />
 
               {/* Available Coupons */}
-              <ProductCoupons />
+              <ProductCoupons categoryId={product.category_id} />
 
               {/* Features Table */}
               {productAttributes.length > 0 && (
