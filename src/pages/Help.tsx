@@ -246,7 +246,7 @@ export default function Help() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.5 }}
-            className="max-w-3xl mx-auto mt-8 bg-gradient-to-r from-primary to-primary/80 rounded-2xl p-8 text-center text-primary-foreground"
+            className="w-full mx-4 sm:mx-0 mt-8 bg-gradient-to-r from-primary to-primary/80 rounded-2xl p-8 md:p-12 text-center text-primary-foreground"
           >
             <HelpCircle className="h-12 w-12 mx-auto mb-4 opacity-80" />
             <h3 className="text-2xl font-display font-bold mb-2">Still have questions?</h3>
