@@ -161,7 +161,7 @@ export default function AdminCoupons() {
         ) : (
           <motion.div key="list" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-6">
             <div className="flex items-center justify-between">
-              <div><h1 className="text-2xl font-display font-bold">Coupons</h1><p className="text-muted-foreground text-sm">Manage discount coupon codes</p></div>
+              <div><h1 className="text-2xl font-display font-bold">Coupons</h1></div>
               <Button onClick={() => openForm()} className="bg-gradient-accent gap-2"><Plus className="h-4 w-4" />Add Coupon</Button>
             </div>
             <Card className="shadow-card">

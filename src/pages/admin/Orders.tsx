@@ -419,7 +419,7 @@ export default function AdminOrders() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl md:text-3xl font-display font-bold text-foreground">Orders</h1>
-        <p className="text-muted-foreground">Manage and track all customer orders</p>
+        
       </div>
 
       {/* Stats */}
