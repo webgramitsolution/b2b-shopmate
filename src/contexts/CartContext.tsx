@@ -250,11 +250,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const getItemMoq = (item: CartItem) => {
     if (buyerType === "guest") return 1;
-    if (item.product) {
-      return buyerType === "shop"
-        ? item.product.shop_moq
-        : item.product.retail_moq;
+
+    if (item.variation) {
+      const variationMoq = buyerType === "shop" ? item.variation.shop_moq : item.variation.retail_moq;
+      if (typeof variationMoq === "number" && variationMoq > 0) {
+        return variationMoq;
+      }
     }
+
+    if (item.product) {
+      return buyerType === "shop" ? item.product.shop_moq : item.product.retail_moq;
+    }
+
     return 1;
   };
 
