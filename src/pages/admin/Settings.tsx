@@ -75,6 +75,7 @@ export default function AdminSettings() {
   const [homepageSettings, setHomepageSettings] = useState({
     show_categories: true,
     hide_category_title_with_banner: false,
+    category_display_limit: 8,
   });
 
   // CMS Pages
