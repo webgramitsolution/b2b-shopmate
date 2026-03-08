@@ -19,9 +19,6 @@ import { CouponInput } from "@/components/checkout/CouponInput";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { Database } from "@/integrations/supabase/types";
 
-type OrderInsert = Database["public"]["Tables"]["orders"]["Insert"];
-type InvoiceInsert = Database["public"]["Tables"]["invoices"]["Insert"];
-
 export default function Checkout() {
   const navigate = useNavigate();
   const { toast } = useToast();
