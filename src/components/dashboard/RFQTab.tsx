@@ -70,7 +70,7 @@ export function RFQTab() {
 
       // Fetch items for each RFQ
       const rfqsWithItems = await Promise.all(
-        (rfqData || []).map(async (rfq) => {
+        ((rfqData as any[]) || []).map(async (rfq: any) => {
           const { data: items } = await supabase
             .from("rfq_items")
             .select("*")
