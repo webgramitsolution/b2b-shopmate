@@ -119,11 +119,12 @@ export default function AdminSettings() {
   }, []);
 
   const fetchAllSettings = async () => {
-    const [homepageRes, storeRes, sectionsRes, catsRes, ...pageResults] = await Promise.all([
+    const [homepageRes, storeRes, sectionsRes, catsRes, bottomMenuRes, ...pageResults] = await Promise.all([
       supabase.from("site_settings").select("*").eq("key", "homepage").maybeSingle(),
       supabase.from("site_settings").select("*").eq("key", "store").maybeSingle(),
       supabase.from("homepage_sections").select("*").order("sort_order"),
       supabase.from("categories").select("id, name, slug, parent_id").eq("is_active", true).order("name"),
+      supabase.from("site_settings").select("value").eq("key", "bottom_menu").maybeSingle(),
       supabase.from("site_settings").select("value").eq("key", "page_privacy_policy").maybeSingle(),
       supabase.from("site_settings").select("value").eq("key", "page_terms_of_service").maybeSingle(),
       supabase.from("site_settings").select("value").eq("key", "page_payment_terms").maybeSingle(),
