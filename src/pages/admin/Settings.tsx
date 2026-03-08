@@ -365,6 +365,19 @@ export default function AdminSettings() {
                   </div>
                   <Switch checked={homepageSettings.hide_category_title_with_banner} onCheckedChange={(checked) => setHomepageSettings(prev => ({ ...prev, hide_category_title_with_banner: checked }))} />
                 </div>
+                <Separator />
+                <div className="space-y-2">
+                  <Label>Categories Display Limit</Label>
+                  <p className="text-sm text-muted-foreground">How many categories to show on the homepage</p>
+                  <Input
+                    type="number"
+                    min={1}
+                    max={30}
+                    value={homepageSettings.category_display_limit}
+                    onChange={(e) => setHomepageSettings(prev => ({ ...prev, category_display_limit: parseInt(e.target.value) || 8 }))}
+                    className="w-24"
+                  />
+                </div>
               </CardContent>
             </Card>
 

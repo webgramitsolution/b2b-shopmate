@@ -74,7 +74,7 @@ export function CategoriesSection({ onFetchStatus, displayLimit = 8 }: Categorie
             .eq("show_on_homepage", true)
             .is("parent_id", null)
             .order("sort_order")
-            .limit(8);
+            .limit(displayLimit);
 
           if (!isMounted) return;
 
