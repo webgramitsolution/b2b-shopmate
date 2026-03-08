@@ -50,7 +50,7 @@ export function Header() {
       for (let attempt = 1; attempt <= 3; attempt++) {
         try {
           const [catRes, logoRes, bottomMenuRes] = await Promise.all([
-            supabase.from("categories").select("id, name, slug").eq("is_active", true).is("parent_id", null).order("sort_order").limit(20),
+            supabase.from("categories").select("id, name, slug").eq("is_active", true).is("parent_id", null).order("sort_order"),
             supabase.from("site_settings").select("value").eq("key", "store").maybeSingle(),
             supabase.from("site_settings").select("value").eq("key", "bottom_menu").maybeSingle(),
           ]);
