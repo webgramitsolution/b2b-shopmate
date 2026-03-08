@@ -203,15 +203,15 @@ export default function Help() {
           {/* FAQ + Contact Form - Two Column */}
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 mb-12">
             {/* FAQ - 3 cols */}
-            <div className="lg:col-span-3 pl-2 sm:pl-4">
-              <h2 className="text-2xl font-display font-bold text-foreground mb-6">Frequently Asked Questions</h2>
+            <div className="lg:col-span-3">
+              <h2 className="text-2xl font-display font-bold text-foreground mb-6 px-2">Frequently Asked Questions</h2>
               {faqCategories.map((category, catIdx) => (
                 <motion.div
                   key={category.title}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.4, delay: 0.15 + catIdx * 0.05 }}
-                  className="mb-6"
+                  className="mb-6 px-2"
                 >
                   <div className="flex items-center gap-3 mb-3">
                     <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center">
@@ -219,7 +219,7 @@ export default function Help() {
                     </div>
                     <h3 className="text-lg font-display font-semibold text-foreground">{category.title}</h3>
                   </div>
-                  <Accordion type="single" collapsible className="w-full">
+                  <Accordion type="single" collapsible className="w-full pl-2">
                     {category.faqs.map((faq, faqIdx) => (
                       <AccordionItem key={faqIdx} value={`${catIdx}-${faqIdx}`} className="border-border">
                         <AccordionTrigger className="text-left text-sm font-medium hover:text-accent">{faq.question}</AccordionTrigger>
