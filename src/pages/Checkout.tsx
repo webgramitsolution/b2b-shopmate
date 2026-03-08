@@ -32,6 +32,7 @@ export default function Checkout() {
   const [orderNumber, setOrderNumber] = useState("");
   const [couponDiscount, setCouponDiscount] = useState(0);
   const [appliedCoupon, setAppliedCoupon] = useState<any>(null);
+  const [billingSameAsShipping, setBillingSameAsShipping] = useState(true);
 
   const tax = subtotal * 0.1; // 10% tax
   const shipping = subtotal > 500 ? 0 : 25;
