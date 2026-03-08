@@ -152,6 +152,14 @@ export default function AdminSettings() {
 
     setSections(sectionsRes.data || []);
     setCategories(catsRes.data || []);
+
+    // Load bottom menu settings
+    if (bottomMenuRes.data?.value) {
+      const v = bottomMenuRes.data.value as any;
+      if (v.items && Array.isArray(v.items)) {
+        setBottomMenuSettings({ items: v.items });
+      }
+    }
     
     // Load CMS pages
     setPages({
