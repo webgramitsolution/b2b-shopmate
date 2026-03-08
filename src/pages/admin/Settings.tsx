@@ -629,6 +629,72 @@ export default function AdminSettings() {
             </CardContent>
           </Card>
         </TabsContent>
+
+        {/* Bottom Menu */}
+        <TabsContent value="bottom-menu">
+          <Card className="shadow-card">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Smartphone className="h-5 w-5" />
+                Mobile Bottom Navigation
+              </CardTitle>
+              <CardDescription>Select which pages and parent categories to show in the mobile bottom menu. No limit — enabled items with sub-categories will show as dropdown menus.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div>
+                <h3 className="font-semibold text-sm mb-3">Pages</h3>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  {bottomMenuItems.filter(i => i.type === "page").map(item => (
+                    <label key={item.id} className="flex items-center gap-2 p-2 border rounded-md cursor-pointer hover:bg-secondary/50">
+                      <Checkbox
+                        checked={item.enabled}
+                        onCheckedChange={(checked) => {
+                          setBottomMenuItems(prev => prev.map(i => i.id === item.id ? { ...i, enabled: !!checked } : i));
+                        }}
+                      />
+                      <span className="text-sm">{item.label}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+              <Separator />
+              <div>
+                <h3 className="font-semibold text-sm mb-3">Parent Categories</h3>
+                <p className="text-xs text-muted-foreground mb-3">These will appear as menu items. Sub-categories will show as dropdown.</p>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  {bottomMenuItems.filter(i => i.type === "category").map(item => (
+                    <label key={item.id} className="flex items-center gap-2 p-2 border rounded-md cursor-pointer hover:bg-secondary/50">
+                      <Checkbox
+                        checked={item.enabled}
+                        onCheckedChange={(checked) => {
+                          setBottomMenuItems(prev => prev.map(i => i.id === item.id ? { ...i, enabled: !!checked } : i));
+                        }}
+                      />
+                      <span className="text-sm">{item.label}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+              <Separator />
+              <div>
+                <h3 className="font-semibold text-sm mb-3">Custom Labels</h3>
+                <p className="text-xs text-muted-foreground mb-3">Edit display labels for enabled items.</p>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  {bottomMenuItems.filter(i => i.enabled).map(item => (
+                    <div key={item.id} className="space-y-1">
+                      <Label className="text-xs">{item.type === "page" ? item.id : item.label}</Label>
+                      <Input
+                        value={item.label}
+                        onChange={(e) => setBottomMenuItems(prev => prev.map(i => i.id === item.id ? { ...i, label: e.target.value } : i))}
+                        className="h-8 text-sm"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
       </Tabs>
     </div>
   );
