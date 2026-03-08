@@ -549,7 +549,7 @@ export default function AdminSettings() {
           <Card className="shadow-card">
             <CardHeader>
               <CardTitle className="flex items-center gap-2"><FileText className="h-5 w-5" /> Content Pages</CardTitle>
-              <CardDescription>Manage content for legal and informational pages (supports HTML)</CardDescription>
+              
             </CardHeader>
             <CardContent className="space-y-6">
               {[

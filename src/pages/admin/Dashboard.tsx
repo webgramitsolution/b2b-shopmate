@@ -260,7 +260,7 @@ export default function AdminDashboard() {
                 <FileText className="h-5 w-5" />
                 Pending RFQ Requests
               </CardTitle>
-              <CardDescription>Quotes waiting for your response</CardDescription>
+              
             </CardHeader>
             <CardContent>
               {pendingRFQs.length === 0 ? (
