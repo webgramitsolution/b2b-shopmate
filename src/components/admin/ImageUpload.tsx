@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, forwardRef } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ImagePlus, X, Upload, Loader2, Plus, Link } from "lucide-react";
@@ -12,7 +12,7 @@ interface ImageUploadProps {
   compact?: boolean;
 }
 
-export function ImageUpload({ value, onChange, bucket = "product-images", compact = false }: ImageUploadProps) {
+export const ImageUpload = forwardRef<HTMLDivElement, ImageUploadProps>(function ImageUpload({ value, onChange, bucket = "product-images", compact = false }, ref) {
   const [isUploading, setIsUploading] = useState(false);
   const [showUrlInput, setShowUrlInput] = useState(false);
   const [urlInput, setUrlInput] = useState("");

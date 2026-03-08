@@ -12,16 +12,16 @@ interface SEOHeadProps {
 }
 
 export function SEOHead({
-  title = "VendorHub - Industrial B2B Marketplace",
-  description = "Shop industrial machinery, electronics, tools & equipment at wholesale and retail prices. Get bulk quotes instantly.",
+  title = "Fitting Cart - Industrial Hardware Store",
+  description = "Shop industrial fittings, tools, machinery & equipment at wholesale and retail prices. Get bulk quotes instantly.",
   canonical,
-  ogImage = "https://lovable.dev/opengraph-image-p98pqg.png",
+  ogImage = "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/ebbb8f90-a68c-4c43-bc1e-306d51568bf9/id-preview-84f737bf--2e28e88a-88a8-456f-b239-d7cd4f3d4981.lovable.app-1771229232077.png",
   noIndex = false,
   keywords,
   jsonLd,
   ogType = "website",
 }: SEOHeadProps) {
-  const fullTitle = title.includes("VendorHub") ? title : `${title} | VendorHub`;
+  const fullTitle = title.includes("Fitting Cart") ? title : `${title} | Fitting Cart`;
   const siteUrl = window.location.origin;
   const currentUrl = canonical || window.location.href;
 
@@ -44,7 +44,7 @@ export function SEOHead({
       <meta property="og:image" content={ogImage} />
       <meta property="og:type" content={ogType} />
       <meta property="og:url" content={currentUrl} />
-      <meta property="og:site_name" content="VendorHub" />
+      <meta property="og:site_name" content="Fitting Cart" />
       <meta property="og:locale" content="en_IN" />
 
       {/* Twitter */}
