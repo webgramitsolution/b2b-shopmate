@@ -226,7 +226,13 @@ Deno.serve(async (req: Request) => {
     }
 
     if (body.coupon_id) {
-      await adminClient.rpc("increment_coupon_usage" as any, { _coupon_id: body.coupon_id }).catch(() => null);
+      const { error: couponError } = await adminClient.rpc("increment_coupon_usage" as any, {
+        _coupon_id: body.coupon_id,
+      });
+
+      if (couponError) {
+        console.warn("Coupon usage increment failed:", couponError);
+      }
     }
 
     return json({
