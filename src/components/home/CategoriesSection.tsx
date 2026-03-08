@@ -73,7 +73,7 @@ export function CategoriesSection({ onFetchStatus }: CategoriesSectionProps) {
             .eq("show_on_homepage", true)
             .is("parent_id", null)
             .order("sort_order")
-            .limit(22);
+            .limit(8);
 
           if (!isMounted) return;
 
