@@ -545,7 +545,7 @@ export default function ProductDetail() {
                       <p className="text-sm font-bold text-foreground mb-2.5">
                         Size: <span className="font-normal">{selectedSize || "Select"}</span>
                       </p>
-                      <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-3 lg:grid-cols-6 gap-2">
+                      <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-4 lg:grid-cols-6 gap-2">
                         {uniqueSizes.map((size) => {
                           const sizeVariation = variations.find(v => v.size === size && (!selectedColor || v.color === selectedColor));
                           const sizePrice = sizeVariation ? getRolePrice(product, sizeVariation) : 0;
@@ -586,12 +586,13 @@ export default function ProductDetail() {
                       <p className="text-sm font-bold text-foreground mb-2.5">
                         Colour: <span className="font-normal">{selectedColor || "Select"}</span>
                       </p>
-                      <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-3 lg:grid-cols-6 gap-2">
+                      <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-4 lg:grid-cols-6 gap-2">
                         {uniqueColors.map((color) => {
                           const colorVariation = variations.find(v => v.color === color && (!selectedSize || v.size === selectedSize));
                           const colorPrice = colorVariation ? getRolePrice(product, colorVariation) : 0;
                           const colorMrp = colorVariation ? getMrp(product, colorVariation) : 0;
                           const hasImage = colorImageMap[color];
+                          const showPrice = uniqueSizes.length === 0;
                           return (
                             <button
                               key={color}
@@ -613,8 +614,9 @@ export default function ProductDetail() {
                                   <span className="text-[10px] text-muted-foreground font-medium">{color}</span>
                                 </div>
                               )}
-                              <div className="p-1.5">
-                                {colorPrice > 0 && (
+                              <div className="p-1.5 text-center">
+                                <p className="text-[10px] text-muted-foreground truncate">{color}</p>
+                                {showPrice && colorPrice > 0 && (
                                   <>
                                     <p className="text-xs font-bold text-foreground">₹{colorPrice.toLocaleString("en-IN")}</p>
                                     {colorMrp > colorPrice && (
