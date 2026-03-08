@@ -252,7 +252,7 @@ export default function AdminSettings() {
                 <Store className="h-5 w-5" />
                 Store Information
               </CardTitle>
-              <CardDescription>Basic information about your store</CardDescription>
+              
             </CardHeader>
             <CardContent className="space-y-6">
               {/* Logo Upload */}
