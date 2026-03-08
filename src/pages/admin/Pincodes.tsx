@@ -159,7 +159,7 @@ export default function AdminPincodes() {
         ) : (
           <motion.div key="list" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-6">
             <div className="flex items-center justify-between flex-wrap gap-4">
-              <div><h1 className="text-2xl font-display font-bold">Delivery Pincodes</h1><p className="text-muted-foreground text-sm">Manage pincode-based delivery estimation</p></div>
+              <div><h1 className="text-2xl font-display font-bold">Delivery Pincodes</h1></div>
               <div className="flex gap-2">
                 <Button variant="outline" onClick={() => fileInputRef.current?.click()} disabled={isImporting} className="gap-2">
                   {isImporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileSpreadsheet className="h-4 w-4" />}
