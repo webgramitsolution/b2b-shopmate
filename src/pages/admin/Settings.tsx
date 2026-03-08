@@ -240,10 +240,6 @@ export default function AdminSettings() {
             <FileText className="h-4 w-4" />
             Pages
           </TabsTrigger>
-          <TabsTrigger value="bottom-menu" className="gap-2 flex-1 min-w-[100px]">
-            <Smartphone className="h-4 w-4" />
-            Bottom Menu
-          </TabsTrigger>
         </TabsList>
 
         {/* Store Settings */}
