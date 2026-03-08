@@ -13,6 +13,7 @@ interface Profile {
   company_name: string | null;
   phone: string | null;
   avatar_url: string | null;
+  gst_number: string | null;
   is_active: boolean;
 }
 
