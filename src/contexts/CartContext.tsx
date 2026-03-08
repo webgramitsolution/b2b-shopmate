@@ -71,7 +71,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           variation_id,
           quantity,
           product:products(id, name, shop_price, retail_price, shop_moq, retail_moq, images),
-          variation:product_variations(id, size, color, shop_price, retail_price)
+          variation:product_variations(id, size, color, shop_price, retail_price, shop_moq, retail_moq)
         `)
         .eq("user_id", user.id);
 
