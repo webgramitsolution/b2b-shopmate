@@ -171,10 +171,9 @@ export default function AdminChat() {
             .map(m => m.id);
           
           if (unreadIds.length > 0) {
-            await supabase
-              .from("chat_messages")
-              .update({ is_read: true })
-              .in("id", unreadIds);
+            await Promise.all(
+              unreadIds.map(id => supabase.rpc("mark_message_read", { _message_id: id }))
+            );
           }
         }
       }
