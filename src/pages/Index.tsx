@@ -23,10 +23,10 @@ const Index = () => {
   }, []);
 
   const jsonLd = [
-    SchemaGenerators.organization("VendorHub", siteUrl),
-    SchemaGenerators.website("VendorHub", siteUrl),
+    SchemaGenerators.organization("Fitting Cart", siteUrl),
+    SchemaGenerators.website("Fitting Cart", siteUrl),
     SchemaGenerators.localBusiness({
-      name: "VendorHub - Industrial B2B Marketplace",
+      name: "Fitting Cart - Industrial Hardware Store",
       url: siteUrl,
     }),
   ];
@@ -34,9 +34,9 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="VendorHub - Industrial B2B Marketplace | Wholesale & Retail"
-        description="India's leading B2B industrial marketplace. Shop machinery, electronics, tools at wholesale and retail prices. Get bulk quotes instantly."
-        keywords="B2B marketplace, wholesale, retail, industrial products, machinery, electronics, tools, equipment, bulk orders, India"
+        title="Fitting Cart - Industrial Hardware Store | Wholesale & Retail"
+        description="India's trusted industrial hardware store. Shop fittings, tools, machinery at wholesale and retail prices. Get bulk quotes instantly."
+        keywords="Fitting Cart, industrial hardware, wholesale, retail, fittings, tools, machinery, equipment, bulk orders, India"
         jsonLd={jsonLd}
       />
       <Header />

@@ -287,7 +287,7 @@ export default function Checkout() {
 
   return (
     <div className="min-h-screen bg-background">
-      <SEOHead title="Checkout" description="Complete your order on VendorHub. Secure checkout with multiple payment options." noIndex />
+      <SEOHead title="Checkout" description="Complete your order on Fitting Cart. Secure checkout with multiple payment options." noIndex />
       <Header />
       
       <main className="pb-20">
