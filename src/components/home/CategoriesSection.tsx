@@ -125,8 +125,9 @@ export function CategoriesSection({ onFetchStatus, displayLimit = 8 }: Categorie
         description: null, image_url: null 
       }));
 
-  // Desktop: show 8 in single row. Mobile: 4 cols = 2 rows of 4
-  const topRow = displayCategories.slice(0, 8);
+  // Use the dynamic limit
+  const allDisplay = displayCategories.slice(0, limit);
+  const desktopCols = Math.min(limit, 10); // max 10 cols for desktop
 
   const renderCard = (cat: Category, idx: number) => {
     const IconComponent = iconList[idx % iconList.length];
