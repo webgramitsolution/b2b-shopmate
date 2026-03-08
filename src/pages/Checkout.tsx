@@ -16,6 +16,7 @@ import { CreditCard, Truck, FileText, AlertTriangle, CheckCircle } from "lucide-
 import { cn } from "@/lib/utils";
 import { SEOHead } from "@/components/SEOHead";
 import { CouponInput } from "@/components/checkout/CouponInput";
+import { Checkbox } from "@/components/ui/checkbox";
 import type { Database } from "@/integrations/supabase/types";
 
 type OrderInsert = Database["public"]["Tables"]["orders"]["Insert"];
