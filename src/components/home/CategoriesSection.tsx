@@ -36,12 +36,14 @@ const defaultCategories = [
 
 interface CategoriesSectionProps {
   onFetchStatus?: (section: string, failed: boolean) => void;
+  displayLimit?: number;
 }
 
-export function CategoriesSection({ onFetchStatus }: CategoriesSectionProps) {
+export function CategoriesSection({ onFetchStatus, displayLimit = 8 }: CategoriesSectionProps) {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [showSection, setShowSection] = useState(true);
+  const [limit, setLimit] = useState(displayLimit);
 
   useEffect(() => {
     let isMounted = true;
@@ -64,6 +66,9 @@ export function CategoriesSection({ onFetchStatus }: CategoriesSectionProps) {
               setLoading(false);
               return;
             }
+            if (v.category_display_limit) {
+              setLimit(v.category_display_limit);
+            }
           }
 
           const { data, error } = await supabase
@@ -73,7 +78,7 @@ export function CategoriesSection({ onFetchStatus }: CategoriesSectionProps) {
             .eq("show_on_homepage", true)
             .is("parent_id", null)
             .order("sort_order")
-            .limit(8);
+            .limit(30);
 
           if (!isMounted) return;
 
@@ -119,8 +124,9 @@ export function CategoriesSection({ onFetchStatus }: CategoriesSectionProps) {
         description: null, image_url: null 
       }));
 
-  // Desktop: show 8 in single row. Mobile: 4 cols = 2 rows of 4
-  const topRow = displayCategories.slice(0, 8);
+  // Use the dynamic limit
+  const allDisplay = displayCategories.slice(0, limit);
+  const desktopCols = Math.min(limit, 10); // max 10 cols for desktop
 
   const renderCard = (cat: Category, idx: number) => {
     const IconComponent = iconList[idx % iconList.length];
@@ -147,7 +153,7 @@ export function CategoriesSection({ onFetchStatus }: CategoriesSectionProps) {
     );
   };
 
-  const mobileCategories = displayCategories.slice(0, 8);
+  const mobileCategories = allDisplay;
 
   return (
     <section className="py-6 sm:py-8 bg-background">
@@ -162,8 +168,8 @@ export function CategoriesSection({ onFetchStatus }: CategoriesSectionProps) {
         </div>
 
         {loading ? (
-          <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-11 gap-3">
-            {[...Array(11)].map((_, i) => (
+          <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-8 gap-3">
+            {[...Array(Math.min(limit, 8))].map((_, i) => (
               <div key={i} className="flex flex-col items-center gap-2 p-3">
                 <Skeleton className="w-12 h-12 rounded-full" />
                 <Skeleton className="h-3 w-14" />
@@ -172,13 +178,13 @@ export function CategoriesSection({ onFetchStatus }: CategoriesSectionProps) {
           </div>
         ) : (
           <>
-            {/* Desktop: 8 in single row */}
+            {/* Desktop */}
             <div className="hidden md:block">
-              <div className="grid grid-cols-8 gap-2">
-                {topRow.map((cat, idx) => renderCard(cat as Category, idx))}
+              <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${desktopCols}, minmax(0, 1fr))` }}>
+                {allDisplay.map((cat, idx) => renderCard(cat as Category, idx))}
               </div>
             </div>
-            {/* Mobile: 4 cols, show 20 */}
+            {/* Mobile: 4 cols */}
             <div className="md:hidden grid grid-cols-4 gap-2">
               {mobileCategories.map((cat, idx) => renderCard(cat as Category, idx))}
             </div>

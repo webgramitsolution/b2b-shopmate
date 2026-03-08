@@ -34,12 +34,12 @@ export function AdminLayout() {
       <div
         className={cn(
           "min-h-screen h-screen flex flex-col transition-all duration-300",
-          "md:ml-64",
-          sidebarCollapsed && "md:ml-[70px]"
+          "md:ml-52",
+          sidebarCollapsed && "md:ml-[56px]"
         )}
       >
         <AdminHeader onMobileMenuToggle={() => setMobileMenuOpen(true)} />
-        <main className="flex-1 overflow-y-auto p-4 lg:p-6">
+        <main className="flex-1 overflow-y-auto p-3 lg:p-4">
           <Outlet />
         </main>
       </div>

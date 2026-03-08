@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { Bell, Search, User, Menu } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Bell, Search, User, Menu, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -12,6 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
 
 interface AdminHeaderProps {
   onMobileMenuToggle: () => void;
@@ -28,6 +30,8 @@ interface Notification {
 export function AdminHeader({ onMobileMenuToggle }: AdminHeaderProps) {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
+  const navigate = useNavigate();
+  const { toast } = useToast();
 
   const fetchNotifications = async () => {
     const { data } = await supabase
@@ -48,7 +52,6 @@ export function AdminHeader({ onMobileMenuToggle }: AdminHeaderProps) {
       .channel("admin-header-notifications")
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications" }, () => {
         fetchNotifications();
-        // Play sound
         try {
           const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
           const osc = ctx.createOscillator();
@@ -83,6 +86,12 @@ export function AdminHeader({ onMobileMenuToggle }: AdminHeaderProps) {
     fetchNotifications();
   };
 
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    toast({ title: "Logged out", description: "You have been logged out successfully." });
+    navigate("/admin/login");
+  };
+
   const timeAgo = (dateStr: string) => {
     const diff = Date.now() - new Date(dateStr).getTime();
     const mins = Math.floor(diff / 60000);
@@ -94,53 +103,53 @@ export function AdminHeader({ onMobileMenuToggle }: AdminHeaderProps) {
   };
 
   return (
-    <header className="h-16 bg-card border-b border-border flex items-center justify-between px-4 lg:px-6 sticky top-0 z-40">
-      <Button variant="ghost" size="icon" className="lg:hidden" onClick={onMobileMenuToggle}>
-        <Menu className="h-5 w-5" />
+    <header className="h-12 bg-card border-b border-border flex items-center justify-between px-3 lg:px-4 sticky top-0 z-40">
+      <Button variant="ghost" size="icon" className="lg:hidden h-8 w-8" onClick={onMobileMenuToggle}>
+        <Menu className="h-4 w-4" />
       </Button>
 
-      <div className="hidden md:flex flex-1 max-w-md">
+      <div className="hidden md:flex flex-1 max-w-sm">
         <div className="relative w-full">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input placeholder="Search products, orders, users..." className="pl-10 bg-secondary border-0" />
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+          <Input placeholder="Search..." className="pl-8 h-8 text-xs bg-secondary border-0" />
         </div>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="relative">
-              <Bell className="h-5 w-5" />
+            <Button variant="ghost" size="icon" className="relative h-8 w-8">
+              <Bell className="h-4 w-4" />
               {unreadCount > 0 && (
-                <Badge className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 text-xs bg-accent">
+                <Badge className="absolute -top-0.5 -right-0.5 h-4 w-4 flex items-center justify-center p-0 text-[10px] bg-accent">
                   {unreadCount}
                 </Badge>
               )}
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-80">
-            <DropdownMenuLabel>Notifications</DropdownMenuLabel>
+          <DropdownMenuContent align="end" className="w-72">
+            <DropdownMenuLabel className="text-xs">Notifications</DropdownMenuLabel>
             <DropdownMenuSeparator />
             {notifications.length === 0 ? (
-              <div className="py-4 text-center text-sm text-muted-foreground">No notifications</div>
+              <div className="py-3 text-center text-xs text-muted-foreground">No notifications</div>
             ) : (
               notifications.slice(0, 5).map((n) => (
                 <DropdownMenuItem
                   key={n.id}
-                  className="flex flex-col items-start gap-1 py-3 focus:bg-[#F97015]/10 hover:bg-[#F97015]/10"
+                  className="flex flex-col items-start gap-0.5 py-2 focus:bg-accent/10 hover:bg-accent/10"
                   onClick={() => markAsRead(n.id)}
                 >
                   <div className="flex items-center gap-2 w-full">
-                    <p className="font-medium text-sm flex-1">{n.title}</p>
-                    {!n.is_read && <span className="w-2 h-2 rounded-full bg-accent shrink-0" />}
+                    <p className="font-medium text-xs flex-1">{n.title}</p>
+                    {!n.is_read && <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" />}
                   </div>
-                  <p className="text-xs text-muted-foreground">{n.message}</p>
-                  <p className="text-[10px] text-muted-foreground/60">{timeAgo(n.created_at)}</p>
+                  <p className="text-[10px] text-muted-foreground">{n.message}</p>
+                  <p className="text-[9px] text-muted-foreground/60">{timeAgo(n.created_at)}</p>
                 </DropdownMenuItem>
               ))
             )}
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="text-center justify-center text-accent">
+            <DropdownMenuItem className="text-center justify-center text-accent text-xs">
               View all notifications
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -148,20 +157,22 @@ export function AdminHeader({ onMobileMenuToggle }: AdminHeaderProps) {
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="gap-2">
-              <div className="w-8 h-8 rounded-full bg-gradient-primary flex items-center justify-center">
-                <User className="h-4 w-4 text-primary-foreground" />
+            <Button variant="ghost" className="gap-1.5 h-8 px-2">
+              <div className="w-6 h-6 rounded-full bg-gradient-primary flex items-center justify-center">
+                <User className="h-3 w-3 text-primary-foreground" />
               </div>
-              <span className="hidden md:block text-sm font-medium">Admin</span>
+              <span className="hidden md:block text-xs font-medium">Admin</span>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuLabel>My Account</DropdownMenuLabel>
+            <DropdownMenuLabel className="text-xs">My Account</DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>Profile</DropdownMenuItem>
-            <DropdownMenuItem>Settings</DropdownMenuItem>
+            <DropdownMenuItem className="text-xs" onClick={() => navigate("/admin/settings")}>Settings</DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="text-destructive">Logout</DropdownMenuItem>
+            <DropdownMenuItem className="text-destructive text-xs" onClick={handleLogout}>
+              <LogOut className="h-3 w-3 mr-2" />
+              Logout
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
