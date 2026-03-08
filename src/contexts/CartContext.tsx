@@ -23,6 +23,8 @@ interface CartItem {
     color: string | null;
     shop_price: number;
     retail_price: number;
+    shop_moq: number | null;
+    retail_moq: number | null;
   };
 }
 
@@ -69,7 +71,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           variation_id,
           quantity,
           product:products(id, name, shop_price, retail_price, shop_moq, retail_moq, images),
-          variation:product_variations(id, size, color, shop_price, retail_price)
+          variation:product_variations(id, size, color, shop_price, retail_price, shop_moq, retail_moq)
         `)
         .eq("user_id", user.id);
 
@@ -248,11 +250,20 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const getItemMoq = (item: CartItem) => {
     if (buyerType === "guest") return 1;
+
+    if (item.variation) {
+      const variationMoq = buyerType === "shop" ? item.variation.shop_moq : item.variation.retail_moq;
+      if (typeof variationMoq === "number" && variationMoq > 0) {
+        return variationMoq;
+      }
+    }
+
     if (item.product) {
       return buyerType === "shop"
-        ? item.product.shop_moq
-        : item.product.retail_moq;
+        ? Math.max(1, item.product.shop_moq)
+        : Math.max(1, item.product.retail_moq);
     }
+
     return 1;
   };
 
