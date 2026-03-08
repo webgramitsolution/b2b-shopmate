@@ -39,7 +39,7 @@ interface CategoriesSectionProps {
   displayLimit?: number;
 }
 
-export function CategoriesSection({ onFetchStatus }: CategoriesSectionProps) {
+export function CategoriesSection({ onFetchStatus, displayLimit = 8 }: CategoriesSectionProps) {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [showSection, setShowSection] = useState(true);
