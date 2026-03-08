@@ -119,9 +119,8 @@ export function CategoriesSection({ onFetchStatus }: CategoriesSectionProps) {
         description: null, image_url: null 
       }));
 
-  // Desktop: 11 top + 11 bottom. Mobile: show 20 (4 cols = 5 rows of 4)
-  const topRow = displayCategories.slice(0, 11);
-  const bottomRow = displayCategories.slice(11, 22);
+  // Desktop: show 8 in single row. Mobile: 4 cols = 2 rows of 4
+  const topRow = displayCategories.slice(0, 8);
 
   const renderCard = (cat: Category, idx: number) => {
     const IconComponent = iconList[idx % iconList.length];
