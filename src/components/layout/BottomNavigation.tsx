@@ -52,7 +52,6 @@ const defaultItems: BottomMenuItem[] = [
 
 export function BottomNavigation() {
   const location = useLocation();
-  
   const { user } = useAuth();
 
   const [items, setItems] = useState<BottomMenuItem[]>(defaultItems);
@@ -104,6 +103,10 @@ export function BottomNavigation() {
   const openCategoryItem = useMemo(
     () => (openPanel?.type === "category" ? items.find((item) => item.id === openPanel.id) : null),
     [items, openPanel],
+  );
+  const openCategorySubItems = useMemo(
+    () => (openCategoryItem ? getSubCatsForItem(openCategoryItem.id) : []),
+    [openCategoryItem, subCategories],
   );
 
   if (location.pathname.startsWith("/admin")) return null;
@@ -177,17 +180,21 @@ export function BottomNavigation() {
               View All {openCategoryItem.label}
             </Link>
 
-            {getSubCatsForItem(openCategoryItem.id).map((sub) => (
-              <Link
-                key={sub.id}
-                to={`/products?category=${sub.slug}`}
-                onClick={() => setOpenPanel(null)}
-                className="flex items-center gap-2 px-4 py-2.5 text-sm text-foreground hover:bg-accent/10"
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-muted-foreground/50" />
-                {sub.name}
-              </Link>
-            ))}
+            {openCategorySubItems.length > 0 ? (
+              openCategorySubItems.map((sub) => (
+                <Link
+                  key={sub.id}
+                  to={`/products?category=${sub.slug}`}
+                  onClick={() => setOpenPanel(null)}
+                  className="flex items-center gap-2 px-4 py-2.5 text-sm text-foreground hover:bg-accent/10"
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-muted-foreground/50" />
+                  {sub.name}
+                </Link>
+              ))
+            ) : (
+              <div className="px-4 py-3 text-xs text-muted-foreground">No sub-categories available</div>
+            )}
           </div>
         )}
 
@@ -196,10 +203,9 @@ export function BottomNavigation() {
             const IconComp = iconMap[item.icon] || Grid3X3;
             const to = item.id === "account" ? (user ? "/dashboard" : "/login") : item.path;
             const active = isActive(to);
-            const isCategory = item.type === "category";
             const isOpen = openPanel?.type === "category" && openPanel.id === item.id;
 
-            return isCategory ? (
+            return item.type === "category" ? (
               <button
                 key={item.id}
                 onClick={() => setOpenPanel(isOpen ? null : { type: "category", id: item.id })}
