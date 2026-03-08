@@ -23,6 +23,8 @@ interface CartItem {
     color: string | null;
     shop_price: number;
     retail_price: number;
+    shop_moq: number | null;
+    retail_moq: number | null;
   };
 }
 
