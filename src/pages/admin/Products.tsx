@@ -141,7 +141,7 @@ export default function AdminProducts() {
   // Export products to CSV
   const handleExport = () => {
     const headers = [
-      "id", "name", "slug", "sku", "short_description", "description",
+      "id", "name", "slug", "sku", "hsn_code", "short_description", "description",
       "shop_price", "retail_price", "shop_moq", "retail_moq", "stock_quantity",
       "category_id", "is_active", "has_variations", "images", "features"
     ];
@@ -153,6 +153,7 @@ export default function AdminProducts() {
         `"${(p.name || "").replace(/"/g, '""')}"`,
         p.slug,
         p.sku || "",
+        p.hsn_code || "",
         `"${(p.short_description || "").replace(/"/g, '""')}"`,
         `"${(p.description || "").replace(/"/g, '""')}"`,
         p.shop_price,
