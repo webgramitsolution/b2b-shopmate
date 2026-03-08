@@ -73,7 +73,7 @@ export function CategoriesSection({ onFetchStatus }: CategoriesSectionProps) {
             .eq("show_on_homepage", true)
             .is("parent_id", null)
             .order("sort_order")
-            .limit(22);
+            .limit(8);
 
           if (!isMounted) return;
 
@@ -119,9 +119,8 @@ export function CategoriesSection({ onFetchStatus }: CategoriesSectionProps) {
         description: null, image_url: null 
       }));
 
-  // Desktop: 11 top + 11 bottom. Mobile: show 20 (4 cols = 5 rows of 4)
-  const topRow = displayCategories.slice(0, 11);
-  const bottomRow = displayCategories.slice(11, 22);
+  // Desktop: show 8 in single row. Mobile: 4 cols = 2 rows of 4
+  const topRow = displayCategories.slice(0, 8);
 
   const renderCard = (cat: Category, idx: number) => {
     const IconComponent = iconList[idx % iconList.length];
@@ -148,8 +147,7 @@ export function CategoriesSection({ onFetchStatus }: CategoriesSectionProps) {
     );
   };
 
-  // On mobile, merge all and show max 20
-  const mobileCategories = displayCategories.slice(0, 20);
+  const mobileCategories = displayCategories.slice(0, 8);
 
   return (
     <section className="py-6 sm:py-8 bg-background">
@@ -174,16 +172,11 @@ export function CategoriesSection({ onFetchStatus }: CategoriesSectionProps) {
           </div>
         ) : (
           <>
-            {/* Desktop: 11 + 11 rows */}
-            <div className="hidden md:block space-y-3">
-              <div className="grid grid-cols-11 gap-2">
+            {/* Desktop: 8 in single row */}
+            <div className="hidden md:block">
+              <div className="grid grid-cols-8 gap-2">
                 {topRow.map((cat, idx) => renderCard(cat as Category, idx))}
               </div>
-              {bottomRow.length > 0 && (
-                <div className="grid grid-cols-11 gap-2">
-                  {bottomRow.map((cat, idx) => renderCard(cat as Category, idx + 11))}
-                </div>
-              )}
             </div>
             {/* Mobile: 4 cols, show 20 */}
             <div className="md:hidden grid grid-cols-4 gap-2">
