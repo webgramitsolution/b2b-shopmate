@@ -155,7 +155,7 @@ export default function AdminSettings() {
     await Promise.all([
       supabase.from("site_settings").upsert({ key: "homepage", value: homepageSettings as any }, { onConflict: "key" }),
       supabase.from("site_settings").upsert({ key: "store", value: storeSettings as any }, { onConflict: "key" }),
-      supabase.from("site_settings").upsert({ key: "bottom_menu", value: bottomMenuSettings as any }, { onConflict: "key" }),
+      
       supabase.from("site_settings").upsert({ key: "page_privacy_policy", value: { content: pages.privacy_policy } as any }, { onConflict: "key" }),
       supabase.from("site_settings").upsert({ key: "page_terms_of_service", value: { content: pages.terms_of_service } as any }, { onConflict: "key" }),
       supabase.from("site_settings").upsert({ key: "page_payment_terms", value: { content: pages.payment_terms } as any }, { onConflict: "key" }),
