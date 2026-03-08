@@ -200,6 +200,7 @@ serve(async (req: Request) => {
       },
     });
 
+    // Send to buyer
     await client.send({
       from: fromEmail,
       to: body.to_email,
@@ -209,9 +210,43 @@ serve(async (req: Request) => {
       encoding: "8bit",
     });
 
-    await client.close();
+    console.log("Order notification sent successfully to buyer:", body.to_email);
 
-    console.log("Order notification sent successfully to:", body.to_email);
+    // Also send a copy to admin email (SMTP_USER is the admin)
+    if (body.type === "new_order" && smtpUser && smtpUser !== body.to_email) {
+      try {
+        const adminSubject = `[Admin] New Order Received - ${body.order_number}`;
+        const adminHtml = `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:640px;margin:0 auto;">
+<div style="background:linear-gradient(135deg,#1a365d,#2d4a7c);padding:24px;text-align:center;">
+<h1 style="color:#fff;margin:0;font-size:22px;">🛒 New Order Received</h1>
+</div>
+<div style="padding:24px;background:#fff;">
+<table style="width:100%;border-collapse:collapse;">
+<tr><td style="padding:8px 12px;border-bottom:1px solid #eee;font-weight:600;color:#555;width:140px;">Order Number</td><td style="padding:8px 12px;border-bottom:1px solid #eee;color:#333;">${body.order_number}</td></tr>
+<tr><td style="padding:8px 12px;border-bottom:1px solid #eee;font-weight:600;color:#555;">Customer</td><td style="padding:8px 12px;border-bottom:1px solid #eee;color:#333;">${stripHtml(body.buyer_name)}</td></tr>
+<tr><td style="padding:8px 12px;border-bottom:1px solid #eee;font-weight:600;color:#555;">Email</td><td style="padding:8px 12px;border-bottom:1px solid #eee;color:#333;">${stripHtml(body.to_email)}</td></tr>
+<tr><td style="padding:8px 12px;border-bottom:1px solid #eee;font-weight:600;color:#555;">Items</td><td style="padding:8px 12px;border-bottom:1px solid #eee;color:#333;">${body.items_count || body.items?.length || 'N/A'} items</td></tr>
+${body.subtotal != null ? `<tr><td style="padding:8px 12px;border-bottom:1px solid #eee;font-weight:600;color:#555;">Subtotal</td><td style="padding:8px 12px;border-bottom:1px solid #eee;color:#333;">₹${body.subtotal.toLocaleString()}</td></tr>` : ''}
+${body.tax != null ? `<tr><td style="padding:8px 12px;border-bottom:1px solid #eee;font-weight:600;color:#555;">Tax</td><td style="padding:8px 12px;border-bottom:1px solid #eee;color:#333;">₹${body.tax.toLocaleString()}</td></tr>` : ''}
+<tr><td style="padding:8px 12px;font-weight:700;color:#333;font-size:16px;">Total</td><td style="padding:8px 12px;font-weight:700;color:#e8590c;font-size:16px;">₹${body.order_total.toLocaleString()}</td></tr>
+</table>
+${body.gst_number ? `<p style="margin:12px 0 0;font-size:13px;color:#166534;background:#f0fdf4;padding:8px 12px;border-radius:6px;">GST: ${body.gst_number}${body.company_name ? ' | ' + body.company_name : ''}</p>` : ''}
+<p style="margin:16px 0 0;text-align:center;"><a href="${supabaseUrl.replace('/rest/v1','').replace('supabase.co','supabase.co')}" style="color:#e8590c;font-size:13px;">View in Admin Panel →</a></p>
+</div></div>`;
+
+        await client.send({
+          from: fromEmail,
+          to: smtpUser,
+          subject: adminSubject,
+          html: adminHtml,
+          content: "auto",
+          encoding: "8bit",
+        });
+        console.log("Admin order notification sent to:", smtpUser);
+      } catch (adminEmailErr) {
+        console.error("Failed to send admin email:", adminEmailErr);
+      }
+    }
 
     // Create admin notification
     try {
