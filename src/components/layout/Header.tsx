@@ -448,7 +448,7 @@ export function Header() {
               </DropdownMenu>
               <span className="w-px h-4 bg-primary-foreground/20" />
               {/* 10 visible categories */}
-              {categories.slice(0, 10).map((cat) => (
+              {categories.slice(0, 12).map((cat) => (
                 <Link
                   key={cat.id}
                   to={`/products?category=${cat.slug}`}
