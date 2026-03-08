@@ -514,7 +514,7 @@ export default function ProductDetail() {
                 </div>
 
                 {/* Price + Rating */}
-                <div className="flex items-center gap-4 mt-2">
+                <div className="flex items-center gap-4 mt-2 flex-wrap">
                   <div>
                     {getPriceLabel() && (
                       <span className="text-[10px] font-medium text-accent bg-accent/10 px-1.5 py-0.5 rounded mb-1 inline-block">
@@ -533,8 +533,8 @@ export default function ProductDetail() {
                       )}
                     </div>
                   </div>
+                  <ReviewsSummary productId={product.id} />
                 </div>
-                <ReviewsSummary productId={product.id} />
               </div>
 
               {/* Variant Selection */}
