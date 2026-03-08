@@ -87,6 +87,27 @@ export default function AdminSettings() {
     shipping_delivery: "",
   });
 
+  // Bottom Menu
+  interface BottomMenuItem {
+    type: "page" | "category";
+    id: string;
+    label: string;
+    icon: string;
+    path: string;
+    enabled: boolean;
+  }
+  const defaultPageItems: BottomMenuItem[] = [
+    { type: "page", id: "home", label: "Home", icon: "Home", path: "/", enabled: true },
+    { type: "page", id: "shop", label: "Shop", icon: "Grid3X3", path: "/products", enabled: true },
+    { type: "page", id: "cart", label: "Cart", icon: "ShoppingCart", path: "/checkout", enabled: true },
+    { type: "page", id: "account", label: "Account", icon: "User", path: "/dashboard", enabled: true },
+    { type: "page", id: "rfq", label: "RFQ", icon: "FileText", path: "/rfq", enabled: false },
+    { type: "page", id: "chat", label: "Chat", icon: "MessageSquare", path: "/chat", enabled: false },
+    { type: "page", id: "help", label: "Help", icon: "HelpCircle", path: "/help", enabled: false },
+    { type: "page", id: "track", label: "Track Order", icon: "Truck", path: "/track-order", enabled: false },
+  ];
+  const [bottomMenuItems, setBottomMenuItems] = useState<BottomMenuItem[]>(defaultPageItems);
+
 
   // Homepage Sections
   const [sections, setSections] = useState<HomepageSection[]>([]);
