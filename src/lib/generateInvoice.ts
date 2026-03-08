@@ -104,6 +104,15 @@ async function loadImageAsBase64(url: string): Promise<string | null> {
   }
 }
 
+async function getImageDimensions(base64: string): Promise<{ width: number; height: number }> {
+  return await new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve({ width: img.naturalWidth || img.width, height: img.naturalHeight || img.height });
+    img.onerror = () => reject(new Error("Failed to read image dimensions"));
+    img.src = base64;
+  });
+}
+
 export async function generateGSTInvoice(data: InvoiceData): Promise<jsPDF> {
   const doc = new jsPDF();
   const pw = doc.internal.pageSize.getWidth();
@@ -129,23 +138,36 @@ export async function generateGSTInvoice(data: InvoiceData): Promise<jsPDF> {
 
   // Logo
   let logoWidth = 0;
+  let hasHeaderLogo = false;
   if (data.store_logo_url) {
     const logoBase64 = await loadImageAsBase64(data.store_logo_url);
     if (logoBase64) {
       try {
-        doc.addImage(logoBase64, "PNG", m, y, 18, 18);
-        logoWidth = 22;
-      } catch { /* skip logo */ }
+        const { width: rawW, height: rawH } = await getImageDimensions(logoBase64);
+        const maxLogoW = 32;
+        const maxLogoH = 18;
+        const ratio = rawW > 0 && rawH > 0 ? Math.min(maxLogoW / rawW, maxLogoH / rawH) : 1;
+        const drawW = rawW > 0 ? rawW * ratio : 24;
+        const drawH = rawH > 0 ? rawH * ratio : 12;
+        const drawY = y + (18 - drawH) / 2;
+
+        doc.addImage(logoBase64, "PNG", m, drawY, drawW, drawH);
+        logoWidth = drawW + 4;
+        hasHeaderLogo = true;
+      } catch {
+        /* skip logo */
+      }
     }
   }
 
-  // Company Name next to logo
-  const nameX = m + logoWidth;
-  doc.setFontSize(14);
-  doc.setFont("helvetica", "bold");
-  doc.setTextColor(brandColor[0], brandColor[1], brandColor[2]);
-  doc.text(storeName, nameX, y + 6);
-  // Small tagline removed per user request
+  // Company Name (only when logo is missing)
+  if (!hasHeaderLogo) {
+    const nameX = m + logoWidth;
+    doc.setFontSize(14);
+    doc.setFont("helvetica", "bold");
+    doc.setTextColor(brandColor[0], brandColor[1], brandColor[2]);
+    doc.text(storeName, nameX, y + 6);
+  }
 
   // "Original Copy" right side
   doc.setFontSize(7);
