@@ -594,14 +594,14 @@ export default function AdminSettings() {
                 <Separator />
 
                 <div>
-                  <h3 className="font-semibold text-sm mb-3">Categories</h3>
-                  <p className="text-xs text-muted-foreground mb-3">Check categories to add them as bottom menu items. They will link to <code>/products?category=slug</code></p>
-                  <div className="space-y-3 max-h-64 overflow-y-auto">
-                    {categories.map((cat) => {
+                  <h3 className="font-semibold text-sm mb-3">Categories (Parent Only)</h3>
+                  <p className="text-xs text-muted-foreground mb-3">Check categories to add them to the bottom menu.</p>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    {categories.filter(cat => !(cat as any).parent_id).map((cat) => {
                       const catItem = bottomMenuSettings.items.find(i => i.id === `cat-${cat.id}`);
                       const isEnabled = !!catItem?.enabled;
                       return (
-                        <div key={cat.id} className="flex items-center gap-3 p-2 rounded-lg border border-border hover:bg-secondary/30 transition-colors">
+                        <div key={cat.id} className="flex items-center gap-2 p-2 rounded-lg border border-border hover:bg-secondary/30 transition-colors">
                           <Checkbox
                             checked={isEnabled}
                             onCheckedChange={(checked) => {
@@ -628,10 +628,7 @@ export default function AdminSettings() {
                               });
                             }}
                           />
-                          <div className="flex-1">
-                            <p className="text-sm font-medium">{cat.name}</p>
-                            <p className="text-xs text-muted-foreground">/products?category={(cat as any).slug || cat.id}</p>
-                          </div>
+                          <p className="text-sm font-medium truncate flex-1">{cat.name}</p>
                         </div>
                       );
                     })}
