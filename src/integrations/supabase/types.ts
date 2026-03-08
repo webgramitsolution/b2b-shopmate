@@ -1239,6 +1239,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "rfq_items_rfq_id_fkey"
+            columns: ["rfq_id"]
+            isOneToOne: false
+            referencedRelation: "rfq_requests_user"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "rfq_items_variation_id_fkey"
             columns: ["variation_id"]
             isOneToOne: false
@@ -1404,7 +1411,113 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      rfq_requests_user: {
+        Row: {
+          attachments: string[] | null
+          bulk_discount: number | null
+          buyer_type: Database["public"]["Enums"]["app_role"] | null
+          category: string | null
+          company_name: string | null
+          created_at: string | null
+          delivery_timeline: string | null
+          email: string | null
+          full_name: string | null
+          gst_amount: number | null
+          gst_number: string | null
+          id: string | null
+          message: string | null
+          payment_terms: string | null
+          phone: string | null
+          product_id: string | null
+          product_name: string | null
+          quantity: number | null
+          quotation_pdf_url: string | null
+          quoted_at: string | null
+          quoted_price: number | null
+          rfq_number: string | null
+          shipping_cost: number | null
+          status: Database["public"]["Enums"]["rfq_status"] | null
+          target_price: number | null
+          total_amount: number | null
+          unit_price: number | null
+          updated_at: string | null
+          user_id: string | null
+          validity_days: number | null
+        }
+        Insert: {
+          attachments?: string[] | null
+          bulk_discount?: number | null
+          buyer_type?: Database["public"]["Enums"]["app_role"] | null
+          category?: string | null
+          company_name?: string | null
+          created_at?: string | null
+          delivery_timeline?: string | null
+          email?: string | null
+          full_name?: string | null
+          gst_amount?: number | null
+          gst_number?: string | null
+          id?: string | null
+          message?: string | null
+          payment_terms?: string | null
+          phone?: string | null
+          product_id?: string | null
+          product_name?: string | null
+          quantity?: number | null
+          quotation_pdf_url?: string | null
+          quoted_at?: string | null
+          quoted_price?: number | null
+          rfq_number?: string | null
+          shipping_cost?: number | null
+          status?: Database["public"]["Enums"]["rfq_status"] | null
+          target_price?: number | null
+          total_amount?: number | null
+          unit_price?: number | null
+          updated_at?: string | null
+          user_id?: string | null
+          validity_days?: number | null
+        }
+        Update: {
+          attachments?: string[] | null
+          bulk_discount?: number | null
+          buyer_type?: Database["public"]["Enums"]["app_role"] | null
+          category?: string | null
+          company_name?: string | null
+          created_at?: string | null
+          delivery_timeline?: string | null
+          email?: string | null
+          full_name?: string | null
+          gst_amount?: number | null
+          gst_number?: string | null
+          id?: string | null
+          message?: string | null
+          payment_terms?: string | null
+          phone?: string | null
+          product_id?: string | null
+          product_name?: string | null
+          quantity?: number | null
+          quotation_pdf_url?: string | null
+          quoted_at?: string | null
+          quoted_price?: number | null
+          rfq_number?: string | null
+          shipping_cost?: number | null
+          status?: Database["public"]["Enums"]["rfq_status"] | null
+          target_price?: number | null
+          total_amount?: number | null
+          unit_price?: number | null
+          updated_at?: string | null
+          user_id?: string | null
+          validity_days?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rfq_requests_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       get_user_buyer_type: {
