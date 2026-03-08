@@ -161,9 +161,33 @@ export default function AdminSettings() {
     }
 
     setSections(sectionsRes.data || []);
-    setCategories(catsRes.data || []);
+    const loadedCats = catsRes.data || [];
+    setCategories(loadedCats);
 
-    
+    // Load bottom menu - merge saved items with defaults + parent categories
+    const parentCats = loadedCats.filter((c: Category) => !c.parent_id);
+    if (bottomMenuRes.data?.value) {
+      const saved = (bottomMenuRes.data.value as any).items as BottomMenuItem[];
+      if (saved && Array.isArray(saved)) {
+        // Merge: keep saved state, add any new page defaults or new parent categories
+        const savedIds = new Set(saved.map((i: BottomMenuItem) => i.id));
+        const merged = [...saved];
+        defaultPageItems.forEach(p => { if (!savedIds.has(p.id)) merged.push(p); });
+        parentCats.forEach((c: Category) => {
+          if (!savedIds.has(`cat-${c.id}`)) {
+            merged.push({ type: "category", id: `cat-${c.id}`, label: c.name, icon: "Grid3X3", path: `/products?category=${c.slug || c.id}`, enabled: false });
+          }
+        });
+        setBottomMenuItems(merged);
+      }
+    } else {
+      // First time: build from defaults + parent categories
+      const catItems: BottomMenuItem[] = parentCats.map((c: Category) => ({
+        type: "category" as const, id: `cat-${c.id}`, label: c.name, icon: "Grid3X3", path: `/products?category=${c.slug || c.id}`, enabled: false,
+      }));
+      setBottomMenuItems([...defaultPageItems, ...catItems]);
+    }
+
     // Load CMS pages
     setPages({
       privacy_policy: (pageResults[0]?.data?.value as any)?.content || "",
