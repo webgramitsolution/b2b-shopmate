@@ -52,9 +52,8 @@ export default function Checkout() {
 
     try {
       // Create order
-      const billingCompany = (formData.get("billingCompany") as string)?.trim();
-      const shippingCompany = (formData.get("company") as string)?.trim();
       const fullName = (formData.get("fullName") as string)?.trim();
+      const shippingCompany = (formData.get("company") as string)?.trim();
       const phone = (formData.get("phone") as string)?.trim();
       const email = (user.email || profile?.email || "").trim();
       const address = (formData.get("address") as string)?.trim();
@@ -62,6 +61,17 @@ export default function Checkout() {
       const state = (formData.get("state") as string)?.trim();
       const postalCode = (formData.get("postalCode") as string)?.trim();
       const country = (formData.get("country") as string)?.trim();
+
+      // Billing fields - use shipping data if same
+      const billingFullName = billingSameAsShipping ? fullName : (formData.get("billingFullName") as string)?.trim() || fullName;
+      const billingCompany = billingSameAsShipping ? shippingCompany : (formData.get("billingCompany") as string)?.trim();
+      const billingPhone = billingSameAsShipping ? phone : (formData.get("billingPhone") as string)?.trim() || phone;
+      const billingEmail = billingSameAsShipping ? email : (formData.get("billingEmail") as string)?.trim() || email;
+      const billingAddress = billingSameAsShipping ? address : (formData.get("billingAddress") as string)?.trim() || address;
+      const billingCity = billingSameAsShipping ? city : (formData.get("billingCity") as string)?.trim() || city;
+      const billingState = billingSameAsShipping ? state : (formData.get("billingState") as string)?.trim() || state;
+      const billingPostalCode = billingSameAsShipping ? postalCode : (formData.get("billingPostalCode") as string)?.trim() || postalCode;
+      const billingCountry = billingSameAsShipping ? country : (formData.get("billingCountry") as string)?.trim() || country;
       const gstNumber = (formData.get("gstNumber") as string)?.trim();
 
       const orderData: Omit<OrderInsert, "order_number"> = {
@@ -82,14 +92,14 @@ export default function Checkout() {
           phone,
         } as unknown as Database["public"]["Tables"]["orders"]["Row"]["shipping_address"],
         billing_address: {
-          full_name: fullName,
-          email,
-          phone,
-          address,
-          city,
-          state,
-          postal_code: postalCode,
-          country,
+          full_name: billingFullName,
+          email: billingEmail,
+          phone: billingPhone,
+          address: billingAddress,
+          city: billingCity,
+          state: billingState,
+          postal_code: billingPostalCode,
+          country: billingCountry,
           company_name: billingCompany || shippingCompany,
           company: billingCompany || shippingCompany,
           gst_number: gstNumber,
