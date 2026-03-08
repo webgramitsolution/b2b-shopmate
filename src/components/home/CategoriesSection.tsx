@@ -169,8 +169,8 @@ export function CategoriesSection({ onFetchStatus, displayLimit = 8 }: Categorie
         </div>
 
         {loading ? (
-          <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-11 gap-3">
-            {[...Array(11)].map((_, i) => (
+          <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-8 gap-3">
+            {[...Array(Math.min(limit, 8))].map((_, i) => (
               <div key={i} className="flex flex-col items-center gap-2 p-3">
                 <Skeleton className="w-12 h-12 rounded-full" />
                 <Skeleton className="h-3 w-14" />
@@ -179,13 +179,13 @@ export function CategoriesSection({ onFetchStatus, displayLimit = 8 }: Categorie
           </div>
         ) : (
           <>
-            {/* Desktop: 8 in single row */}
+            {/* Desktop */}
             <div className="hidden md:block">
-              <div className="grid grid-cols-8 gap-2">
-                {topRow.map((cat, idx) => renderCard(cat as Category, idx))}
+              <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${desktopCols}, minmax(0, 1fr))` }}>
+                {allDisplay.map((cat, idx) => renderCard(cat as Category, idx))}
               </div>
             </div>
-            {/* Mobile: 4 cols, show 20 */}
+            {/* Mobile: 4 cols */}
             <div className="md:hidden grid grid-cols-4 gap-2">
               {mobileCategories.map((cat, idx) => renderCard(cat as Category, idx))}
             </div>
