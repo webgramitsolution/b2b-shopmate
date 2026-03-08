@@ -241,7 +241,7 @@ export function ProductTabs({ product, selectedSize, selectedColor, currentMoq }
                   className="text-sm"
                 />
                 <div className="flex gap-2">
-                  <Button size="sm" onClick={handleSubmitReview} disabled={submitting}>
+                  <Button size="sm" onClick={handleSubmitReview} disabled={submitting || reviewRating === 0}>
                     {submitting ? "Submitting..." : "Submit Review"}
                   </Button>
                   <Button size="sm" variant="ghost" onClick={() => setShowReviewForm(false)}>
