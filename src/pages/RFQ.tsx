@@ -26,6 +26,8 @@ export default function RFQ() {
   const [buyerType, setBuyerType] = useState("");
   const [attachments, setAttachments] = useState<File[]>([]);
   const [isUploading, setIsUploading] = useState(false);
+  const [honeypot, setHoneypot] = useState("");
+  const [lastSubmitTime, setLastSubmitTime] = useState(0);
   const formRef = useRef<HTMLFormElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -92,6 +94,23 @@ export default function RFQ() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    // Honeypot bot detection
+    if (honeypot) {
+      setSubmitted(true);
+      return;
+    }
+
+    // Client-side rate limiting (1 submission per 60 seconds)
+    const now = Date.now();
+    if (now - lastSubmitTime < 60000) {
+      toast({
+        title: "Please wait",
+        description: "You can submit another RFQ after 1 minute.",
+        variant: "destructive",
+      });
+      return;
+    }
     
     if (rfqItems.length === 0) {
       toast({
@@ -103,6 +122,7 @@ export default function RFQ() {
     }
 
     setIsSubmitting(true);
+    setLastSubmitTime(now);
 
     try {
       const form = formRef.current;
@@ -397,6 +417,19 @@ export default function RFQ() {
               <div className="bg-card rounded-2xl shadow-card border border-border p-8">
                 <h2 className="text-xl font-bold text-foreground mb-6">Contact Information</h2>
                 <form ref={formRef} onSubmit={handleSubmit} className="space-y-6">
+                  {/* Honeypot field - hidden from users, catches bots */}
+                  <div className="absolute opacity-0 pointer-events-none -z-10" aria-hidden="true" tabIndex={-1}>
+                    <label htmlFor="website_url">Website</label>
+                    <input
+                      type="text"
+                      id="website_url"
+                      name="website_url"
+                      value={honeypot}
+                      onChange={(e) => setHoneypot(e.target.value)}
+                      tabIndex={-1}
+                      autoComplete="off"
+                    />
+                  </div>
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label htmlFor="name">Full Name *</Label>
