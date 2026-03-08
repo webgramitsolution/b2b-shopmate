@@ -143,7 +143,7 @@ export default function AdminOffers() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-foreground">Available Offers</h1>
-          <p className="text-sm text-muted-foreground">Manage GST, BULK, SAVE offers shown on product pages</p>
+          
         </div>
         <Dialog open={dialogOpen} onOpenChange={(v) => { setDialogOpen(v); if (!v) resetForm(); }}>
           <DialogTrigger asChild>
