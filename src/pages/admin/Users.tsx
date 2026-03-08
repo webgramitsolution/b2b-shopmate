@@ -186,9 +186,6 @@
            <h1 className="text-2xl md:text-3xl font-display font-bold text-foreground">
              User Management
            </h1>
-           <p className="text-muted-foreground">
-             Create and manage Shop and Retail buyer accounts
-           </p>
          </div>
         <Button 
           onClick={() => navigate("/admin/users/new")}

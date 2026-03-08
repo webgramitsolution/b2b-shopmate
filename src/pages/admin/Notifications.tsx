@@ -157,7 +157,7 @@ export default function AdminNotifications() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl md:text-3xl font-display font-bold text-foreground">Notifications</h1>
-          <p className="text-muted-foreground">Stay updated with system activities</p>
+          
         </div>
         {unreadCount > 0 && (
           <Button variant="outline" onClick={markAllAsRead}>
