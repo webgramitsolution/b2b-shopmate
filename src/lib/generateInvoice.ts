@@ -64,8 +64,33 @@ function formatINR(amount: number): string {
 }
 
 async function loadImageAsBase64(url: string): Promise<string | null> {
+  // Method 1: Image element with crossOrigin (works best for Supabase storage)
   try {
-    const response = await fetch(url, { mode: "cors" });
+    const result = await new Promise<string | null>((resolve) => {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        try {
+          const canvas = document.createElement("canvas");
+          canvas.width = img.width;
+          canvas.height = img.height;
+          const ctx = canvas.getContext("2d");
+          ctx?.drawImage(img, 0, 0);
+          resolve(canvas.toDataURL("image/png"));
+        } catch {
+          resolve(null);
+        }
+      };
+      img.onerror = () => resolve(null);
+      // Add cache-bust to avoid stale CORS preflight
+      img.src = url + (url.includes("?") ? "&" : "?") + "t=" + Date.now();
+    });
+    if (result) return result;
+  } catch { /* continue to fallback */ }
+
+  // Method 2: fetch with no-cors mode and blob
+  try {
+    const response = await fetch(url);
     if (!response.ok) return null;
     const blob = await response.blob();
     return new Promise((resolve) => {
@@ -75,25 +100,7 @@ async function loadImageAsBase64(url: string): Promise<string | null> {
       reader.readAsDataURL(blob);
     });
   } catch {
-    // Fallback: try loading via Image element
-    try {
-      return await new Promise((resolve) => {
-        const img = new Image();
-        img.crossOrigin = "anonymous";
-        img.onload = () => {
-          const canvas = document.createElement("canvas");
-          canvas.width = img.width;
-          canvas.height = img.height;
-          const ctx = canvas.getContext("2d");
-          ctx?.drawImage(img, 0, 0);
-          resolve(canvas.toDataURL("image/png"));
-        };
-        img.onerror = () => resolve(null);
-        img.src = url;
-      });
-    } catch {
-      return null;
-    }
+    return null;
   }
 }
 
