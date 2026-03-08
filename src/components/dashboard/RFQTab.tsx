@@ -62,9 +62,8 @@ export function RFQTab() {
     try {
       // Fetch RFQ requests
       const { data: rfqData, error } = await supabase
-        .from("rfq_requests")
+        .from("rfq_requests_user" as any)
         .select("*")
-        .eq("user_id", user.id)
         .order("created_at", { ascending: false });
 
       if (error) throw error;
