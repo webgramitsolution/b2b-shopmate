@@ -113,13 +113,34 @@ export default function Checkout() {
       });
 
       if (orderError) {
+        let serverMessage = "";
         const errorContext = (orderError as any).context;
         if (errorContext && typeof errorContext.json === "function") {
-          const serverError = await errorContext.json();
-          throw new Error(serverError?.error || "Failed to place order");
+          try {
+            const serverError = await errorContext.json();
+            serverMessage = serverError?.error || "";
+          } catch {}
         }
 
-        throw new Error(orderError.message || "Failed to place order");
+        // Check for auth errors - prompt re-login
+        const isAuthError =
+          serverMessage.toLowerCase().includes("unauthorized") ||
+          serverMessage.toLowerCase().includes("invalid authentication") ||
+          orderError.message?.toLowerCase().includes("unauthorized") ||
+          (errorContext?.status === 401);
+
+        if (isAuthError) {
+          toast({
+            title: "Session Expired",
+            description: "Your session has expired. Please log in again.",
+            variant: "destructive",
+          });
+          await supabase.auth.signOut();
+          navigate("/login");
+          return;
+        }
+
+        throw new Error(serverMessage || orderError.message || "Failed to place order");
       }
 
       if (!orderResult?.success) {
