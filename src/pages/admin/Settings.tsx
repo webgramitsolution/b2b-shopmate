@@ -506,7 +506,7 @@ export default function AdminSettings() {
           <Card className="shadow-card">
             <CardHeader>
               <CardTitle className="flex items-center gap-2"><Truck className="h-5 w-5" /> Shipping Configuration</CardTitle>
-              <CardDescription>Configure shipping rates and options</CardDescription>
+              
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="flex items-center justify-between">
