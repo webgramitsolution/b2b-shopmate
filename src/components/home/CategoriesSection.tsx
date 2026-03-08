@@ -43,6 +43,8 @@ export function CategoriesSection({ onFetchStatus, displayLimit = 8 }: Categorie
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [showSection, setShowSection] = useState(true);
+  const [limit, setLimit] = useState(displayLimit);
+  const [showSection, setShowSection] = useState(true);
 
   useEffect(() => {
     let isMounted = true;
