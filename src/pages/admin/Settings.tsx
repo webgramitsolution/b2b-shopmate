@@ -29,6 +29,8 @@ interface HomepageSection {
 interface Category {
   id: string;
   name: string;
+  slug?: string;
+  parent_id?: string | null;
 }
 
 export default function AdminSettings() {
@@ -114,7 +116,7 @@ export default function AdminSettings() {
       supabase.from("site_settings").select("*").eq("key", "homepage").maybeSingle(),
       supabase.from("site_settings").select("*").eq("key", "store").maybeSingle(),
       supabase.from("homepage_sections").select("*").order("sort_order"),
-      supabase.from("categories").select("id, name, slug").eq("is_active", true).order("name"),
+      supabase.from("categories").select("id, name, slug, parent_id").eq("is_active", true).order("name"),
       supabase.from("site_settings").select("value").eq("key", "bottom_menu").maybeSingle(),
       supabase.from("site_settings").select("value").eq("key", "page_privacy_policy").maybeSingle(),
       supabase.from("site_settings").select("value").eq("key", "page_terms_of_service").maybeSingle(),
@@ -569,11 +571,11 @@ export default function AdminSettings() {
               <CardContent className="space-y-4">
                 <div>
                   <h3 className="font-semibold text-sm mb-3">Pages</h3>
-                  <div className="space-y-3">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     {bottomMenuSettings.items
                       .filter(item => item.type === "page")
                       .map((item) => (
-                        <div key={item.id} className="flex items-center gap-3 p-2 rounded-lg border border-border hover:bg-secondary/30 transition-colors">
+                        <div key={item.id} className="flex items-center gap-2 p-2 rounded-lg border border-border hover:bg-secondary/30 transition-colors">
                           <Checkbox
                             checked={item.enabled}
                             onCheckedChange={(checked) => {
@@ -582,20 +584,10 @@ export default function AdminSettings() {
                               }));
                             }}
                           />
-                          <div className="flex-1">
-                            <p className="text-sm font-medium">{item.label}</p>
-                            <p className="text-xs text-muted-foreground">{item.path}</p>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-medium truncate">{item.label}</p>
+                            <p className="text-[10px] text-muted-foreground truncate">{item.path}</p>
                           </div>
-                          <Input
-                            value={item.label}
-                            onChange={(e) => {
-                              setBottomMenuSettings(prev => ({
-                                items: prev.items.map(i => i.id === item.id ? { ...i, label: e.target.value } : i),
-                              }));
-                            }}
-                            className="w-28 h-8 text-xs"
-                            placeholder="Label"
-                          />
                         </div>
                       ))}
                   </div>
@@ -604,14 +596,14 @@ export default function AdminSettings() {
                 <Separator />
 
                 <div>
-                  <h3 className="font-semibold text-sm mb-3">Categories</h3>
-                  <p className="text-xs text-muted-foreground mb-3">Check categories to add them as bottom menu items. They will link to <code>/products?category=slug</code></p>
-                  <div className="space-y-3 max-h-64 overflow-y-auto">
-                    {categories.map((cat) => {
+                  <h3 className="font-semibold text-sm mb-3">Categories (Parent Only)</h3>
+                  <p className="text-xs text-muted-foreground mb-3">Check categories to add them to the bottom menu.</p>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    {categories.filter(cat => !(cat as any).parent_id).map((cat) => {
                       const catItem = bottomMenuSettings.items.find(i => i.id === `cat-${cat.id}`);
                       const isEnabled = !!catItem?.enabled;
                       return (
-                        <div key={cat.id} className="flex items-center gap-3 p-2 rounded-lg border border-border hover:bg-secondary/30 transition-colors">
+                        <div key={cat.id} className="flex items-center gap-2 p-2 rounded-lg border border-border hover:bg-secondary/30 transition-colors">
                           <Checkbox
                             checked={isEnabled}
                             onCheckedChange={(checked) => {
@@ -638,10 +630,7 @@ export default function AdminSettings() {
                               });
                             }}
                           />
-                          <div className="flex-1">
-                            <p className="text-sm font-medium">{cat.name}</p>
-                            <p className="text-xs text-muted-foreground">/products?category={(cat as any).slug || cat.id}</p>
-                          </div>
+                          <p className="text-sm font-medium truncate flex-1">{cat.name}</p>
                         </div>
                       );
                     })}
