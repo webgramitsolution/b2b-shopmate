@@ -47,7 +47,7 @@ export function ProductTabs({ product, selectedSize, selectedColor, currentMoq }
   const [reviews, setReviews] = useState<Review[]>([]);
   const [customTabs, setCustomTabs] = useState<CustomTab[]>([]);
   const [showReviewForm, setShowReviewForm] = useState(false);
-  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewRating, setReviewRating] = useState(0);
   const [reviewText, setReviewText] = useState("");
   const [reviewerName, setReviewerName] = useState("");
   const [submitting, setSubmitting] = useState(false);
