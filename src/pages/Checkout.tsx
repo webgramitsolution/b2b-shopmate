@@ -390,6 +390,58 @@ export default function Checkout() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">
+                    <div className="flex items-center space-x-2">
+                      <Checkbox
+                        id="billingSame"
+                        checked={billingSameAsShipping}
+                        onCheckedChange={(checked) => setBillingSameAsShipping(checked === true)}
+                      />
+                      <Label htmlFor="billingSame" className="text-sm font-medium cursor-pointer">
+                        Billing address same as shipping
+                      </Label>
+                    </div>
+
+                    {!billingSameAsShipping && (
+                      <>
+                        <div className="grid sm:grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                            <Label htmlFor="billingFullName">Full Name *</Label>
+                            <Input id="billingFullName" name="billingFullName" required />
+                          </div>
+                          <div className="space-y-2">
+                            <Label htmlFor="billingPhone">Phone</Label>
+                            <Input id="billingPhone" name="billingPhone" type="tel" />
+                          </div>
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="billingEmail">Email</Label>
+                          <Input id="billingEmail" name="billingEmail" type="email" defaultValue={user?.email || ""} />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="billingAddress">Address *</Label>
+                          <Input id="billingAddress" name="billingAddress" required />
+                        </div>
+                        <div className="grid sm:grid-cols-3 gap-4">
+                          <div className="space-y-2">
+                            <Label htmlFor="billingCity">City *</Label>
+                            <Input id="billingCity" name="billingCity" required />
+                          </div>
+                          <div className="space-y-2">
+                            <Label htmlFor="billingState">State *</Label>
+                            <Input id="billingState" name="billingState" required />
+                          </div>
+                          <div className="space-y-2">
+                            <Label htmlFor="billingPostalCode">Postal Code *</Label>
+                            <Input id="billingPostalCode" name="billingPostalCode" required />
+                          </div>
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="billingCountry">Country *</Label>
+                          <Input id="billingCountry" name="billingCountry" defaultValue="India" required />
+                        </div>
+                      </>
+                    )}
+
                     <div className="grid sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label htmlFor="billingCompany">Company Name (Optional)</Label>
@@ -406,6 +458,7 @@ export default function Checkout() {
                           id="gstNumber"
                           name="gstNumber"
                           placeholder="For GST invoice"
+                          defaultValue={profile?.gst_number || ""}
                         />
                         <p className="text-xs text-muted-foreground">Enter GST number for a GST-compliant invoice</p>
                       </div>

@@ -119,10 +119,7 @@ export async function generateGSTInvoice(data: InvoiceData): Promise<jsPDF> {
   doc.setFont("helvetica", "bold");
   doc.setTextColor(brandColor[0], brandColor[1], brandColor[2]);
   doc.text(storeName, nameX, y + 6);
-  doc.setFontSize(7);
-  doc.setFont("helvetica", "normal");
-  doc.setTextColor(100, 100, 100);
-  doc.text("B2B Industrial Marketplace", nameX, y + 11);
+  // Small tagline removed per user request
 
   // "Original Copy" right side
   doc.setFontSize(7);

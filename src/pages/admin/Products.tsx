@@ -226,6 +226,8 @@ export default function AdminProducts() {
             
             if (header === "images" || header === "features") {
               product[header] = value ? value.split(";").filter(Boolean) : [];
+            } else if (header === "hsn_code") {
+              product[header] = value || null;
             } else if (header === "shop_price" || header === "retail_price" || header === "stock_quantity") {
               product[header] = value ? parseFloat(value) : 0;
             } else if (header === "shop_moq" || header === "retail_moq") {
