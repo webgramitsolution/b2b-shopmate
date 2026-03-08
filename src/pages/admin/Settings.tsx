@@ -387,7 +387,7 @@ export default function AdminSettings() {
                 <div className="flex items-center justify-between">
                   <div>
                     <CardTitle>Product Sections</CardTitle>
-                    <CardDescription>Add custom product sections to the homepage (like "Featured Products")</CardDescription>
+                    
                   </div>
                   <Button onClick={addSection} size="sm" className="bg-accent hover:bg-accent-hover">
                     <Plus className="h-4 w-4 mr-1" /> Add Section
