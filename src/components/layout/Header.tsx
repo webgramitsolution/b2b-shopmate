@@ -27,6 +27,11 @@ interface Category {
   slug: string;
 }
 
+interface BottomMenuItem {
+  type: "page" | "category";
+  id: string;
+  enabled: boolean;
+}
 export function Header() {
   const [isOpen, setIsOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false); // kept for potential future use
