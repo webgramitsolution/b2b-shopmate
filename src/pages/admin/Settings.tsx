@@ -113,6 +113,7 @@ export default function AdminSettings() {
       setHomepageSettings({
         show_categories: v.show_categories ?? true,
         hide_category_title_with_banner: v.hide_category_title_with_banner ?? false,
+        category_display_limit: v.category_display_limit ?? 8,
       });
     }
 
