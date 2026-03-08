@@ -94,6 +94,23 @@ export default function RFQ() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    // Honeypot bot detection
+    if (honeypot) {
+      setSubmitted(true);
+      return;
+    }
+
+    // Client-side rate limiting (1 submission per 60 seconds)
+    const now = Date.now();
+    if (now - lastSubmitTime < 60000) {
+      toast({
+        title: "Please wait",
+        description: "You can submit another RFQ after 1 minute.",
+        variant: "destructive",
+      });
+      return;
+    }
     
     if (rfqItems.length === 0) {
       toast({
@@ -105,6 +122,7 @@ export default function RFQ() {
     }
 
     setIsSubmitting(true);
+    setLastSubmitTime(now);
 
     try {
       const form = formRef.current;
