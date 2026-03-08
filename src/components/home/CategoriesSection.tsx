@@ -154,7 +154,7 @@ export function CategoriesSection({ onFetchStatus, displayLimit = 8 }: Categorie
     );
   };
 
-  const mobileCategories = displayCategories.slice(0, 8);
+  const mobileCategories = allDisplay;
 
   return (
     <section className="py-6 sm:py-8 bg-background">
