@@ -533,7 +533,7 @@ export default function AdminSettings() {
           <Card className="shadow-card">
             <CardHeader>
               <CardTitle className="flex items-center gap-2"><Palette className="h-5 w-5" /> Appearance Settings</CardTitle>
-              <CardDescription>Customize the look and feel of your store</CardDescription>
+              
             </CardHeader>
             <CardContent>
               <div className="text-center py-8 text-muted-foreground">
