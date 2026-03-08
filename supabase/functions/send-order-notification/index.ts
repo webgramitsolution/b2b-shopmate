@@ -248,6 +248,8 @@ ${body.gst_number ? `<p style="margin:12px 0 0;font-size:13px;color:#166534;back
       }
     }
 
+    await client.close();
+
     // Create admin notification
     try {
       const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
