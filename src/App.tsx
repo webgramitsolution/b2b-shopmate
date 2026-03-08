@@ -109,6 +109,7 @@ const App = () => (
           <BottomNavigation />
         </BrowserRouter>
       </TooltipProvider>
+      </CartProvider>
     </AuthProvider>
   </QueryClientProvider>
 );
