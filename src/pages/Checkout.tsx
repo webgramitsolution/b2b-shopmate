@@ -19,9 +19,6 @@ import { CouponInput } from "@/components/checkout/CouponInput";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { Database } from "@/integrations/supabase/types";
 
-type OrderInsert = Database["public"]["Tables"]["orders"]["Insert"];
-type InvoiceInsert = Database["public"]["Tables"]["invoices"]["Insert"];
-
 export default function Checkout() {
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -74,14 +71,7 @@ export default function Checkout() {
       const billingCountry = billingSameAsShipping ? country : (formData.get("billingCountry") as string)?.trim() || country;
       const gstNumber = (formData.get("gstNumber") as string)?.trim();
 
-      const orderData: Omit<OrderInsert, "order_number"> = {
-        user_id: user.id,
-        buyer_type: (role === "shop" ? "shop" : "retail") as "admin" | "shop" | "retail",
-        subtotal,
-        tax,
-        shipping,
-        total,
-        shipping_address: {
+      const shippingAddr = {
           full_name: fullName,
           company: shippingCompany,
           address,
@@ -90,8 +80,9 @@ export default function Checkout() {
           postal_code: postalCode,
           country,
           phone,
-        } as unknown as Database["public"]["Tables"]["orders"]["Row"]["shipping_address"],
-        billing_address: {
+        };
+
+      const billingAddr = {
           full_name: billingFullName,
           email: billingEmail,
           phone: billingPhone,
@@ -103,52 +94,28 @@ export default function Checkout() {
           company_name: billingCompany || shippingCompany,
           company: billingCompany || shippingCompany,
           gst_number: gstNumber,
-        } as unknown as Database["public"]["Tables"]["orders"]["Row"]["billing_address"],
-        notes: formData.get("notes") as string || null,
-      };
+        };
 
-      const { data: order, error: orderError } = await supabase
-        .from("orders")
-        .insert(orderData as OrderInsert)
-        .select()
-        .single();
+      // Use server-side order creation for price integrity
+      const { data: orderResult, error: orderError } = await supabase.functions.invoke("create-order", {
+        body: {
+          items: items.map((item) => ({
+            product_id: item.product_id,
+            variation_id: item.variation_id || null,
+            quantity: item.quantity,
+          })),
+          buyer_type: role === "shop" ? "shop" : "retail",
+          shipping_address: shippingAddr,
+          billing_address: billingAddr,
+          notes: formData.get("notes") as string || null,
+          coupon_id: appliedCoupon?.id || null,
+        },
+      });
 
       if (orderError) throw orderError;
+      if (!orderResult?.success) throw new Error(orderResult?.error || "Order creation failed");
 
-      // Create order items
-      const orderItems = items.map((item) => ({
-        order_id: order.id,
-        product_id: item.product_id,
-        variation_id: item.variation_id,
-        product_name: item.product?.name || "Unknown",
-        variation_details: item.variation
-          ? [item.variation.size, item.variation.color].filter(Boolean).join(" / ")
-          : null,
-        quantity: item.quantity,
-        unit_price: getItemPrice(item),
-        total_price: getItemPrice(item) * item.quantity,
-      }));
-
-      const { error: itemsError } = await supabase
-        .from("order_items")
-        .insert(orderItems);
-
-      if (itemsError) throw itemsError;
-
-      // Create invoice
-      const invoiceData: Omit<InvoiceInsert, "invoice_number"> = {
-        order_id: order.id,
-        user_id: user.id,
-        amount: subtotal,
-        tax,
-        total,
-      };
-
-      const { error: invoiceError } = await supabase
-        .from("invoices")
-        .insert(invoiceData as InvoiceInsert);
-
-      if (invoiceError) throw invoiceError;
+      const order = orderResult.order;
 
       // Set order placed FIRST to prevent empty cart flash
       setOrderNumber(order.order_number);
@@ -165,10 +132,10 @@ export default function Checkout() {
             to_email: user.email,
             buyer_name: formData.get("fullName") as string || profile?.full_name || "Customer",
             order_number: order.order_number,
-            order_total: total,
-            subtotal,
-            tax,
-            shipping,
+            order_total: order.total,
+            subtotal: order.subtotal,
+            tax: order.tax,
+            shipping: order.shipping,
             items_count: items.length,
             gst_number: formData.get("gstNumber") as string || undefined,
             company_name: formData.get("billingCompany") as string || undefined,
