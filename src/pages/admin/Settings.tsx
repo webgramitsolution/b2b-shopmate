@@ -473,7 +473,7 @@ export default function AdminSettings() {
           <Card className="shadow-card">
             <CardHeader>
               <CardTitle className="flex items-center gap-2"><Bell className="h-5 w-5" /> Notification Preferences</CardTitle>
-              <CardDescription>Configure how you receive notifications</CardDescription>
+              
             </CardHeader>
             <CardContent className="space-y-6">
               {[
