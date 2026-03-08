@@ -36,6 +36,7 @@ const defaultCategories = [
 
 interface CategoriesSectionProps {
   onFetchStatus?: (section: string, failed: boolean) => void;
+  displayLimit?: number;
 }
 
 export function CategoriesSection({ onFetchStatus }: CategoriesSectionProps) {
