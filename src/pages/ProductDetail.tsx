@@ -545,7 +545,7 @@ export default function ProductDetail() {
                       <p className="text-sm font-bold text-foreground mb-2.5">
                         Size: <span className="font-normal">{selectedSize || "Select"}</span>
                       </p>
-                      <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-4 lg:grid-cols-6 gap-2">
+                      <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-3 lg:grid-cols-6 gap-2">
                         {uniqueSizes.map((size) => {
                           const sizeVariation = variations.find(v => v.size === size && (!selectedColor || v.color === selectedColor));
                           const sizePrice = sizeVariation ? getRolePrice(product, sizeVariation) : 0;
