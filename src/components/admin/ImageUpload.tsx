@@ -220,7 +220,7 @@ export const ImageUpload = forwardRef<HTMLDivElement, ImageUploadProps>(function
       />
     </div>
   );
-}
+});
 
 interface GalleryUploadProps {
   value: string[];
