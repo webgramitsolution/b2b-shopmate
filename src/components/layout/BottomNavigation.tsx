@@ -52,7 +52,7 @@ const defaultItems: BottomMenuItem[] = [
 
 export function BottomNavigation() {
   const location = useLocation();
-  const navigate = useNavigate();
+  
   const { user } = useAuth();
 
   const [items, setItems] = useState<BottomMenuItem[]>(defaultItems);
