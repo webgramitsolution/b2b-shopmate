@@ -126,9 +126,8 @@ export function BottomNavigation() {
               {overflowItems.map((item) => {
                 const IconComp = iconMap[item.icon] || Grid3X3;
                 const to = item.id === "account" ? (user ? "/dashboard" : "/login") : item.path;
-                const subCats = item.type === "category" ? getSubCatsForItem(item.id) : [];
 
-                return item.type === "category" && subCats.length > 0 ? (
+                return item.type === "category" ? (
                   <button
                     key={item.id}
                     onClick={() => setOpenPanel({ type: "category", id: item.id })}
