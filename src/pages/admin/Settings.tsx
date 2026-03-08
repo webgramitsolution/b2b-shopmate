@@ -569,11 +569,11 @@ export default function AdminSettings() {
               <CardContent className="space-y-4">
                 <div>
                   <h3 className="font-semibold text-sm mb-3">Pages</h3>
-                  <div className="space-y-3">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     {bottomMenuSettings.items
                       .filter(item => item.type === "page")
                       .map((item) => (
-                        <div key={item.id} className="flex items-center gap-3 p-2 rounded-lg border border-border hover:bg-secondary/30 transition-colors">
+                        <div key={item.id} className="flex items-center gap-2 p-2 rounded-lg border border-border hover:bg-secondary/30 transition-colors">
                           <Checkbox
                             checked={item.enabled}
                             onCheckedChange={(checked) => {
@@ -582,20 +582,10 @@ export default function AdminSettings() {
                               }));
                             }}
                           />
-                          <div className="flex-1">
-                            <p className="text-sm font-medium">{item.label}</p>
-                            <p className="text-xs text-muted-foreground">{item.path}</p>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-medium truncate">{item.label}</p>
+                            <p className="text-[10px] text-muted-foreground truncate">{item.path}</p>
                           </div>
-                          <Input
-                            value={item.label}
-                            onChange={(e) => {
-                              setBottomMenuSettings(prev => ({
-                                items: prev.items.map(i => i.id === item.id ? { ...i, label: e.target.value } : i),
-                              }));
-                            }}
-                            className="w-28 h-8 text-xs"
-                            placeholder="Label"
-                          />
                         </div>
                       ))}
                   </div>
