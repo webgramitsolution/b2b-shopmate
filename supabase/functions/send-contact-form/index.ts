@@ -126,6 +126,31 @@ serve(async (req) => {
       console.log("Contact form submission:", { name: safeName, email: safeEmail, phone: safePhone, subject: safeSubject, message: safeMessage });
     }
 
+    // Create admin notification for the inquiry
+    try {
+      const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
+      const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+      if (SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY) {
+        await fetch(`${SUPABASE_URL}/rest/v1/notifications`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_SERVICE_ROLE_KEY,
+            "Authorization": `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
+            "Prefer": "return=minimal",
+          },
+          body: JSON.stringify({
+            title: "New Contact Inquiry",
+            message: `${safeName} sent a message: ${safeSubject || safeMessage.slice(0, 80)}`,
+            type: "contact_inquiry",
+            is_read: false,
+          }),
+        });
+      }
+    } catch (notifErr) {
+      console.warn("Failed to create notification:", notifErr);
+    }
+
     return new Response(JSON.stringify({ success: true }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

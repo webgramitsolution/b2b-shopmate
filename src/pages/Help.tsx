@@ -203,7 +203,7 @@ export default function Help() {
           {/* FAQ + Contact Form - Two Column */}
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 mb-12">
             {/* FAQ - 3 cols */}
-            <div className="lg:col-span-3">
+            <div className="lg:col-span-3 pl-2 sm:pl-4">
               <h2 className="text-2xl font-display font-bold text-foreground mb-6">Frequently Asked Questions</h2>
               {faqCategories.map((category, catIdx) => (
                 <motion.div
