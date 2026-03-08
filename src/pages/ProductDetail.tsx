@@ -586,12 +586,13 @@ export default function ProductDetail() {
                       <p className="text-sm font-bold text-foreground mb-2.5">
                         Colour: <span className="font-normal">{selectedColor || "Select"}</span>
                       </p>
-                      <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-3 lg:grid-cols-6 gap-2">
+                      <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-4 lg:grid-cols-6 gap-2">
                         {uniqueColors.map((color) => {
                           const colorVariation = variations.find(v => v.color === color && (!selectedSize || v.size === selectedSize));
                           const colorPrice = colorVariation ? getRolePrice(product, colorVariation) : 0;
                           const colorMrp = colorVariation ? getMrp(product, colorVariation) : 0;
                           const hasImage = colorImageMap[color];
+                          const hasSizes = uniqueSizes.length > 0;
                           return (
                             <button
                               key={color}
@@ -613,16 +614,16 @@ export default function ProductDetail() {
                                   <span className="text-[10px] text-muted-foreground font-medium">{color}</span>
                                 </div>
                               )}
-                              <div className="p-1.5">
-                                {colorPrice > 0 && (
-                                  <>
-                                    <p className="text-xs font-bold text-foreground">₹{colorPrice.toLocaleString("en-IN")}</p>
-                                    {colorMrp > colorPrice && (
-                                      <p className="text-[9px] text-muted-foreground line-through">₹{colorMrp.toLocaleString("en-IN")}</p>
-                                    )}
-                                  </>
-                                )}
-                              </div>
+                              {!hasSizes && (
+                                <div className="p-1.5">
+                                  {colorPrice > 0 && (
+                                    <p className="text-sm font-bold text-foreground">₹{colorPrice.toLocaleString("en-IN")}</p>
+                                  )}
+                                  {colorMrp > 0 && colorMrp > colorPrice && (
+                                    <p className="text-[10px] text-muted-foreground line-through">₹{colorMrp.toLocaleString("en-IN")}</p>
+                                  )}
+                                </div>
+                              )}
                             </button>
                           );
                         })}
