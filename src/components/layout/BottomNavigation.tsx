@@ -65,7 +65,7 @@ export function BottomNavigation() {
   return (
     <>
       <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-card border-t border-border shadow-lg safe-area-bottom">
-        <div className="flex items-stretch h-14">
+        <div className="flex items-stretch h-14 overflow-x-auto scrollbar-hide">
           {items.map((item) => {
             const IconComp = iconMap[item.icon] || Grid3X3;
             const to = item.id === "account" ? (user ? "/dashboard" : "/login") : item.path;
@@ -76,12 +76,13 @@ export function BottomNavigation() {
                 key={item.id}
                 to={to}
                 className={cn(
-                  "flex-1 flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors min-w-0",
+                  "flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors px-3 shrink-0",
+                  items.length <= 5 ? "flex-1" : "min-w-[64px]",
                   active ? "text-accent" : "text-muted-foreground"
                 )}
               >
                 <IconComp className="h-5 w-5 flex-shrink-0" />
-                <span className="truncate">{item.label}</span>
+                <span className="truncate max-w-[56px]">{item.label}</span>
               </Link>
             );
           })}
