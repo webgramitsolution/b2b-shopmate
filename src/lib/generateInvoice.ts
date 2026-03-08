@@ -65,7 +65,8 @@ function formatINR(amount: number): string {
 
 async function loadImageAsBase64(url: string): Promise<string | null> {
   try {
-    const response = await fetch(url);
+    const response = await fetch(url, { mode: "cors" });
+    if (!response.ok) return null;
     const blob = await response.blob();
     return new Promise((resolve) => {
       const reader = new FileReader();
@@ -74,7 +75,25 @@ async function loadImageAsBase64(url: string): Promise<string | null> {
       reader.readAsDataURL(blob);
     });
   } catch {
-    return null;
+    // Fallback: try loading via Image element
+    try {
+      return await new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = img.width;
+          canvas.height = img.height;
+          const ctx = canvas.getContext("2d");
+          ctx?.drawImage(img, 0, 0);
+          resolve(canvas.toDataURL("image/png"));
+        };
+        img.onerror = () => resolve(null);
+        img.src = url;
+      });
+    } catch {
+      return null;
+    }
   }
 }
 
@@ -119,10 +138,7 @@ export async function generateGSTInvoice(data: InvoiceData): Promise<jsPDF> {
   doc.setFont("helvetica", "bold");
   doc.setTextColor(brandColor[0], brandColor[1], brandColor[2]);
   doc.text(storeName, nameX, y + 6);
-  doc.setFontSize(7);
-  doc.setFont("helvetica", "normal");
-  doc.setTextColor(100, 100, 100);
-  doc.text("B2B Industrial Marketplace", nameX, y + 11);
+  // Small tagline removed per user request
 
   // "Original Copy" right side
   doc.setFontSize(7);

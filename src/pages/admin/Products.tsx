@@ -141,7 +141,7 @@ export default function AdminProducts() {
   // Export products to CSV
   const handleExport = () => {
     const headers = [
-      "id", "name", "slug", "sku", "short_description", "description",
+      "id", "name", "slug", "sku", "hsn_code", "short_description", "description",
       "shop_price", "retail_price", "shop_moq", "retail_moq", "stock_quantity",
       "category_id", "is_active", "has_variations", "images", "features"
     ];
@@ -153,6 +153,7 @@ export default function AdminProducts() {
         `"${(p.name || "").replace(/"/g, '""')}"`,
         p.slug,
         p.sku || "",
+        p.hsn_code || "",
         `"${(p.short_description || "").replace(/"/g, '""')}"`,
         `"${(p.description || "").replace(/"/g, '""')}"`,
         p.shop_price,
@@ -225,6 +226,8 @@ export default function AdminProducts() {
             
             if (header === "images" || header === "features") {
               product[header] = value ? value.split(";").filter(Boolean) : [];
+            } else if (header === "hsn_code") {
+              product[header] = value || null;
             } else if (header === "shop_price" || header === "retail_price" || header === "stock_quantity") {
               product[header] = value ? parseFloat(value) : 0;
             } else if (header === "shop_moq" || header === "retail_moq") {

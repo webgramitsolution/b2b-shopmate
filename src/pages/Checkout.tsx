@@ -16,6 +16,7 @@ import { CreditCard, Truck, FileText, AlertTriangle, CheckCircle } from "lucide-
 import { cn } from "@/lib/utils";
 import { SEOHead } from "@/components/SEOHead";
 import { CouponInput } from "@/components/checkout/CouponInput";
+import { Checkbox } from "@/components/ui/checkbox";
 import type { Database } from "@/integrations/supabase/types";
 
 type OrderInsert = Database["public"]["Tables"]["orders"]["Insert"];
@@ -31,6 +32,7 @@ export default function Checkout() {
   const [orderNumber, setOrderNumber] = useState("");
   const [couponDiscount, setCouponDiscount] = useState(0);
   const [appliedCoupon, setAppliedCoupon] = useState<any>(null);
+  const [billingSameAsShipping, setBillingSameAsShipping] = useState(true);
 
   const tax = subtotal * 0.1; // 10% tax
   const shipping = subtotal > 500 ? 0 : 25;
@@ -50,9 +52,8 @@ export default function Checkout() {
 
     try {
       // Create order
-      const billingCompany = (formData.get("billingCompany") as string)?.trim();
-      const shippingCompany = (formData.get("company") as string)?.trim();
       const fullName = (formData.get("fullName") as string)?.trim();
+      const shippingCompany = (formData.get("company") as string)?.trim();
       const phone = (formData.get("phone") as string)?.trim();
       const email = (user.email || profile?.email || "").trim();
       const address = (formData.get("address") as string)?.trim();
@@ -60,6 +61,17 @@ export default function Checkout() {
       const state = (formData.get("state") as string)?.trim();
       const postalCode = (formData.get("postalCode") as string)?.trim();
       const country = (formData.get("country") as string)?.trim();
+
+      // Billing fields - use shipping data if same
+      const billingFullName = billingSameAsShipping ? fullName : (formData.get("billingFullName") as string)?.trim() || fullName;
+      const billingCompany = billingSameAsShipping ? shippingCompany : (formData.get("billingCompany") as string)?.trim();
+      const billingPhone = billingSameAsShipping ? phone : (formData.get("billingPhone") as string)?.trim() || phone;
+      const billingEmail = billingSameAsShipping ? email : (formData.get("billingEmail") as string)?.trim() || email;
+      const billingAddress = billingSameAsShipping ? address : (formData.get("billingAddress") as string)?.trim() || address;
+      const billingCity = billingSameAsShipping ? city : (formData.get("billingCity") as string)?.trim() || city;
+      const billingState = billingSameAsShipping ? state : (formData.get("billingState") as string)?.trim() || state;
+      const billingPostalCode = billingSameAsShipping ? postalCode : (formData.get("billingPostalCode") as string)?.trim() || postalCode;
+      const billingCountry = billingSameAsShipping ? country : (formData.get("billingCountry") as string)?.trim() || country;
       const gstNumber = (formData.get("gstNumber") as string)?.trim();
 
       const orderData: Omit<OrderInsert, "order_number"> = {
@@ -80,14 +92,14 @@ export default function Checkout() {
           phone,
         } as unknown as Database["public"]["Tables"]["orders"]["Row"]["shipping_address"],
         billing_address: {
-          full_name: fullName,
-          email,
-          phone,
-          address,
-          city,
-          state,
-          postal_code: postalCode,
-          country,
+          full_name: billingFullName,
+          email: billingEmail,
+          phone: billingPhone,
+          address: billingAddress,
+          city: billingCity,
+          state: billingState,
+          postal_code: billingPostalCode,
+          country: billingCountry,
           company_name: billingCompany || shippingCompany,
           company: billingCompany || shippingCompany,
           gst_number: gstNumber,
@@ -378,6 +390,58 @@ export default function Checkout() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">
+                    <div className="flex items-center space-x-2">
+                      <Checkbox
+                        id="billingSame"
+                        checked={billingSameAsShipping}
+                        onCheckedChange={(checked) => setBillingSameAsShipping(checked === true)}
+                      />
+                      <Label htmlFor="billingSame" className="text-sm font-medium cursor-pointer">
+                        Billing address same as shipping
+                      </Label>
+                    </div>
+
+                    {!billingSameAsShipping && (
+                      <>
+                        <div className="grid sm:grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                            <Label htmlFor="billingFullName">Full Name *</Label>
+                            <Input id="billingFullName" name="billingFullName" required />
+                          </div>
+                          <div className="space-y-2">
+                            <Label htmlFor="billingPhone">Phone</Label>
+                            <Input id="billingPhone" name="billingPhone" type="tel" />
+                          </div>
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="billingEmail">Email</Label>
+                          <Input id="billingEmail" name="billingEmail" type="email" defaultValue={user?.email || ""} />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="billingAddress">Address *</Label>
+                          <Input id="billingAddress" name="billingAddress" required />
+                        </div>
+                        <div className="grid sm:grid-cols-3 gap-4">
+                          <div className="space-y-2">
+                            <Label htmlFor="billingCity">City *</Label>
+                            <Input id="billingCity" name="billingCity" required />
+                          </div>
+                          <div className="space-y-2">
+                            <Label htmlFor="billingState">State *</Label>
+                            <Input id="billingState" name="billingState" required />
+                          </div>
+                          <div className="space-y-2">
+                            <Label htmlFor="billingPostalCode">Postal Code *</Label>
+                            <Input id="billingPostalCode" name="billingPostalCode" required />
+                          </div>
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="billingCountry">Country *</Label>
+                          <Input id="billingCountry" name="billingCountry" defaultValue="India" required />
+                        </div>
+                      </>
+                    )}
+
                     <div className="grid sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label htmlFor="billingCompany">Company Name (Optional)</Label>
@@ -394,6 +458,7 @@ export default function Checkout() {
                           id="gstNumber"
                           name="gstNumber"
                           placeholder="For GST invoice"
+                          defaultValue={profile?.gst_number || ""}
                         />
                         <p className="text-xs text-muted-foreground">Enter GST number for a GST-compliant invoice</p>
                       </div>
