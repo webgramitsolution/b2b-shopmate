@@ -29,16 +29,24 @@ interface Coupon {
   is_active: boolean | null;
   starts_at: string | null;
   expires_at: string | null;
+  category_id: string | null;
+}
+
+interface Category {
+  id: string;
+  name: string;
 }
 
 const defaultForm = {
   code: "", description: "", discount_type: "percentage", discount_value: "0",
   min_order_amount: "0", max_discount_amount: "", usage_limit: "",
   auto_apply: false, show_on_product: false, is_active: true, starts_at: "", expires_at: "",
+  category_id: "",
 };
 
 export default function AdminCoupons() {
   const [coupons, setCoupons] = useState<Coupon[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<Coupon | null>(null);
@@ -48,12 +56,21 @@ export default function AdminCoupons() {
 
   const fetch_ = async () => {
     setIsLoading(true);
-    const { data } = await supabase.from("coupons").select("*").order("created_at", { ascending: false });
-    setCoupons((data as Coupon[]) || []);
+    const [{ data: couponsData }, { data: catsData }] = await Promise.all([
+      supabase.from("coupons").select("*").order("created_at", { ascending: false }),
+      supabase.from("categories").select("id, name").eq("is_active", true).order("name"),
+    ]);
+    setCoupons((couponsData as Coupon[]) || []);
+    setCategories(catsData || []);
     setIsLoading(false);
   };
 
   useEffect(() => { fetch_(); }, []);
+
+  const getCategoryName = (categoryId: string | null) => {
+    if (!categoryId) return "All Categories";
+    return categories.find(c => c.id === categoryId)?.name || "—";
+  };
 
   const openForm = (c?: Coupon) => {
     if (c) {
@@ -65,6 +82,7 @@ export default function AdminCoupons() {
         usage_limit: c.usage_limit ? String(c.usage_limit) : "",
         auto_apply: c.auto_apply ?? false, show_on_product: c.show_on_product ?? false, is_active: c.is_active ?? true,
         starts_at: c.starts_at ? c.starts_at.slice(0, 16) : "", expires_at: c.expires_at ? c.expires_at.slice(0, 16) : "",
+        category_id: c.category_id || "",
       });
     } else {
       setEditing(null);
@@ -84,6 +102,7 @@ export default function AdminCoupons() {
       usage_limit: form.usage_limit ? parseInt(form.usage_limit) : null,
       auto_apply: form.auto_apply, show_on_product: form.show_on_product, is_active: form.is_active,
       starts_at: form.starts_at || null, expires_at: form.expires_at || null,
+      category_id: form.category_id || null,
     };
     if (editing) {
       await supabase.from("coupons").update(data).eq("id", editing.id);
@@ -134,9 +153,21 @@ export default function AdminCoupons() {
                 </div>
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div className="space-y-2"><Label>Usage Limit</Label><Input type="number" value={form.usage_limit} onChange={e => setForm(p => ({...p, usage_limit: e.target.value}))} placeholder="Unlimited" /></div>
-                  <div className="space-y-2"><Label>Starts At</Label><Input type="datetime-local" value={form.starts_at} onChange={e => setForm(p => ({...p, starts_at: e.target.value}))} /></div>
+                  <div className="space-y-2">
+                    <Label>Category</Label>
+                    <Select value={form.category_id} onValueChange={v => setForm(p => ({...p, category_id: v === "all" ? "" : v}))}>
+                      <SelectTrigger><SelectValue placeholder="All Categories" /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Categories</SelectItem>
+                        {categories.map(cat => (
+                          <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
                 <div className="grid sm:grid-cols-2 gap-4">
+                  <div className="space-y-2"><Label>Starts At</Label><Input type="datetime-local" value={form.starts_at} onChange={e => setForm(p => ({...p, starts_at: e.target.value}))} /></div>
                   <div className="space-y-2"><Label>Expires At</Label><Input type="datetime-local" value={form.expires_at} onChange={e => setForm(p => ({...p, expires_at: e.target.value}))} /></div>
                 </div>
                 <div className="flex items-center justify-between border-t pt-4">
@@ -172,12 +203,13 @@ export default function AdminCoupons() {
                   <div className="text-center py-12"><Ticket className="h-12 w-12 mx-auto text-muted-foreground mb-4" /><p className="text-muted-foreground">No coupons yet</p></div>
                 ) : (
                   <Table>
-                    <TableHeader><TableRow><TableHead>Code</TableHead><TableHead>Discount</TableHead><TableHead>Min Order</TableHead><TableHead>Usage</TableHead><TableHead>Auto</TableHead><TableHead>Status</TableHead><TableHead className="w-10"></TableHead></TableRow></TableHeader>
+                    <TableHeader><TableRow><TableHead>Code</TableHead><TableHead>Discount</TableHead><TableHead>Category</TableHead><TableHead>Min Order</TableHead><TableHead>Usage</TableHead><TableHead>Auto</TableHead><TableHead>Status</TableHead><TableHead className="w-10"></TableHead></TableRow></TableHeader>
                     <TableBody>
                       {coupons.map(c => (
                         <TableRow key={c.id}>
                           <TableCell><Badge variant="outline" className="font-mono">{c.code}</Badge></TableCell>
                           <TableCell>{c.discount_type === "percentage" ? `${c.discount_value}%` : `₹${c.discount_value}`}</TableCell>
+                          <TableCell><span className="text-xs text-muted-foreground">{getCategoryName(c.category_id)}</span></TableCell>
                           <TableCell>₹{c.min_order_amount || 0}</TableCell>
                           <TableCell>{c.used_count || 0}{c.usage_limit ? `/${c.usage_limit}` : ""}</TableCell>
                           <TableCell>{c.auto_apply ? <Badge className="bg-accent text-accent-foreground text-[10px]">Auto</Badge> : "—"}</TableCell>

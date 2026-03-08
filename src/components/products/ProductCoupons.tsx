@@ -13,26 +13,38 @@ interface Coupon {
   min_order_amount: number | null;
 }
 
-export function ProductCoupons() {
+interface ProductCouponsProps {
+  categoryId?: string | null;
+}
+
+export function ProductCoupons({ categoryId }: ProductCouponsProps) {
   const [coupons, setCoupons] = useState<Coupon[]>([]);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
-    const fetch = async () => {
+    const fetchCoupons = async () => {
       const now = new Date().toISOString();
-      const { data } = await supabase
+      let query = supabase
         .from("coupons")
-        .select("id, code, description, discount_type, discount_value, min_order_amount")
+        .select("id, code, description, discount_type, discount_value, min_order_amount, category_id")
         .eq("is_active", true)
         .eq("show_on_product", true)
         .or(`expires_at.is.null,expires_at.gt.${now}`)
         .order("discount_value", { ascending: false })
-        .limit(3);
-      setCoupons(data || []);
+        .limit(5);
+
+      const { data } = await query;
+
+      // Filter: show coupons that match category or have no category (global)
+      const filtered = (data || []).filter((c: any) =>
+        !c.category_id || (categoryId && c.category_id === categoryId)
+      );
+
+      setCoupons(filtered.slice(0, 3));
     };
-    fetch();
-  }, []);
+    fetchCoupons();
+  }, [categoryId]);
 
   if (coupons.length === 0) return null;
 
