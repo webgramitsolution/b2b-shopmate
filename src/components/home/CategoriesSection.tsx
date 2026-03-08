@@ -67,6 +67,9 @@ export function CategoriesSection({ onFetchStatus, displayLimit = 8 }: Categorie
               setLoading(false);
               return;
             }
+            if (v.category_display_limit) {
+              setLimit(v.category_display_limit);
+            }
           }
 
           const { data, error } = await supabase
