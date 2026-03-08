@@ -347,7 +347,7 @@ export default function AdminSettings() {
                   <LayoutDashboard className="h-5 w-5" />
                   Homepage Options
                 </CardTitle>
-                <CardDescription>Control which sections appear on your homepage</CardDescription>
+                
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="flex items-center justify-between">
