@@ -216,6 +216,7 @@ export type Database = {
       coupons: {
         Row: {
           auto_apply: boolean | null
+          category_id: string | null
           code: string
           created_at: string
           description: string | null
@@ -234,6 +235,7 @@ export type Database = {
         }
         Insert: {
           auto_apply?: boolean | null
+          category_id?: string | null
           code: string
           created_at?: string
           description?: string | null
@@ -252,6 +254,7 @@ export type Database = {
         }
         Update: {
           auto_apply?: boolean | null
+          category_id?: string | null
           code?: string
           created_at?: string
           description?: string | null
@@ -268,7 +271,15 @@ export type Database = {
           usage_limit?: number | null
           used_count?: number | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "coupons_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       delivery_pincodes: {
         Row: {
