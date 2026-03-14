@@ -343,6 +343,13 @@ export default function ProductDetail() {
     }
   }, [uniqueSizes, uniqueColors, selectedSize, selectedColor]);
 
+  // Update quantity when buyerType or MOQ changes (e.g., after auth loads)
+  useEffect(() => {
+    if (product && currentMoq > 0) {
+      setQuantity(prev => Math.max(prev, currentMoq));
+    }
+  }, [buyerType, currentMoq, product]);
+
   const handleQuantityChange = (delta: number) => {
     const newQty = quantity + delta;
     if (newQty >= 1 && newQty <= Math.max(currentStock, 9999)) {
