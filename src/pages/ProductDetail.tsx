@@ -264,7 +264,7 @@ export default function ProductDetail() {
     };
 
     fetchProduct();
-  }, [id]);
+  }, [id, buyerType]);
 
   const { uniqueSizes, uniqueColors, colorImageMap } = useMemo(() => {
     const sizes = [...new Set(variations.map(v => v.size).filter(Boolean))] as string[];
