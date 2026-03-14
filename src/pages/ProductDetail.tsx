@@ -203,6 +203,15 @@ export default function ProductDetail() {
     }
   };
 
+  // Reset selection state when product changes
+  useEffect(() => {
+    setSelectedSize(null);
+    setSelectedColor(null);
+    setSelectedVariationId(null);
+    setSelectedImage("");
+    setQuantity(1);
+  }, [id]);
+
   useEffect(() => {
     const fetchProduct = async () => {
       if (!id) return;
