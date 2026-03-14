@@ -597,7 +597,9 @@ export default function ProductDetail() {
                       </p>
                       <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-4 lg:grid-cols-6 gap-2">
                         {uniqueColors.map((color) => {
-                          const colorVariation = variations.find(v => v.color === color && (!selectedSize || v.size === selectedSize));
+                          // For color-only products, don't filter by selectedSize since variations won't have size
+                          const shouldFilterBySize = uniqueSizes.length > 0 && selectedSize;
+                          const colorVariation = variations.find(v => v.color === color && (!shouldFilterBySize || v.size === selectedSize));
                           const colorPrice = colorVariation ? getRolePrice(product, colorVariation) : 0;
                           const colorMrp = colorVariation ? getMrp(product, colorVariation) : 0;
                           const hasImage = colorImageMap[color];
