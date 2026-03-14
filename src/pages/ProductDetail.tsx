@@ -283,9 +283,12 @@ export default function ProductDetail() {
     if (selectedVariationId) {
       return variations.find(v => v.id === selectedVariationId);
     }
+    // Only filter by size/color if they actually exist in variations
+    const hasSizeVariants = variations.some(v => v.size);
+    const hasColorVariants = variations.some(v => v.color);
     return variations.find(v => 
-      (!selectedSize || v.size === selectedSize) && 
-      (!selectedColor || v.color === selectedColor)
+      (!hasSizeVariants || !selectedSize || v.size === selectedSize) && 
+      (!hasColorVariants || !selectedColor || v.color === selectedColor)
     );
   }, [variations, selectedSize, selectedColor, selectedVariationId, product]);
 
