@@ -170,11 +170,11 @@ export default function ProductDetail() {
 
   const getMrp = (p: Product | null, v: ProductVariation | null | undefined) => {
     if (buyerType === "shop") {
-      const shopRegular = (v as any)?.shop_regular_price ?? 0;
+      const shopRegular = v?.shop_regular_price ?? 0;
       if (shopRegular > 0) return shopRegular;
     }
     if (buyerType === "retail") {
-      const retailRegular = (v as any)?.retail_regular_price ?? 0;
+      const retailRegular = v?.retail_regular_price ?? 0;
       if (retailRegular > 0) return retailRegular;
     }
     const varRegular = v?.regular_price ?? 0;
@@ -202,6 +202,15 @@ export default function ProductDetail() {
       })));
     }
   };
+
+  // Reset selection state when product changes
+  useEffect(() => {
+    setSelectedSize(null);
+    setSelectedColor(null);
+    setSelectedVariationId(null);
+    setSelectedImage("");
+    setQuantity(1);
+  }, [id]);
 
   useEffect(() => {
     const fetchProduct = async () => {
@@ -255,7 +264,7 @@ export default function ProductDetail() {
     };
 
     fetchProduct();
-  }, [id]);
+  }, [id, buyerType]);
 
   const { uniqueSizes, uniqueColors, colorImageMap } = useMemo(() => {
     const sizes = [...new Set(variations.map(v => v.size).filter(Boolean))] as string[];
@@ -274,9 +283,12 @@ export default function ProductDetail() {
     if (selectedVariationId) {
       return variations.find(v => v.id === selectedVariationId);
     }
+    // Only filter by size/color if they actually exist in variations
+    const hasSizeVariants = variations.some(v => v.size);
+    const hasColorVariants = variations.some(v => v.color);
     return variations.find(v => 
-      (!selectedSize || v.size === selectedSize) && 
-      (!selectedColor || v.color === selectedColor)
+      (!hasSizeVariants || !selectedSize || v.size === selectedSize) && 
+      (!hasColorVariants || !selectedColor || v.color === selectedColor)
     );
   }, [variations, selectedSize, selectedColor, selectedVariationId, product]);
 
@@ -330,6 +342,13 @@ export default function ProductDetail() {
       setSelectedColor(uniqueColors[0]);
     }
   }, [uniqueSizes, uniqueColors, selectedSize, selectedColor]);
+
+  // Update quantity when buyerType or MOQ changes (e.g., after auth loads)
+  useEffect(() => {
+    if (product && currentMoq > 0) {
+      setQuantity(prev => Math.max(prev, currentMoq));
+    }
+  }, [buyerType, currentMoq, product]);
 
   const handleQuantityChange = (delta: number) => {
     const newQty = quantity + delta;
@@ -588,7 +607,9 @@ export default function ProductDetail() {
                       </p>
                       <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-4 lg:grid-cols-6 gap-2">
                         {uniqueColors.map((color) => {
-                          const colorVariation = variations.find(v => v.color === color && (!selectedSize || v.size === selectedSize));
+                          // For color-only products, don't filter by selectedSize since variations won't have size
+                          const shouldFilterBySize = uniqueSizes.length > 0 && selectedSize;
+                          const colorVariation = variations.find(v => v.color === color && (!shouldFilterBySize || v.size === selectedSize));
                           const colorPrice = colorVariation ? getRolePrice(product, colorVariation) : 0;
                           const colorMrp = colorVariation ? getMrp(product, colorVariation) : 0;
                           const hasImage = colorImageMap[color];
