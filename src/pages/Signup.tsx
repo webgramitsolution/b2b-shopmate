@@ -170,26 +170,16 @@ export default function Signup() {
         </div>
       </div>
 
-      {/* Right Side - Visual */}
-      <div className="hidden lg:flex flex-1 bg-gradient-hero items-center justify-center p-12">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-          className="text-center max-w-md"
-        >
-          <div className="mb-8">
-            <div className="w-24 h-24 mx-auto rounded-2xl bg-accent/20 flex items-center justify-center mb-6">
-              <ShoppingBag className="h-12 w-12 text-accent" />
-            </div>
-            <h2 className="text-3xl font-display font-bold text-primary-foreground mb-4">
-              Shop with Us
-            </h2>
-            <p className="text-primary-foreground/80">
-              Create a free account to browse products, place orders, and get the best prices.
-            </p>
-          </div>
-        </motion.div>
+      {/* Right Side - Background Image */}
+      <div
+        className="hidden lg:flex flex-1 relative items-center justify-center"
+        style={{
+          backgroundImage: "url('https://ik.imagekit.io/qwkttq8dp/Register%20image1.webp?updatedAt=1769247462586')",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+        }}
+      >
+        <div className="absolute inset-0 bg-primary/40" />
       </div>
     </div>
   );
