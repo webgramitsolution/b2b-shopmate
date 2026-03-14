@@ -170,11 +170,11 @@ export default function ProductDetail() {
 
   const getMrp = (p: Product | null, v: ProductVariation | null | undefined) => {
     if (buyerType === "shop") {
-      const shopRegular = (v as any)?.shop_regular_price ?? 0;
+      const shopRegular = v?.shop_regular_price ?? 0;
       if (shopRegular > 0) return shopRegular;
     }
     if (buyerType === "retail") {
-      const retailRegular = (v as any)?.retail_regular_price ?? 0;
+      const retailRegular = v?.retail_regular_price ?? 0;
       if (retailRegular > 0) return retailRegular;
     }
     const varRegular = v?.regular_price ?? 0;
