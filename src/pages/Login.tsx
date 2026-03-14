@@ -216,42 +216,16 @@ export default function Login() {
         </div>
       </div>
 
-      {/* Right Side - Visual (tablet + desktop) */}
-      <div className="hidden md:flex flex-1 bg-gradient-hero items-center justify-center p-12">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-          className="text-center max-w-md"
-        >
-          <div className="mb-8">
-            <div className="w-24 h-24 mx-auto rounded-2xl bg-accent/20 flex items-center justify-center mb-6">
-              <Building2 className="h-12 w-12 text-accent" />
-            </div>
-            <h2 className="text-3xl font-display font-bold text-primary-foreground mb-4">
-              B2B Portal
-            </h2>
-            <p className="text-primary-foreground/80">
-              Access exclusive wholesale and retail pricing based on your assigned role. 
-              Your pricing tier is automatically set by the admin.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4 text-left">
-            <div className="bg-primary-light/30 rounded-xl p-4">
-              <p className="text-2xl font-bold text-accent mb-1">Wholesale</p>
-              <p className="text-sm text-primary-foreground/70">
-                Bulk pricing for shop owners
-              </p>
-            </div>
-            <div className="bg-primary-light/30 rounded-xl p-4">
-              <p className="text-2xl font-bold text-accent mb-1">Retail</p>
-              <p className="text-sm text-primary-foreground/70">
-                Competitive retail pricing
-              </p>
-            </div>
-          </div>
-        </motion.div>
+      {/* Right Side - Background Image (tablet + desktop) */}
+      <div
+        className="hidden md:flex flex-1 relative items-center justify-center"
+        style={{
+          backgroundImage: "url('https://ik.imagekit.io/qwkttq8dp/Register%20image1.webp?updatedAt=1769247462586')",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+        }}
+      >
+        <div className="absolute inset-0 bg-primary/40" />
       </div>
     </div>
   );
