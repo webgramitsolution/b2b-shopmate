@@ -494,22 +494,50 @@ export default function ProductDetail() {
                   />
                 </div>
 
-                {/* Thumbnail Gallery */}
-                <div className="flex gap-2 overflow-x-auto pb-1">
-                  {productImages.map((img, idx) => (
+                {/* Thumbnail Gallery - max 6 visible, scrollable */}
+                <div className="relative group">
+                  {productImages.length > 6 && (
                     <button
-                      key={idx}
-                      onClick={() => setSelectedImage(img)}
-                      className={cn(
-                        "flex-shrink-0 w-14 h-14 rounded-lg overflow-hidden border-2 transition-all",
-                        selectedImage === img 
-                          ? "border-accent" 
-                          : "border-border hover:border-accent/50"
-                      )}
+                      onClick={() => {
+                        const el = document.getElementById('thumb-scroll');
+                        if (el) el.scrollBy({ left: -200, behavior: 'smooth' });
+                      }}
+                      className="absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-background/80 border border-border rounded-full w-6 h-6 flex items-center justify-center shadow-sm opacity-0 group-hover:opacity-100 transition-opacity"
                     >
-                      <img src={img} alt="" className="w-full h-full object-cover" />
+                      <ChevronRight className="h-3 w-3 rotate-180" />
                     </button>
-                  ))}
+                  )}
+                  <div
+                    id="thumb-scroll"
+                    className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide"
+                    style={{ maxWidth: `${6 * 56 + 5 * 8}px` }}
+                  >
+                    {productImages.map((img, idx) => (
+                      <button
+                        key={idx}
+                        onClick={() => setSelectedImage(img)}
+                        className={cn(
+                          "flex-shrink-0 w-14 h-14 rounded-lg overflow-hidden border-2 transition-all",
+                          selectedImage === img 
+                            ? "border-accent" 
+                            : "border-border hover:border-accent/50"
+                        )}
+                      >
+                        <img src={img} alt="" className="w-full h-full object-cover" />
+                      </button>
+                    ))}
+                  </div>
+                  {productImages.length > 6 && (
+                    <button
+                      onClick={() => {
+                        const el = document.getElementById('thumb-scroll');
+                        if (el) el.scrollBy({ left: 200, behavior: 'smooth' });
+                      }}
+                      className="absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-background/80 border border-border rounded-full w-6 h-6 flex items-center justify-center shadow-sm opacity-0 group-hover:opacity-100 transition-opacity"
+                    >
+                      <ChevronRight className="h-3 w-3" />
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
