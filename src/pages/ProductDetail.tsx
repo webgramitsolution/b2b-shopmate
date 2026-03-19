@@ -152,6 +152,8 @@ export default function ProductDetail() {
   const { addToCart } = useCart();
   const [isAddingToRFQ, setIsAddingToRFQ] = useState(false);
   const [isAddingToCart, setIsAddingToCart] = useState(false);
+  const [zoomOpen, setZoomOpen] = useState(false);
+  const [zoomIndex, setZoomIndex] = useState(0);
 
   const buyerType: "guest" | "shop" | "retail" = !user ? "guest" : role === "shop" ? "shop" : "retail";
 
