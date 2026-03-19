@@ -1257,47 +1257,56 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
                                       <CollapsibleContent>
                                         <div className="p-4 border-t bg-muted/10 space-y-4">
                                           {/* SKU, Stock, Feature Image, Gallery */}
-                                          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                                            <div className="space-y-1.5">
-                                              <Label className="text-xs">SKU</Label>
-                                              <Input
-                                                value={variation.sku}
-                                                onChange={(e) => updateVariation(index, "sku", e.target.value)}
-                                                className="h-8 text-xs"
-                                              />
-                                            </div>
-                                            <div className="space-y-1.5">
-                                              <Label className="text-xs">Stock Qty</Label>
-                                              <Input
-                                                type="number"
-                                                value={variation.stock_quantity}
-                                                onChange={(e) => updateVariation(index, "stock_quantity", parseInt(e.target.value) || 0)}
-                                                className="h-8 text-xs"
-                                              />
-                                            </div>
-                                            <div className="space-y-1.5">
-                                              <Label className="text-xs">Feature Image</Label>
-                                              <div className="max-w-[80px]">
-                                                <ImageUpload
-                                                  value={variation.color_image}
-                                                  onChange={(url) => updateVariation(index, "color_image", url)}
-                                                  bucket="product-images"
-                                                  compact
-                                                />
+                                          {(() => {
+                                            const hasColorAttr = attributes.some(a => a.name.toLowerCase() === "color" && a.usedForVariations);
+                                            return (
+                                              <div className={cn("grid gap-3", hasColorAttr ? "grid-cols-2 md:grid-cols-4" : "grid-cols-2")}>
+                                                <div className="space-y-1.5">
+                                                  <Label className="text-xs">SKU</Label>
+                                                  <Input
+                                                    value={variation.sku}
+                                                    onChange={(e) => updateVariation(index, "sku", e.target.value)}
+                                                    className="h-8 text-xs"
+                                                  />
+                                                </div>
+                                                <div className="space-y-1.5">
+                                                  <Label className="text-xs">Stock Qty</Label>
+                                                  <Input
+                                                    type="number"
+                                                    value={variation.stock_quantity}
+                                                    onChange={(e) => updateVariation(index, "stock_quantity", parseInt(e.target.value) || 0)}
+                                                    className="h-8 text-xs"
+                                                  />
+                                                </div>
+                                                {hasColorAttr && (
+                                                  <>
+                                                    <div className="space-y-1.5">
+                                                      <Label className="text-xs">Feature Image</Label>
+                                                      <div className="max-w-[80px]">
+                                                        <ImageUpload
+                                                          value={variation.color_image}
+                                                          onChange={(url) => updateVariation(index, "color_image", url)}
+                                                          bucket="product-images"
+                                                          compact
+                                                        />
+                                                      </div>
+                                                    </div>
+                                                    <div className="space-y-1.5">
+                                                      <Label className="text-xs">Gallery ({variation.gallery_images.length})</Label>
+                                                      <div className="max-w-[200px]">
+                                                        <GalleryUpload
+                                                          value={variation.gallery_images}
+                                                          onChange={(urls) => updateVariation(index, "gallery_images", urls)}
+                                                          bucket="product-images"
+                                                          maxImages={6}
+                                                        />
+                                                      </div>
+                                                    </div>
+                                                  </>
+                                                )}
                                               </div>
-                                            </div>
-                                            <div className="space-y-1.5">
-                                              <Label className="text-xs">Gallery ({variation.gallery_images.length})</Label>
-                                              <div className="max-w-[200px]">
-                                                <GalleryUpload
-                                                  value={variation.gallery_images}
-                                                  onChange={(urls) => updateVariation(index, "gallery_images", urls)}
-                                                  bucket="product-images"
-                                                  maxImages={6}
-                                                />
-                                              </div>
-                                            </div>
-                                          </div>
+                                            );
+                                          })()}
 
                                           {/* 3-Tier Pricing for Variation */}
                                           <div className="grid md:grid-cols-3 gap-4">

@@ -967,6 +967,97 @@ export default function ProductDetail() {
       </main>
 
       <Footer />
+
+      {/* Image Zoom Modal */}
+      {zoomOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={() => setZoomOpen(false)}>
+          <div
+            className="relative bg-background rounded-xl shadow-2xl w-[95vw] h-[90vh] md:w-[85vw] md:h-[85vh] flex flex-col md:flex-row overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Close Button */}
+            <button
+              onClick={() => setZoomOpen(false)}
+              className="absolute top-3 right-3 z-10 bg-background/80 border border-border rounded-full w-8 h-8 flex items-center justify-center shadow-sm hover:bg-secondary transition-colors"
+            >
+              <X className="h-4 w-4" />
+            </button>
+
+            {/* Main Image Area */}
+            <div className="flex-1 flex items-center justify-center p-4 md:p-8 relative min-h-0">
+              {/* Mobile swipe area */}
+              <div
+                className="w-full h-full flex items-center justify-center touch-pan-y"
+                onTouchStart={(e) => {
+                  const touch = e.touches[0];
+                  (e.currentTarget as any)._touchStartX = touch.clientX;
+                }}
+                onTouchEnd={(e) => {
+                  const startX = (e.currentTarget as any)._touchStartX;
+                  if (startX === undefined) return;
+                  const endX = e.changedTouches[0].clientX;
+                  const diff = startX - endX;
+                  if (Math.abs(diff) > 50) {
+                    if (diff > 0 && zoomIndex < productImages.length - 1) {
+                      setZoomIndex(zoomIndex + 1);
+                    } else if (diff < 0 && zoomIndex > 0) {
+                      setZoomIndex(zoomIndex - 1);
+                    }
+                  }
+                }}
+              >
+                <img
+                  src={productImages[zoomIndex]}
+                  alt={product.name}
+                  className="max-w-full max-h-full object-contain select-none"
+                  draggable={false}
+                />
+              </div>
+
+              {/* Desktop navigation arrows */}
+              {zoomIndex > 0 && (
+                <button
+                  onClick={() => setZoomIndex(zoomIndex - 1)}
+                  className="hidden md:flex absolute left-4 top-1/2 -translate-y-1/2 bg-background/80 border border-border rounded-full w-10 h-10 items-center justify-center shadow-sm hover:bg-secondary transition-colors"
+                >
+                  <ChevronLeft className="h-5 w-5" />
+                </button>
+              )}
+              {zoomIndex < productImages.length - 1 && (
+                <button
+                  onClick={() => setZoomIndex(zoomIndex + 1)}
+                  className="hidden md:flex absolute right-4 top-1/2 -translate-y-1/2 bg-background/80 border border-border rounded-full w-10 h-10 items-center justify-center shadow-sm hover:bg-secondary transition-colors"
+                >
+                  <ChevronRight className="h-5 w-5" />
+                </button>
+              )}
+            </div>
+
+            {/* Thumbnail strip - bottom on mobile, right side on desktop */}
+            <div className="flex md:flex-col gap-2 p-3 md:p-4 overflow-x-auto md:overflow-y-auto md:w-24 border-t md:border-t-0 md:border-l border-border bg-secondary/20 scrollbar-hide">
+              {productImages.map((img, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => setZoomIndex(idx)}
+                  className={cn(
+                    "flex-shrink-0 w-14 h-14 md:w-16 md:h-16 rounded-lg overflow-hidden border-2 transition-all",
+                    zoomIndex === idx
+                      ? "border-accent"
+                      : "border-border hover:border-accent/50"
+                  )}
+                >
+                  <img src={img} alt="" className="w-full h-full object-cover" />
+                </button>
+              ))}
+            </div>
+
+            {/* Mobile image counter */}
+            <div className="absolute bottom-16 left-1/2 -translate-x-1/2 md:hidden bg-black/60 text-white text-xs px-3 py-1 rounded-full">
+              {zoomIndex + 1} / {productImages.length}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
