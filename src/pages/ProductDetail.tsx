@@ -592,12 +592,13 @@ export default function ProductDetail() {
                       <p className="text-sm font-bold text-foreground mb-2.5">
                         Size: <span className="font-normal">{selectedSize || "Select"}</span>
                       </p>
-                      <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-4 lg:grid-cols-6 gap-2">
+                      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-3 lg:grid-cols-4 gap-2">
                         {uniqueSizes.map((size) => {
                           const sizeVariation = variations.find(v => v.size === size && (!selectedColor || v.color === selectedColor));
                           const sizePrice = sizeVariation ? getRolePrice(product, sizeVariation) : 0;
                           const sizeMrp = sizeVariation ? getMrp(product, sizeVariation) : 0;
                           const hasColors = uniqueColors.length > 0;
+                          const isSelected = selectedSize === size;
                           return (
                             <button
                               key={size}
@@ -606,20 +607,25 @@ export default function ProductDetail() {
                                 if (sizeVariation) handleVariantSelect(sizeVariation.id);
                               }}
                               className={cn(
-                                "p-2.5 rounded-lg border-2 text-left transition-all",
-                                selectedSize === size
-                                  ? "border-[#007185] bg-[#edfdff] shadow-sm"
+                                "rounded-lg border-2 text-left transition-all overflow-hidden",
+                                isSelected
+                                  ? "border-[#007185] shadow-sm"
                                   : "border-border hover:border-[#007185]/50"
                               )}
                             >
-                              <p className="text-xs font-semibold text-foreground">{size}</p>
+                              <div className={cn(
+                                "px-3 py-2",
+                                isSelected ? "bg-[#edfdff]" : "bg-background"
+                              )}>
+                                <p className="text-xs font-bold text-foreground">{size}</p>
+                              </div>
                               {!hasColors && sizePrice > 0 && (
-                                <>
-                                  <p className="text-sm font-bold text-foreground mt-1">₹{sizePrice.toLocaleString("en-IN")}</p>
+                                <div className="px-3 py-2 border-t border-border bg-background">
+                                  <p className="text-sm font-bold text-foreground">₹{sizePrice.toLocaleString("en-IN")}</p>
                                   {sizeMrp > sizePrice && (
                                     <p className="text-[10px] text-muted-foreground line-through">₹{sizeMrp.toLocaleString("en-IN")}</p>
                                   )}
-                                </>
+                                </div>
                               )}
                             </button>
                           );
