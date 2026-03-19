@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { 
   FileText, Truck, Shield, Minus, Plus, Check, 
   Package, Clock, Phone, MessageCircle, Factory, 
-  Award, ChevronRight, ShoppingCart, Star, Zap, CheckCircle2, MapPin
+  Award, ChevronRight, ShoppingCart, Star, Zap, CheckCircle2, MapPin, X, ChevronLeft
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
