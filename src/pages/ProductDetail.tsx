@@ -640,6 +640,7 @@ export default function ProductDetail() {
                           );
                         })}
                       </div>
+                    </div>
                   )}
 
                   {uniqueColors.length > 0 && (
