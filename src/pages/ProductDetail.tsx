@@ -601,7 +601,7 @@ export default function ProductDetail() {
                       <p className="text-sm font-bold text-foreground mb-2.5">
                         Size: <span className="font-normal">{selectedSize || "Select"}</span>
                       </p>
-                      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-3 lg:grid-cols-4 gap-2">
+                      <div className="flex flex-wrap gap-2">
                         {uniqueSizes.map((size) => {
                           const sizeVariation = variations.find(v => v.size === size && (!selectedColor || v.color === selectedColor));
                           const sizePrice = sizeVariation ? getRolePrice(product, sizeVariation) : 0;
@@ -616,23 +616,23 @@ export default function ProductDetail() {
                                 if (sizeVariation) handleVariantSelect(sizeVariation.id);
                               }}
                               className={cn(
-                                "rounded-lg border-2 text-left transition-all overflow-hidden",
+                                "rounded-lg border-2 text-left transition-all overflow-hidden min-w-[100px] max-w-[140px]",
                                 isSelected
                                   ? "border-[#007185] shadow-sm"
                                   : "border-border hover:border-[#007185]/50"
                               )}
                             >
                               <div className={cn(
-                                "px-3 py-2",
+                                "px-2.5 py-1.5",
                                 isSelected ? "bg-[#edfdff]" : "bg-background"
                               )}>
-                                <p className="text-xs font-bold text-foreground">{size}</p>
+                                <p className="text-[11px] font-bold text-foreground leading-tight">{size}</p>
                               </div>
                               {!hasColors && sizePrice > 0 && (
-                                <div className="px-3 py-2 border-t border-border bg-background">
-                                  <p className="text-sm font-bold text-foreground">₹{sizePrice.toLocaleString("en-IN")}</p>
+                                <div className="px-2.5 py-1.5 border-t border-border bg-background">
+                                  <p className="text-xs font-bold text-foreground leading-none">₹{sizePrice.toLocaleString("en-IN")}</p>
                                   {sizeMrp > sizePrice && (
-                                    <p className="text-[10px] text-muted-foreground line-through">₹{sizeMrp.toLocaleString("en-IN")}</p>
+                                    <p className="text-[10px] text-muted-foreground line-through leading-none mt-0.5">₹{sizeMrp.toLocaleString("en-IN")}</p>
                                   )}
                                 </div>
                               )}
@@ -640,7 +640,6 @@ export default function ProductDetail() {
                           );
                         })}
                       </div>
-                    </div>
                   )}
 
                   {uniqueColors.length > 0 && (
