@@ -601,7 +601,7 @@ export default function ProductDetail() {
                       <p className="text-sm font-bold text-foreground mb-2.5">
                         Size: <span className="font-normal">{selectedSize || "Select"}</span>
                       </p>
-                      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-3 lg:grid-cols-4 gap-2">
+                      <div className="flex flex-wrap gap-2">
                         {uniqueSizes.map((size) => {
                           const sizeVariation = variations.find(v => v.size === size && (!selectedColor || v.color === selectedColor));
                           const sizePrice = sizeVariation ? getRolePrice(product, sizeVariation) : 0;
@@ -616,23 +616,23 @@ export default function ProductDetail() {
                                 if (sizeVariation) handleVariantSelect(sizeVariation.id);
                               }}
                               className={cn(
-                                "rounded-lg border-2 text-left transition-all overflow-hidden",
+                                "rounded-lg border-2 text-left transition-all overflow-hidden min-w-[100px] max-w-[140px]",
                                 isSelected
                                   ? "border-[#007185] shadow-sm"
                                   : "border-border hover:border-[#007185]/50"
                               )}
                             >
                               <div className={cn(
-                                "px-3 py-2",
+                                "px-2.5 py-1.5",
                                 isSelected ? "bg-[#edfdff]" : "bg-background"
                               )}>
-                                <p className="text-xs font-bold text-foreground">{size}</p>
+                                <p className="text-[11px] font-bold text-foreground leading-tight">{size}</p>
                               </div>
                               {!hasColors && sizePrice > 0 && (
-                                <div className="px-3 py-2 border-t border-border bg-background">
-                                  <p className="text-sm font-bold text-foreground">₹{sizePrice.toLocaleString("en-IN")}</p>
+                                <div className="px-2.5 py-1.5 border-t border-border bg-background">
+                                  <p className="text-xs font-bold text-foreground leading-none">₹{sizePrice.toLocaleString("en-IN")}</p>
                                   {sizeMrp > sizePrice && (
-                                    <p className="text-[10px] text-muted-foreground line-through">₹{sizeMrp.toLocaleString("en-IN")}</p>
+                                    <p className="text-[10px] text-muted-foreground line-through leading-none mt-0.5">₹{sizeMrp.toLocaleString("en-IN")}</p>
                                   )}
                                 </div>
                               )}
@@ -968,7 +968,7 @@ export default function ProductDetail() {
 
       <Footer />
 
-      {/* Image Zoom Modal */}
+      {/* Image Zoom Modal - Amazon Style */}
       {zoomOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={() => setZoomOpen(false)}>
           <div
@@ -978,16 +978,16 @@ export default function ProductDetail() {
             {/* Close Button */}
             <button
               onClick={() => setZoomOpen(false)}
-              className="absolute top-3 right-3 z-10 bg-background/80 border border-border rounded-full w-8 h-8 flex items-center justify-center shadow-sm hover:bg-secondary transition-colors"
+              className="absolute top-3 right-3 z-20 bg-background/80 border border-border rounded-full w-8 h-8 flex items-center justify-center shadow-sm hover:bg-secondary transition-colors"
             >
               <X className="h-4 w-4" />
             </button>
 
-            {/* Main Image Area */}
-            <div className="flex-1 flex items-center justify-center p-4 md:p-8 relative min-h-0">
+            {/* Main Image Area with hover zoom */}
+            <div className="flex-1 flex items-center justify-center relative min-h-0 overflow-hidden">
               {/* Mobile swipe area */}
               <div
-                className="w-full h-full flex items-center justify-center touch-pan-y"
+                className="w-full h-full flex items-center justify-center p-4 md:p-6 cursor-zoom-in group"
                 onTouchStart={(e) => {
                   const touch = e.touches[0];
                   (e.currentTarget as any)._touchStartX = touch.clientX;
@@ -1005,11 +1005,27 @@ export default function ProductDetail() {
                     }
                   }
                 }}
+                onMouseMove={(e) => {
+                  const img = e.currentTarget.querySelector('img');
+                  if (!img) return;
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  const x = ((e.clientX - rect.left) / rect.width) * 100;
+                  const y = ((e.clientY - rect.top) / rect.height) * 100;
+                  img.style.transformOrigin = `${x}% ${y}%`;
+                  img.style.transform = 'scale(2)';
+                }}
+                onMouseLeave={(e) => {
+                  const img = e.currentTarget.querySelector('img');
+                  if (img) {
+                    img.style.transform = 'scale(1)';
+                    img.style.transformOrigin = 'center center';
+                  }
+                }}
               >
                 <img
                   src={productImages[zoomIndex]}
                   alt={product.name}
-                  className="max-w-full max-h-full object-contain select-none"
+                  className="max-w-full max-h-full object-contain select-none transition-transform duration-150 ease-out"
                   draggable={false}
                 />
               </div>
@@ -1018,37 +1034,51 @@ export default function ProductDetail() {
               {zoomIndex > 0 && (
                 <button
                   onClick={() => setZoomIndex(zoomIndex - 1)}
-                  className="hidden md:flex absolute left-4 top-1/2 -translate-y-1/2 bg-background/80 border border-border rounded-full w-10 h-10 items-center justify-center shadow-sm hover:bg-secondary transition-colors"
+                  className="hidden md:flex absolute left-3 top-1/2 -translate-y-1/2 bg-background/90 border border-border rounded-full w-9 h-9 items-center justify-center shadow-sm hover:bg-secondary transition-colors z-10"
                 >
-                  <ChevronLeft className="h-5 w-5" />
+                  <ChevronLeft className="h-4 w-4" />
                 </button>
               )}
               {zoomIndex < productImages.length - 1 && (
                 <button
                   onClick={() => setZoomIndex(zoomIndex + 1)}
-                  className="hidden md:flex absolute right-4 top-1/2 -translate-y-1/2 bg-background/80 border border-border rounded-full w-10 h-10 items-center justify-center shadow-sm hover:bg-secondary transition-colors"
+                  className="hidden md:flex absolute right-3 top-1/2 -translate-y-1/2 bg-background/90 border border-border rounded-full w-9 h-9 items-center justify-center shadow-sm hover:bg-secondary transition-colors z-10"
                 >
-                  <ChevronRight className="h-5 w-5" />
+                  <ChevronRight className="h-4 w-4" />
                 </button>
               )}
             </div>
 
-            {/* Thumbnail strip - bottom on mobile, right side on desktop */}
-            <div className="flex md:flex-col gap-2 p-3 md:p-4 overflow-x-auto md:overflow-y-auto md:w-24 border-t md:border-t-0 md:border-l border-border bg-secondary/20 scrollbar-hide">
-              {productImages.map((img, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => setZoomIndex(idx)}
-                  className={cn(
-                    "flex-shrink-0 w-14 h-14 md:w-16 md:h-16 rounded-lg overflow-hidden border-2 transition-all",
-                    zoomIndex === idx
-                      ? "border-accent"
-                      : "border-border hover:border-accent/50"
-                  )}
-                >
-                  <img src={img} alt="" className="w-full h-full object-cover" />
-                </button>
-              ))}
+            {/* Right side panel - product info + thumbnails (desktop) / bottom strip (mobile) */}
+            <div className="flex flex-row md:flex-col gap-2 p-3 md:p-4 overflow-x-auto md:overflow-y-auto md:w-[280px] border-t md:border-t-0 md:border-l border-border bg-secondary/10 scrollbar-hide">
+              {/* Product info - desktop only */}
+              <div className="hidden md:block mb-2">
+                <h3 className="text-sm font-semibold text-foreground leading-tight line-clamp-3 mb-1.5">{product.name}</h3>
+                {selectedSize && (
+                  <p className="text-xs text-muted-foreground">Size: <span className="font-medium text-foreground">{selectedSize}</span></p>
+                )}
+                {selectedColor && (
+                  <p className="text-xs text-muted-foreground">Colour: <span className="font-medium text-foreground">{selectedColor}</span></p>
+                )}
+              </div>
+
+              {/* Thumbnail grid - wrapping on desktop, horizontal on mobile */}
+              <div className="flex md:flex-wrap gap-2">
+                {productImages.map((img, idx) => (
+                  <button
+                    key={idx}
+                    onClick={() => setZoomIndex(idx)}
+                    className={cn(
+                      "flex-shrink-0 w-14 h-14 md:w-[60px] md:h-[60px] rounded-lg overflow-hidden border-2 transition-all",
+                      zoomIndex === idx
+                        ? "border-accent shadow-sm"
+                        : "border-border hover:border-accent/50"
+                    )}
+                  >
+                    <img src={img} alt="" className="w-full h-full object-cover" />
+                  </button>
+                ))}
+              </div>
             </div>
 
             {/* Mobile image counter */}
