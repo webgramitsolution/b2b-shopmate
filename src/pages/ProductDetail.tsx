@@ -489,7 +489,7 @@ export default function ProductDetail() {
               <div className="space-y-3">
                 {/* Main Image */}
                 <div
-                  className="relative bg-card rounded-lg overflow-hidden border border-border cursor-zoom-in"
+                  className="relative bg-card rounded-lg overflow-hidden border border-border cursor-zoom-in aspect-square"
                   onClick={() => {
                     const idx = productImages.indexOf(selectedImage || productImages[0]);
                     setZoomIndex(idx >= 0 ? idx : 0);
@@ -499,7 +499,7 @@ export default function ProductDetail() {
                   <img
                     src={selectedImage || productImages[0]}
                     alt={product.name}
-                    className="w-full aspect-square object-contain"
+                    className="absolute inset-0 w-full h-full object-contain"
                   />
                 </div>
 
@@ -628,7 +628,7 @@ export default function ProductDetail() {
                               )}>
                                 <p className="text-[11px] font-bold text-foreground leading-tight">{size}</p>
                               </div>
-                              {!hasColors && sizePrice > 0 && (
+                              {sizePrice > 0 && (
                                 <div className="px-2.5 py-1.5 border-t border-border bg-background">
                                   <p className="text-xs font-bold text-foreground leading-none">₹{sizePrice.toLocaleString("en-IN")}</p>
                                   {sizeMrp > sizePrice && (
