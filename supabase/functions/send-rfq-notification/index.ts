@@ -8,29 +8,62 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+type RFQNotificationType = "new_rfq" | "rfq_quoted" | "rfq_accepted" | "rfq_rejected";
+
 interface RFQNotificationRequest {
-  type?: "new_rfq" | "rfq_quoted" | "rfq_accepted" | "rfq_rejected";
+  type?: RFQNotificationType;
   to_email?: string;
   recipient_name?: string;
   rfq_number?: string;
-  product_name?: string;
-  quantity?: number;
-  quoted_price?: number;
-  buyer_name?: string;
-  company_name?: string;
   rfqNumber?: string;
-  fullName?: string;
-  companyName?: string;
-  email?: string;
-  phone?: string;
-  productName?: string;
-  message?: string;
-  buyerType?: string;
-  itemCount?: number;
 }
 
+interface RFQRow {
+  id: string;
+  user_id: string | null;
+  rfq_number: string;
+  product_name: string;
+  quantity: number;
+  quoted_price: number | null;
+  full_name: string;
+  company_name: string | null;
+  email: string;
+  phone: string | null;
+  message: string | null;
+}
+
+interface RFQItemRow {
+  quantity: number;
+}
+
+const RFQ_TYPES = new Set<RFQNotificationType>([
+  "new_rfq",
+  "rfq_quoted",
+  "rfq_accepted",
+  "rfq_rejected",
+]);
+
+const BUYER_ALLOWED_TYPES = new Set<RFQNotificationType>([
+  "new_rfq",
+  "rfq_accepted",
+  "rfq_rejected",
+]);
+
+const stripHtml = (value: unknown) =>
+  String(value ?? "")
+    .replace(/<[^>]*>/g, "")
+    .trim();
+
+const sanitizeText = (value: unknown, maxLength = 255) => stripHtml(value).slice(0, maxLength);
+const sanitizeEmail = (value: unknown) => sanitizeText(value, 255).toLowerCase();
+const isValidEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+const asNumber = (value: unknown) => {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : 0;
+};
+
 const getEmailContent = (data: {
-  type: string;
+  type: RFQNotificationType;
   rfq_number: string;
   product_name: string;
   quantity: number;
@@ -50,7 +83,7 @@ const getEmailContent = (data: {
     padding: 40px 20px;
     background-color: #f8f9fa;
   `;
-  
+
   const cardStyles = `
     background: white;
     border-radius: 12px;
@@ -70,12 +103,12 @@ const getEmailContent = (data: {
               <div style="background: #fef3c7; border-radius: 8px; padding: 16px; margin: 24px 0;">
                 <p style="margin: 0 0 8px 0; color: #92400e;"><strong>RFQ Number:</strong> ${data.rfq_number}</p>
                 <p style="margin: 0 0 8px 0; color: #92400e;"><strong>Products:</strong> ${data.item_count ? `${data.item_count} products` : data.product_name}</p>
-                <p style="margin: 0 0 8px 0; color: #92400e;"><strong>Total Quantity:</strong> ${data.quantity?.toLocaleString() || 0} units</p>
-                <p style="margin: 0 0 8px 0; color: #92400e;"><strong>Buyer:</strong> ${data.buyer_name || 'N/A'} (${data.company_name || 'N/A'})</p>
-                <p style="margin: 0 0 8px 0; color: #92400e;"><strong>Email:</strong> ${data.email || 'N/A'}</p>
-                <p style="margin: 0; color: #92400e;"><strong>Phone:</strong> ${data.phone || 'N/A'}</p>
+                <p style="margin: 0 0 8px 0; color: #92400e;"><strong>Total Quantity:</strong> ${data.quantity.toLocaleString()} units</p>
+                <p style="margin: 0 0 8px 0; color: #92400e;"><strong>Buyer:</strong> ${data.buyer_name || "N/A"} (${data.company_name || "N/A"})</p>
+                <p style="margin: 0 0 8px 0; color: #92400e;"><strong>Email:</strong> ${data.email || "N/A"}</p>
+                <p style="margin: 0; color: #92400e;"><strong>Phone:</strong> ${data.phone || "N/A"}</p>
               </div>
-              ${data.message ? `<div style="background: #f3f4f6; border-radius: 8px; padding: 16px; margin: 24px 0;"><p style="margin: 0 0 8px 0; color: #374151;"><strong>Message:</strong></p><p style="margin: 0; color: #6b7280;">${data.message}</p></div>` : ''}
+              ${data.message ? `<div style="background: #f3f4f6; border-radius: 8px; padding: 16px; margin: 24px 0;"><p style="margin: 0 0 8px 0; color: #374151;"><strong>Message:</strong></p><p style="margin: 0; color: #6b7280;">${data.message}</p></div>` : ""}
               <p style="color: #666; font-size: 14px;">Please log in to the admin panel to respond.</p>
             </div>
           </div>
@@ -89,11 +122,11 @@ const getEmailContent = (data: {
           <div style="${baseStyles}">
             <div style="${cardStyles}">
               <h1 style="color: #1a1a1a; margin-bottom: 24px;">Your Quote is Ready! 💰</h1>
-              <p style="color: #666; font-size: 16px; line-height: 1.6;">Hi ${data.recipient_name || 'there'},<br><br>We've prepared a quote for your request <strong>${data.rfq_number}</strong>.</p>
+              <p style="color: #666; font-size: 16px; line-height: 1.6;">Hi ${data.recipient_name || "there"},<br><br>We've prepared a quote for your request <strong>${data.rfq_number}</strong>.</p>
               <div style="background: #f0fdf4; border-radius: 8px; padding: 16px; margin: 24px 0;">
                 <p style="margin: 0 0 8px 0; color: #166534;"><strong>Product:</strong> ${data.product_name}</p>
-                <p style="margin: 0 0 8px 0; color: #166534;"><strong>Quantity:</strong> ${data.quantity?.toLocaleString() || 0} units</p>
-                <p style="margin: 0; color: #166534; font-size: 18px;"><strong>Quoted Price:</strong> $${data.quoted_price?.toLocaleString() || 'TBD'} per unit</p>
+                <p style="margin: 0 0 8px 0; color: #166534;"><strong>Quantity:</strong> ${data.quantity.toLocaleString()} units</p>
+                <p style="margin: 0; color: #166534; font-size: 18px;"><strong>Quoted Price:</strong> $${data.quoted_price?.toLocaleString() || "TBD"} per unit</p>
               </div>
               <p style="color: #666; font-size: 14px;">Log in to your dashboard to accept or discuss this quote.</p>
             </div>
@@ -127,8 +160,9 @@ serve(async (req: Request) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  let client: SMTPClient | null = null;
+
   try {
-    // Verify authentication
     const authHeader = req.headers.get("Authorization");
     if (!authHeader?.startsWith("Bearer ")) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
@@ -139,74 +173,147 @@ serve(async (req: Request) => {
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
     const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY") || "";
+    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 
+    if (!supabaseUrl || !supabaseAnonKey || !serviceRoleKey) {
+      throw new Error("Backend configuration missing");
+    }
+
+    const token = authHeader.replace("Bearer ", "");
     const authClient = createClient(supabaseUrl, supabaseAnonKey, {
       global: { headers: { Authorization: authHeader } },
     });
+    const adminClient = createClient(supabaseUrl, serviceRoleKey);
 
-    const { data: claimsData, error: claimsError } = await authClient.auth.getClaims(authHeader.replace("Bearer ", ""));
-    if (claimsError || !claimsData?.claims) {
+    const [{ data: claimsData, error: claimsError }, { data: userData, error: userError }] = await Promise.all([
+      authClient.auth.getClaims(token),
+      authClient.auth.getUser(token),
+    ]);
+
+    if (claimsError || !claimsData?.claims?.sub || userError || !userData.user) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
         status: 401,
         headers: { "Content-Type": "application/json", ...corsHeaders },
       });
     }
 
+    const userId = claimsData.claims.sub;
+
+    const { data: isAdminResult, error: adminError } = await authClient.rpc("is_admin", {
+      _user_id: userId,
+    });
+
+    if (adminError) {
+      throw new Error("Failed to verify permissions");
+    }
+
+    const isAdmin = Boolean(isAdminResult);
     const body: RFQNotificationRequest = await req.json();
+    const notificationType = body.type && RFQ_TYPES.has(body.type) ? body.type : "new_rfq";
+    const rfqNumber = sanitizeText(body.rfq_number || body.rfqNumber, 80);
 
-    // Normalize the data from different formats
+    if (!rfqNumber) {
+      return new Response(JSON.stringify({ error: "RFQ number is required" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json", ...corsHeaders },
+      });
+    }
+
+    if (!isAdmin && !BUYER_ALLOWED_TYPES.has(notificationType)) {
+      return new Response(JSON.stringify({ error: "Forbidden" }), {
+        status: 403,
+        headers: { "Content-Type": "application/json", ...corsHeaders },
+      });
+    }
+
+    let rfqQuery = (isAdmin ? adminClient : authClient)
+      .from("rfq_requests")
+      .select("id, user_id, rfq_number, product_name, quantity, quoted_price, full_name, company_name, email, phone, message")
+      .eq("rfq_number", rfqNumber)
+      .limit(1);
+
+    if (!isAdmin) {
+      rfqQuery = rfqQuery.eq("user_id", userId);
+    }
+
+    const { data: rfq, error: rfqError } = await rfqQuery.maybeSingle<RFQRow>();
+
+    if (rfqError) {
+      throw new Error("Failed to load RFQ");
+    }
+
+    if (!rfq) {
+      return new Response(JSON.stringify({ error: "RFQ not found" }), {
+        status: 404,
+        headers: { "Content-Type": "application/json", ...corsHeaders },
+      });
+    }
+
+    const { data: rfqItems, error: itemsError } = await (isAdmin ? adminClient : authClient)
+      .from("rfq_items")
+      .select("quantity")
+      .eq("rfq_id", rfq.id)
+      .returns<RFQItemRow[]>();
+
+    if (itemsError) {
+      throw new Error("Failed to load RFQ items");
+    }
+
+    const itemCount = rfqItems?.length ?? 0;
+    const totalQuantity =
+      rfqItems && rfqItems.length > 0
+        ? rfqItems.reduce((sum, item) => sum + Math.max(0, Math.floor(asNumber(item.quantity))), 0)
+        : Math.max(0, Math.floor(asNumber(rfq.quantity)));
+
+    const smtpFrom = Deno.env.get("SMTP_FROM");
+    const smtpUser = Deno.env.get("SMTP_USER");
+    const adminEmail = sanitizeEmail(smtpFrom || smtpUser || "");
+
+    if (!adminEmail || !isValidEmail(adminEmail)) {
+      throw new Error("Admin email configuration missing");
+    }
+
+    let toEmail = adminEmail;
+    if (notificationType === "rfq_quoted") {
+      toEmail = sanitizeEmail(body.to_email || rfq.email);
+    }
+
+    if (!isValidEmail(toEmail)) {
+      return new Response(JSON.stringify({ error: "Recipient email unavailable" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json", ...corsHeaders },
+      });
+    }
+
     const normalizedData = {
-      type: body.type || "new_rfq",
-      rfq_number: String(body.rfq_number || body.rfqNumber || "").slice(0, 50),
-      product_name: String(body.product_name || body.productName || "").slice(0, 500),
-      quantity: Math.min(Math.max(Number(body.quantity) || 0, 0), 1000000),
-      buyer_name: String(body.buyer_name || body.fullName || "").slice(0, 200),
-      company_name: String(body.company_name || body.companyName || "").slice(0, 200),
-      email: String(body.email || body.to_email || "").slice(0, 255),
-      phone: String(body.phone || "").slice(0, 20),
-      message: String(body.message || "").slice(0, 2000),
-      item_count: body.itemCount,
-      quoted_price: body.quoted_price,
-      recipient_name: String(body.recipient_name || body.fullName || "").slice(0, 200),
+      type: notificationType,
+      rfq_number: sanitizeText(rfq.rfq_number, 80),
+      product_name: sanitizeText(rfq.product_name, 500),
+      quantity: totalQuantity,
+      buyer_name: sanitizeText(rfq.full_name, 200),
+      company_name: sanitizeText(rfq.company_name, 200) || undefined,
+      email: sanitizeEmail(rfq.email),
+      phone: sanitizeText(rfq.phone, 40) || undefined,
+      message: sanitizeText(rfq.message, 2000) || undefined,
+      item_count: itemCount || undefined,
+      quoted_price: rfq.quoted_price != null ? asNumber(rfq.quoted_price) : undefined,
+      recipient_name: sanitizeText(body.recipient_name || rfq.full_name, 200) || undefined,
     };
-
-    if (!normalizedData.rfq_number) {
-      throw new Error("Missing required field: rfq_number");
-    }
-
-    // Validate email format
-    const emailRegex = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
-    if (normalizedData.email && !emailRegex.test(normalizedData.email)) {
-      throw new Error("Invalid email format");
-    }
-
-    // Sanitize HTML from text fields
-    const stripHtml = (str: string) => str.replace(/<[^>]*>/g, "");
-    normalizedData.buyer_name = stripHtml(normalizedData.buyer_name);
-    normalizedData.company_name = stripHtml(normalizedData.company_name);
-    normalizedData.product_name = stripHtml(normalizedData.product_name);
-    normalizedData.message = stripHtml(normalizedData.message);
-    normalizedData.recipient_name = stripHtml(normalizedData.recipient_name);
 
     const { subject, html } = getEmailContent(normalizedData);
 
-    const smtpFrom = Deno.env.get("SMTP_FROM");
-    const adminEmail = smtpFrom || Deno.env.get("SMTP_USER") || "";
-    const toEmail = body.to_email || adminEmail;
-
     const smtpHost = Deno.env.get("SMTP_HOST");
     const smtpPort = Deno.env.get("SMTP_PORT") || "465";
-    const smtpUser = Deno.env.get("SMTP_USER");
     const smtpPass = Deno.env.get("SMTP_PASS");
 
     if (!smtpHost || !smtpUser || !smtpPass) {
-      throw new Error("Email configuration missing. Please set SMTP_HOST, SMTP_USER, and SMTP_PASS secrets.");
+      throw new Error("Email configuration missing");
     }
 
-    const client = new SMTPClient({
+    client = new SMTPClient({
       connection: {
         hostname: smtpHost,
-        port: parseInt(smtpPort),
+        port: parseInt(smtpPort, 10),
         tls: true,
         auth: {
           username: smtpUser,
@@ -221,21 +328,26 @@ serve(async (req: Request) => {
       subject,
       content: "auto",
       html,
+      encoding: "8bit",
     });
-
-    await client.close();
-
-    console.log("RFQ notification sent successfully to:", toEmail);
 
     return new Response(JSON.stringify({ success: true }), {
       status: 200,
       headers: { "Content-Type": "application/json", ...corsHeaders },
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Error sending RFQ notification:", error);
-    return new Response(JSON.stringify({ error: error.message }), {
+    return new Response(JSON.stringify({ error: "Failed to send RFQ notification" }), {
       status: 500,
       headers: { "Content-Type": "application/json", ...corsHeaders },
     });
+  } finally {
+    if (client) {
+      try {
+        await client.close();
+      } catch (closeError) {
+        console.error("Failed to close SMTP client:", closeError);
+      }
+    }
   }
 });
