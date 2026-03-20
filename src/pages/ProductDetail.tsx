@@ -628,7 +628,7 @@ export default function ProductDetail() {
                               )}>
                                 <p className="text-[11px] font-bold text-foreground leading-tight">{size}</p>
                               </div>
-                              {!hasColors && sizePrice > 0 && (
+                              {sizePrice > 0 && (
                                 <div className="px-2.5 py-1.5 border-t border-border bg-background">
                                   <p className="text-xs font-bold text-foreground leading-none">₹{sizePrice.toLocaleString("en-IN")}</p>
                                   {sizeMrp > sizePrice && (
