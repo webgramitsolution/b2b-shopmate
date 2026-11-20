@@ -125,7 +125,6 @@ Deno.serve(async (req: Request) => {
       variations = variationData || [];
     }
 
-    let subtotal = 0;
     const orderItems: any[] = [];
 
     for (const item of items) {
@@ -161,9 +160,6 @@ Deno.serve(async (req: Request) => {
         throw new HttpError(400, `Minimum order quantity for ${product.name} is ${moq}`);
       }
 
-      const totalPrice = unitPrice * quantity;
-      subtotal += totalPrice;
-
       orderItems.push({
         product_id: item.product_id,
         variation_id: item.variation_id || null,
@@ -171,81 +167,30 @@ Deno.serve(async (req: Request) => {
         variation_details: variationDetails,
         quantity,
         unit_price: unitPrice,
-        total_price: totalPrice,
       });
     }
 
-    const tax = subtotal * 0.1;
-    const shippingCost = subtotal > 500 ? 0 : 25;
-    const total = subtotal + tax + shippingCost;
-
-    const { data: order, error: orderError } = await adminClient
-      .from("orders")
-      .insert({
+    const { data: order, error: checkoutError } = await adminClient.rpc("persist_checkout", {
+      order_data: {
         user_id: user.id,
         buyer_type: effectiveBuyerType,
-        subtotal,
-        tax,
-        shipping: shippingCost,
-        total,
-        status: "pending",
-        shipping_address: shipping_address || null,
-        billing_address: billing_address || null,
-        notes: notes || null,
-      })
-      .select("id, order_number")
-      .single();
+        shipping_address: shipping_address ?? null,
+        billing_address: billing_address ?? null,
+        notes: notes ?? null,
+      },
+      items_data: orderItems,
+      coupon_id: body.coupon_id ?? null,
+    });
 
-    if (orderError || !order) {
-      console.error("Order insert error:", orderError);
+    if (checkoutError?.code === "P2001") {
+      throw new HttpError(400, checkoutError.message);
+    }
+    if (checkoutError || !order) {
+      console.error("Checkout persistence failed:", checkoutError);
       throw new HttpError(500, "Failed to create order");
     }
 
-    const { error: itemsError } = await adminClient.from("order_items").insert(
-      orderItems.map((orderItem: any) => ({
-        ...orderItem,
-        order_id: order.id,
-      })),
-    );
-
-    if (itemsError) {
-      console.error("Order items insert error:", itemsError);
-      throw new HttpError(500, "Failed to create order items");
-    }
-
-    const { error: invoiceError } = await adminClient.from("invoices").insert({
-      order_id: order.id,
-      user_id: user.id,
-      amount: subtotal,
-      tax,
-      total,
-    });
-
-    if (invoiceError) {
-      console.error("Invoice creation failed:", invoiceError);
-    }
-
-    if (body.coupon_id) {
-      const { error: couponError } = await adminClient.rpc("increment_coupon_usage" as any, {
-        _coupon_id: body.coupon_id,
-      });
-
-      if (couponError) {
-        console.warn("Coupon usage increment failed:", couponError);
-      }
-    }
-
-    return json({
-      success: true,
-      order: {
-        id: order.id,
-        order_number: order.order_number,
-        total,
-        subtotal,
-        tax,
-        shipping: shippingCost,
-      },
-    });
+    return json({ success: true, order });
   } catch (error: unknown) {
     if (error instanceof HttpError) {
       return json({ error: error.message }, error.status);
